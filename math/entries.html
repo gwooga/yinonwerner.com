@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
-</head><body>
+<style>.sitebar .backbtn{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 16px}.fab-back{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));inset-inline-start:16px;z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}.fab-back.show{opacity:1;transform:none;pointer-events:auto}.fab-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.fab-back{display:none}}</style></head><body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/math"><span lang="en">Yinon Werner</span><span lang="he">ינון ורנר</span></a>
 <nav>
@@ -309,4 +309,4 @@ def a(n):
 <footer><div class="wrap"><span lang="en">© 2026 Yinon Werner. Sequence data and entry text from the OEIS, used under CC BY-SA 4.0.</span><span lang="he">© 2026 ינון ורנר. נתוני הסדרות ונוסח הרשומות מ-OEIS, בשימוש לפי רישיון CC BY-SA 4.0.</span></div></footer>
 <script src="/assets/lang.js"></script>
 <script>{document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.closest('.prog').querySelector('code').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(x){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)})}</script>
-</body></html>
+<a class="fab-back" href="/math"><span lang="en">← Back to Math</span><span lang="he" dir="rtl">→ חזרה למתמטיקה</span></a><script>(function(){var b=document.querySelector(".fab-back");if(!b)return;var f=function(){b.classList.toggle("show",window.scrollY>300)};addEventListener("scroll",f,{passive:true});f()})();</script></body></html>
