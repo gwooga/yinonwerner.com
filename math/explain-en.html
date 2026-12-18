@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My OEIS sequences, explained</title>
+<meta name="claude:search" content="A long, step-by-step explanation at high-school level of six integer sequences: sets with no Pythagorean triple, sets of numbers closed under OR, AND and XOR, and sets with no square product. Readers move through tabs and chapters with proofs, exercises, interactive labs and charts.">
+<meta name="description" content="A step-by-step, high-school-level explanation of five integer sequences approved in the OEIS: OR-, AND- and XOR-closed sets, the AND-with-zero variant, and sets with no Pythagorean triple. Proofs, exercises, interactive labs and charts.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&amp;family=Assistant:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+/* Layout: a single reading column (≈68ch) on faint graph paper; three tabs, one per sequence; interactive "lab" panels sit inline with the text. */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --grid:rgba(40,70,140,.06);
+  --ink:#18202e; --muted:#5b6578; --rule:#dfe3ea;
+  --accent:#2d55c8; --accent-soft:#e6ecfb;
+  --bit:#d99a14; --bit-soft:#fbf1da;
+  --bad:#c23b3b; --bad-soft:#fbe6e6; --good:#23825a; --good-soft:#e2f3ea;
+  --f-display:"Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --f-body:"Assistant", "Segoe UI", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161f; --paper:#1a202c; --grid:rgba(140,170,255,.05);
+  --ink:#e6e9f0; --muted:#9aa4b8; --rule:#2c3445;
+  --accent:#8aa8ff; --accent-soft:#232e4a;
+  --bit:#f0b93e; --bit-soft:#3a2f17;
+  --bad:#ff8080; --bad-soft:#3d2224; --good:#5fd39b; --good-soft:#1c3529;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12161f; --paper:#1a202c; --grid:rgba(140,170,255,.05);
+  --ink:#e6e9f0; --muted:#9aa4b8; --rule:#2c3445;
+  --accent:#8aa8ff; --accent-soft:#232e4a;
+  --bit:#f0b93e; --bit-soft:#3a2f17;
+  --bad:#ff8080; --bad-soft:#3d2224; --good:#5fd39b; --good-soft:#1c3529;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.75;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;}
+.wrap{max-width:46rem;margin:0 auto;padding-block:24px 80px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
+header.top{display:flex;flex-direction:column;gap:6px;padding-block:8px 18px}
+h1{font-family:var(--f-display);font-weight:700;font-size:2.1rem;line-height:1.2;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0}
+nav.tabs{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-block:10px;border-bottom:1px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+nav.tabs button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:.95rem;font-weight:600;border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+nav.tabs button:focus-visible,.chip:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{padding-top:8px}
+nav.subtabs{position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--tabsH, 58px));z-index:4;box-shadow:0 4px 10px -8px rgba(0,0,0,.35);display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:6px;margin:6px 0 4px;padding:6px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+nav.subtabs button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:.92rem;font-weight:600;border:1px solid transparent;background:transparent;color:var(--muted);padding:5px 12px;border-radius:8px;cursor:pointer}
+nav.subtabs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+nav.subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.part{padding-top:6px}
+.oeisref{display:inline-block;margin:10px 0 2px;padding:5px 12px;border-radius:999px;background:var(--good-soft);color:var(--good);font-size:.9rem;font-weight:600}
+.oeisref a{color:inherit}
+.oeisref.warn{background:var(--bad-soft);color:var(--bad);border-radius:10px}
+.part h2,.part h3,section.tab h2,section.tab h3{scroll-margin-top:calc(var(--tabsH, 58px) + var(--subH, 50px) + 14px)}
+.pnav{margin:40px 0 8px;padding:16px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px}
+.pnav-title{font-size:.98rem}
+.pnav-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{font:inherit;font-size:.92rem;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.pbtn.cur{opacity:.55;cursor:default}
+.pbtn.next{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.pbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opsrow{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;direction:ltr}
+.opsrow .opbox{display:flex;flex-direction:column;align-items:center;gap:2px}
+.opsrow .optitle{font-weight:700;color:var(--accent);font-size:.9rem}
+.intro{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:18px 0;display:flex;flex-direction:column;gap:4px}
+.intro p{margin:0}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.5rem;line-height:1.3;margin:2.2em 0 .5em;text-wrap:balance}
+h2 .ch{display:inline-block;font-family:var(--f-body);font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-inline-end:8px;vertical-align:middle}
+h3{font-size:1.1rem;margin:1.6em 0 .3em}
+p{margin:.6em 0}
+ul,ol{padding-inline-start:1.3em;margin:.5em 0}
+li{margin:.25em 0}
+/* math and numbers always left-to-right, isolated from the Hebrew around them */
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mw{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.disp{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;overflow-x:auto;white-space:nowrap;font-size:1.05em;padding:8px 0;font-variant-numeric:tabular-nums}
+sup{font-size:.68em;line-height:0}
+.bin{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-size:.92em;letter-spacing:.04em}
+.box{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:16px 0}
+.thm{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:10px 16px;margin:16px 0}
+.thm b:first-child{color:var(--accent)}
+.proof{margin:10px 0 18px}
+.qed{float:right;color:var(--muted)}
+.tablewrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--paper);min-width:100%}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:center}
+th{background:var(--accent-soft);font-weight:700}
+/* bit diagrams */
+.bits{display:inline-grid;direction:ltr;grid-auto-flow:column;gap:4px;margin:6px 0}
+.bitcell{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-weight:600;background:var(--paper)}
+.bitcell.on{background:var(--bit-soft);border-color:var(--bit);color:var(--ink)}
+.bitlabel{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-align:center}
+.xorgrid{display:grid;direction:ltr;gap:4px;justify-content:start;margin:8px 0}
+.xorgrid .lab{font-family:var(--f-mono);color:var(--muted);display:grid;place-items:center;padding:0 6px;font-size:.9rem}
+.xorgrid .sep{grid-column:1/-1;border-top:2px solid var(--ink);height:0}
+/* lab panels */
+.lab-panel{background:var(--paper);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin:20px 0;display:flex;flex-direction:column;gap:10px}
+.lab-title{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.chip{font:inherit;font-family:var(--f-mono);font-size:.95rem;min-width:40px;height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip.built{background:var(--bit-soft);border-color:var(--bit)}
+.chip.inS{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip.static{cursor:default}
+.status{padding:8px 12px;border-radius:8px;font-weight:600}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.status.no{background:var(--bad-soft);color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row label{font-size:.95rem;color:var(--muted)}
+input[type=number],select{font:inherit;font-family:var(--f-mono);width:5.5em;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);direction:ltr}
+.small{font-size:.9rem;color:var(--muted)}
+details.ex{background:var(--paper);border:1px dashed var(--rule);border-radius:10px;padding:10px 14px;margin:16px 0}
+details.ex summary{cursor:pointer;font-weight:700}
+details.ex summary::marker{color:var(--accent)}
+details.ex .q{margin:.4em 0}
+details.ex .a{border-top:1px solid var(--rule);margin-top:8px;padding-top:8px;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.92rem;margin:4px 0 0}
+.toc a{color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.figure{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0}
+.figure figcaption{font-size:.9rem;color:var(--muted);text-align:center}
+.cosetrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+.cset{display:inline-flex;gap:4px;direction:ltr;padding:4px;border-radius:8px;border:2px solid transparent}
+.cset .chip{min-width:34px;height:34px}
+.hit{border-color:var(--good)}
+.miss{border-color:var(--rule);opacity:.55}
+.c0{background:var(--accent-soft)}.c1{background:var(--bit-soft)}.c2{background:var(--good-soft)}.c3{background:var(--bad-soft)}
+@media (max-width:520px){body{font-size:17px}h1{font-size:1.7rem}.bitcell{width:32px;height:32px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.oeisref.pending{background:var(--bit-soft);color:var(--ink);border:1px solid var(--bit)}
+.qg{display:grid;gap:2px;direction:ltr;width:max-content;margin:0 auto;font-family:var(--f-mono);font-size:.85rem}
+.qh{text-align:center;color:var(--muted);font-weight:600}
+.qn{text-align:end;padding-inline-end:8px;font-weight:600}.qn.sq{color:var(--bad)}
+.qc{height:20px;border-radius:3px;background:var(--bg);border:1px solid var(--rule)}.qc.on{background:var(--bit-soft);border-color:var(--bit)}
+.field{margin:6px 0 4px;font-size:.95rem;color:var(--muted)}.field b{color:var(--ink)}
+</style>
+
+<style>.sitebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);font-size:15px;font-weight:600}.sitebar a{color:var(--accent);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 8px}.sitebar .sp{margin-inline-start:auto}</style></head><body><div class="sitebar" dir="ltr"><a href="index.html">Yinon Werner</a>/<a href="index.html">Math</a><a href="entries.html">Formal entries</a><a class="sp" href="explain-he.html" lang="he">עברית</a></div><div class="wrap" dir="ltr" lang="en">
+<header class="top">
+  <h1>My OEIS sequences, from scratch</h1>
+  <p class="lede">A complete explanation, at high-school level, of my five sequences approved in the OEIS: four sequences in the closure family (A402240, A402241, A402242, A403076) and the Pythagorean-triple sequence (A401469). The third tab holds a sixth sequence, square-product-free subsets, which has been submitted to the OEIS and is awaiting review. Each chapter relies only on the chapters before it.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Choose a sequence">
+  <button role="tab" id="t-pythagorean" aria-controls="pythagorean" aria-selected="true">Pythagorean-free · A401469</button>
+  <button role="tab" id="t-xor" aria-controls="xor" aria-selected="false">The closure family · 4 sequences</button>
+  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">Square-product-free · submitted</button>
+</nav>
+
+<!-- ===================== SEQUENCE 1 ===================== -->
+<section class="tab" id="pythagorean" role="tabpanel" aria-labelledby="t-pythagorean">
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a> · approved October 2026</p>
+<p class="field"><b>Pythagorean-free subsets</b> · Field: combinatorial number theory, on the Ramsey-theory side. The triples themselves are solutions of a Diophantine equation, a classical topic in number theory.</p>
+<div class="intro">
+  <p><b>What you need first:</b> Pythagoras' theorem.</p>
+  <div class="toc"><a href="#p1">Pythagorean triples</a><a href="#p2">What we count</a><a href="#p3">Counting by hand</a><a href="#p4">The doubling theorem</a><a href="#pnew">What's new here</a><a href="#p5">The trick of 5</a><a href="#p6">The colouring problem</a><a href="#p7">More observations</a></div>
+</div>
+
+<h2 id="p1"><span class="ch">Chapter 1</span>Pythagorean triples</h2>
+<div class="figure"><svg viewBox="0 0 260 190" width="260" height="190" role="img" aria-label="Right triangle 3, 4, 5">
+  <polygon points="40,160 200,160 40,40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></polygon>
+  <rect x="40" y="146" width="14" height="14" fill="none" stroke="var(--accent)" stroke-width="1.5"></rect>
+  <text x="120" y="182" text-anchor="middle">4 (leg)</text>
+  <text x="30" y="104" text-anchor="end">3</text>
+  <text x="130" y="92" text-anchor="start">5 (hypotenuse)</text>
+</svg><figcaption><span class="m">3² + 4² = 9 + 16 = 25 = 5²</span></figcaption></div>
+<p>In a right triangle, the sides next to the right angle are the <b>legs</b>, and the side opposite it is the <b>hypotenuse</b>, always the longest. <b>Pythagoras:</b> <span class="m">x² + y² = z²</span>.</p>
+<p>A <b>Pythagorean triple</b> is three whole numbers <span class="m">x &lt; y &lt; z</span> with <span class="m">x² + y² = z²</span>. All the triples up to 30:</p>
+<div class="tablewrap"><table id="tripletable"></table></div>
+<p>Any triple multiplied by a whole number is again a triple. For example <span class="m">6, 8, 10</span> is <span class="m">3, 4, 5</span> times 2.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">Is <span class="m">4, 5, 6</span> a triple? And <span class="m">9, 40, 41</span>?</p><div class="a"><span class="m">16 + 25 = 41 ≠ 36</span>, so no. <span class="m">81 + 1600 = 1681 = 41²</span>, so yes.</div></details>
+
+<h2 id="p2"><span class="ch">Chapter 2</span>What we count</h2>
+<div class="thm"><b>Definition.</b> A subset of 1 to n is <b>clean</b> if it contains no complete Pythagorean triple.<br><span class="m">p(n)</span> is the number of clean subsets, including the empty set. This is the sequence. (The letter p was chosen for "Pythagorean". Any letter would do.)</div>
+<div class="box"><p><b>How to read the notation <span class="m">p(n)</span>.</b> It is <b>not</b> p times n. The letter p is the name of the sequence, and the number in brackets says <b>which board</b> we mean. Read it as "p of n": how many clean sets there are on the board 1 to n.</p>
+<ul><li><span class="m">p(5) = 28</span>: on the board 1 to 5 there are 28 clean sets.</li><li><span class="m">p(4) = 16</span>: on the board 1 to 4 there are 16.</li><li><span class="m">p(n−1)</span>: the number of clean sets on the board one smaller, that is, the board 1 to n−1. For example when <span class="m">n = 5</span>, this is <span class="m">p(4) = 16</span>.</li></ul></div>
+<p><span class="m">{1, 3, 4, 5}</span> is not clean. <span class="m">{3, 4}</span> is clean, because to be ruled out a set must contain <b>all three</b> numbers.</p>
+
+<div class="lab-panel" aria-label="Clean set checker">
+  <div class="lab-title">Lab: build a set from 1 to 30</div>
+  <div class="chips" id="pchips"></div>
+  <div id="pstatus" class="status"></div>
+  <div class="small" id="pdetail"></div>
+</div>
+
+<h2 id="p3"><span class="ch">Chapter 3</span>Counting by hand</h2>
+<ul>
+  <li><b>n = 1 to 4:</b> no triples yet, so <span class="m">p(n) = 2<sup>n</sup></span>: <span class="mw">2, 4, 8, 16</span>.</li>
+  <li><b>n = 5:</b> the only triple is <span class="m">3, 4, 5</span>. Sets containing it: <span class="m">2 · 2 = 4</span> (1 and 2 are free). <span class="m">p(5) = 32 − 4 = 28</span>.</li>
+  <li><b>n = 6:</b> 6 is not the largest number of any triple, so it spoils nothing: <span class="m">p(6) = 56</span>. Likewise <span class="mw">112, 224, 448</span>.</li>
+</ul>
+<p><b>n = 10</b>, by inclusion-exclusion. The triples are <span class="m">3,4,5</span> and <span class="m">6,8,10</span>:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>What we count</th><th>Computation</th><th>Result</th></tr>
+  <tr><td>All sets</td><td class="m">2<sup>10</sup></td><td class="m">1024</td></tr>
+  <tr><td>With 3, 4, 5</td><td class="m">2<sup>7</sup></td><td class="m">−128</td></tr>
+  <tr><td>With 6, 8, 10</td><td class="m">2<sup>7</sup></td><td class="m">−128</td></tr>
+  <tr><td>With both (subtracted twice)</td><td class="m">2<sup>4</sup></td><td class="m">+16</td></tr>
+  <tr><th>p(10)</th><th></th><th class="m">784</th></tr>
+</tbody></table></div>
+<p><b>The sequence begins:</b> <span class="mw">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, 3136, 5600, …</span></p>
+
+<h2 id="p4"><span class="ch">Chapter 4</span>The doubling theorem</h2>
+<h3>Why talk about it at all</h3>
+<p>In Chapter 3 we saw that the sequence begins <span class="mw">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784</span>. Most of the time each term is <b>exactly twice</b> the previous one, but sometimes not: <span class="m">28</span> is not <span class="m">2 · 16</span>, and <span class="m">784</span> is not <span class="m">2 · 448</span>.</p>
+<p>The doubling theorem answers the question: <b>where does the doubling break, and why?</b> The answer: exactly at the numbers that are the hypotenuse of a right triangle with whole sides. This is the most visible pattern in the sequence, and the theorem explains it.</p>
+<div class="thm"><b>Theorem 1.</b> <span class="m">p(n) = 2 · p(n−1)</span> exactly when n is <b>not</b> the hypotenuse of a Pythagorean triple. If n is a hypotenuse, <span class="m">p(n) &lt; 2 · p(n−1)</span>.</div>
+<p><b>The same theorem in words:</b> the notation <span class="m">2 · p(n−1)</span> means "twice the previous term of the sequence", not "2 times n minus 1". The theorem says: the term for n is exactly twice the one before it, except when n is a hypotenuse, and then it is smaller.</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><th>The previous term, <span class="m">p(n−1)</span></th><th>Twice that, <span class="m">2 · p(n−1)</span></th><th>The term itself, <span class="m">p(n)</span></th><th>Is n a hypotenuse?</th></tr>
+  <tr><td>4</td><td>8</td><td>16</td><td>16</td><td>No, full doubling</td></tr>
+  <tr><td>5</td><td>16</td><td>32</td><td><b>28</b></td><td>Yes (3, 4, 5)</td></tr>
+  <tr><td>6</td><td>28</td><td>56</td><td>56</td><td>No, full doubling</td></tr>
+  <tr><td>9</td><td>224</td><td>448</td><td>448</td><td>No, full doubling</td></tr>
+  <tr><td>10</td><td>448</td><td>896</td><td><b>784</b></td><td>Yes (6, 8, 10)</td></tr>
+  <tr><td>11</td><td>784</td><td>1568</td><td>1568</td><td>No, full doubling</td></tr>
+</tbody></table></div>
+<div class="figure"><div id="ratio3" style="width:100%;overflow-x:auto"></div><figcaption>The ratio <span class="m">p(n) / p(n−1)</span>, n = 1 to 37. A bar of height 2 means full doubling. Red: n is a hypotenuse (5, 10, 13, 15, 17, 20, 25, 26, 29, 30, 34, 35, 37), and exactly there the bar is below 2.</figcaption></div>
+
+<h3>The idea: what happens when we add one new number to the board</h3>
+<p>Suppose we have already counted all the clean sets on the board 1 to <span class="m">n−1</span>. Now we add the number n to the board. Every clean set on the new board is one of two kinds:</p>
+<ul>
+  <li><b>A set without n.</b> These are exactly the old clean sets, all of them, unchanged. There are <span class="m">p(n−1)</span> of them.</li>
+  <li><b>A set with n.</b> Each of these is an old set with n added to it.</li>
+</ul>
+<p>So the only question is: <b>to how many of the old sets may we add n</b> so that it stays clean?</p>
+<ul>
+  <li>If n may be added <b>to all of them</b>, we get <span class="m">p(n−1) + p(n−1) = 2 · p(n−1)</span>. That is full doubling.</li>
+  <li>If there is <b>even one</b> set to which n may not be added, we get less than that.</li>
+</ul>
+
+<h3>Example: from 4 to 5</h3>
+<p>On the board 1 to 4 there are 16 sets, and all of them are clean. Now add 5:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Kind</th><th>How many</th><th>Why</th></tr>
+  <tr><td>The old sets, without 5</td><td>16</td><td>all stay clean</td></tr>
+  <tr><td>An old set plus 5</td><td>12</td><td>allowed, except when the old set already has both 3 and 4. There are 4 such sets: <span class="mw">{3,4}, {1,3,4}, {2,3,4}, {1,2,3,4}</span></td></tr>
+  <tr><th>Total</th><th class="m">28</th><th>and not 32, because 4 sets "lost" the extension</th></tr>
+</tbody></table></div>
+
+<h3>Example: from 5 to 6</h3>
+<p>Add 6. Is there an old set to which 6 may not be added? For 6 to spoil anything, it would have to complete a triple, that is, be in a Pythagorean triple together with numbers already on the board. There is none (see Step 1 below). So 6 may be added to all 28 sets, and <span class="m">p(6) = 28 + 28 = 56</span>.</p>
+
+<h3>The proof, slowly</h3>
+<div class="proof">
+<p><b>Step 1: the new number n can spoil something only if it is the hypotenuse of a triple.</b></p>
+<p>In a triple <span class="m">x &lt; y &lt; z</span>, the hypotenuse z is always the largest of the three. On the board 1 to n, the number n is the largest. So let us check the three possible roles of n in a triple:</p>
+<ul>
+  <li><b>n is x</b> (the smallest): then y and z are larger than n, i.e. off the board. Such a triple cannot be in our set.</li>
+  <li><b>n is y</b> (the middle one): then z is larger than n, again off the board.</li>
+  <li><b>n is z</b> (the hypotenuse): this is the only case in which the other two numbers, x and y, are smaller than n and can be in the set.</li>
+</ul>
+<p>Example: 12 appears in the triple <span class="m">5, 12, 13</span>, but there it is not the hypotenuse. The board 1 to 12 does not contain 13, so this triple does not stop us from adding 12.</p>
+
+<p><b>Step 2: each old set has at most two options, so <span class="m">p(n) ≤ 2 · p(n−1)</span>.</b></p>
+<p>This is exactly what we saw in the idea above, just stated carefully. Each old set T gives on the new board:</p>
+<ul>
+  <li>T itself. It is always clean, because we changed nothing in it.</li>
+  <li>Possibly T plus n. Sometimes it is clean and sometimes not.</li>
+</ul>
+<p>And there is no new clean set that does not arise this way: deleting n from a clean set on the new board leaves a clean old set. (Deleting a number cannot create a triple.)</p>
+<p>So <span class="m">p(n) = p(n−1) + </span>(the number of old sets to which n may be added), which is at most <span class="m">2 · p(n−1)</span>.</p>
+
+<p><b>Step 3: if n is not a hypotenuse, the doubling is full.</b> By Step 1, n completes no triple, so it may be added to every old set.</p>
+
+<p><b>Step 4: if n is a hypotenuse, the doubling breaks.</b> There are x and y with <span class="m">x² + y² = n²</span>. The old set <span class="m">{x, y}</span> is clean, but <span class="m">{x, y, n}</span> is not. So n may not be added to at least one set, and <span class="m">p(n) &lt; 2 · p(n−1)</span>. <span class="qed">■</span></p>
+</div>
+<p class="small">An example of Step 4 with numbers: from 9 to 10. 10 is a hypotenuse (<span class="m">6, 8, 10</span>). Of the 448 clean sets of 1 to 9, 112 already contain both 6 and 8, and 10 may not be added to them. So <span class="m">p(10) = 448 + 336 = 784</span>.</p>
+<div class="box"><p><b>How do you recognise a hypotenuse?</b> A fact from number theory (going back to Fermat): n is a hypotenuse exactly when it has a prime factor that leaves remainder 1 when divided by 4 (<span class="mw">5, 13, 17, 29, 37, …</span>). For example <span class="m">15 = 3 · 5</span> is a hypotenuse, and <span class="m">21 = 3 · 7</span> is not. The proof is advanced, and it is not needed for Theorem 1, which is stated in terms of the word "hypotenuse".</p></div>
+<details class="ex"><summary>Check yourself</summary><p class="q">Is <span class="m">p(25) = 2 · p(24)</span>? And is <span class="m">p(21) = 2 · p(20)</span>?</p><div class="a">25 is a hypotenuse (<span class="m">7,24,25</span> and <span class="m">15,20,25</span>), so no. 21 is not a hypotenuse, so yes. You can see this in the chart too.</div></details>
+
+<h2 id="pnew"><span class="ch">The bottom line</span>What's new here</h2>
+<div class="thm">
+<p><b>The count itself is new.</b> Nobody had entered the question "how many sets without a Pythagorean triple are there on the board 1 to n?" in the OEIS before. What was there is the list of hypotenuses, and the colouring count of Chapter 6. Now it is entered: <a href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a>, approved in October 2026.</p>
+<p><b>The doubling theorem is a description, not a discovery.</b> It explains the pattern you see in the numbers, but it is almost obvious: the definition itself talks about triples, and a new number can matter only when it closes a triple, that is, when it is a hypotenuse. So it is no surprise that the doubling breaks exactly at hypotenuses. It is useful to someone looking at the numbers and asking "why not twice here?", but it is not the punchline.</p>
+<p><b>The real punchline is the number 5 (Chapter 5).</b> The definition of the sequence has no trace of 5. And yet it turns out that every Pythagorean triple contains a multiple of 5, and from this it follows that every set without multiples of 5 is automatically clean. So at least four fifths of the numbers on the board are always "free", and the sequence never stops growing fast. This is exactly what sets it apart from the famous colouring problem (Chapter 6), which stops at 7825.</p>
+<p><b>Honestly: there is no big discovery here.</b> The fact about 5 is also easy and known. What is new is the sequence itself, and its value is as a natural addition to the catalogue: a simple question that had not been counted before, with a structure that can be explained, and with one genuine open question.</p>
+<p><b>Open question.</b> How fast does the sequence grow in the long run? In Chapter 5 we will see that it grows at least like <span class="m">2<sup>0.8n</sup></span>, and in the data the rate is close to <span class="m">2<sup>0.93n</sup></span>. I did not find the exact number in the literature.</p>
+</div>
+<h3>Is there a formula for every term?</h3>
+<p>No. There is no formula into which you plug n and get <span class="m">p(n)</span>, and most likely there will not be one. The Pythagorean triples are scattered irregularly over the board and interlock in complicated ways. The terms are computed by a program that goes through the numbers in order and remembers only what can still take part in a future triple. This easily gives 60 terms, and with some effort 120.</p>
+<p>The doubling theorem and the bound of Chapter 5 are not a formula for the terms, but statements <b>about</b> the terms: where the sequence doubles, and the smallest value it can take.</p>
+<p class="small">Chapters 5 to 7 are extensions. You can understand the sequence without them, but each answers a natural question that a curious reader will ask.</p>
+
+<h2 id="p5"><span class="ch">Chapter 5 · Extension</span>How big is the sequence? The trick of 5</h2>
+<h3>The question</h3>
+<p>If there were no Pythagorean triples at all, every set would be clean, and <span class="m">p(n)</span> would equal <span class="m">2<sup>n</sup></span>. The triples rule out some of the sets. The question is: <b>how many do they rule out?</b> Are most sets ruled out, or only a few?</p>
+<p>In this chapter we find a <b>guarantee</b>: a number we are sure <span class="m">p(n)</span> is not smaller than. Such a number is called a <b>lower bound</b>. The way to find it is surprising: it goes through the number 5.</p>
+
+<h3>Step A: remainder on division by 5</h3>
+<p>When you divide a number by 5, what is left over is called the <b>remainder</b>. It is always one of the numbers 0, 1, 2, 3, 4.</p>
+<ul>
+  <li>7 divided by 5 is 1, with 2 left over. The remainder is 2.</li>
+  <li>13 divided by 5 is 2, with 3 left over. The remainder is 3.</li>
+  <li>20 divided by 5 is exactly 4. The remainder is 0. Remainder 0 means "divisible by 5".</li>
+</ul>
+
+<h3>Step B: what is the remainder of a square?</h3>
+<p>Let us just try. We compute the squares of 1 to 10, and the remainder of each square on division by 5:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>The number</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>The square</th><td>1</td><td>4</td><td>9</td><td>16</td><td>25</td><td>36</td><td>49</td><td>64</td><td>81</td><td>100</td></tr>
+  <tr><th>Remainder mod 5</th><td>1</td><td>4</td><td>4</td><td>1</td><td><b>0</b></td><td>1</td><td>4</td><td>4</td><td>1</td><td><b>0</b></td></tr>
+</tbody></table></div>
+<p>Two things stand out:</p>
+<ol>
+  <li><b>The remainder is always 0, 1 or 4.</b> Never 2 and never 3.</li>
+  <li><b>Remainder 0 appears only when the number itself is divisible by 5</b> (5 and 10).</li>
+</ol>
+<p><b>Why does this continue after 10?</b> Because the pattern repeats every 5 numbers. Take for example 7, which is 2 plus 5:</p>
+<p class="disp">7² = (5 + 2)² = 25 + 20 + 4</p>
+<p>25 and 20 are divisible by 5, so they do not affect the remainder. Only the 4 is left, which is the square of 2. That is, <span class="m">7²</span> has the same remainder as <span class="m">2²</span>. The same happens for every number: the remainder of its square depends only on its own remainder. So the first five columns of the table cover all cases.</p>
+
+<h3>Step C: every triple contains a multiple of 5</h3>
+<div class="thm"><b>Theorem 2.</b> In every Pythagorean triple, at least one of the three numbers is divisible by 5.</div>
+<p>First let us check the table from Chapter 1: <span class="m">3, 4, <b>5</b></span>; <span class="m">6, 8, <b>10</b></span>; <span class="m"><b>5</b>, 12, 13</span>; <span class="m">8, <b>15</b>, 17</span>; <span class="m">7, 24, <b>25</b></span>. Every triple really does contain a multiple of 5. Now let us see why this is always so.</p>
+<div class="proof">
+<p>Suppose, just for a moment, that there is a triple in which <b>none</b> of x, y, z is divisible by 5. We will show that this leads to a contradiction.</p>
+<p>By Step B, if x is not divisible by 5, then <span class="m">x²</span> has remainder 1 or 4. The same goes for <span class="m">y²</span> and <span class="m">z²</span>.</p>
+<p>What is the remainder of <span class="m">x² + y²</span>? There are only three possibilities:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Remainder of <span class="m">x²</span></th><th>Remainder of <span class="m">y²</span></th><th>Remainder of the sum</th></tr>
+  <tr><td>1</td><td>1</td><td>2</td></tr>
+  <tr><td>1</td><td>4</td><td>0 (since 5 is divisible by 5)</td></tr>
+  <tr><td>4</td><td>4</td><td>3 (since 8 leaves 3)</td></tr>
+</tbody></table></div>
+<p>So the sum has remainder 2, 0 or 3. But the sum equals <span class="m">z²</span>, which has remainder 1 or 4. None of 2, 0, 3 is 1 or 4. That is a contradiction. So our assumption is false: no triple can have all three numbers not divisible by 5. <span class="qed">■</span></p>
+</div>
+
+<h3>Step D: the guarantee</h3>
+<p>Now the punchline of the chapter. Suppose we choose a set <b>with no multiple of 5</b>. Can it contain a complete triple? No! Every triple contains a multiple of 5, and our set has none. So <b>every set without multiples of 5 is clean, automatically</b>.</p>
+<p>How many such sets are there? In the example <span class="m">n = 10</span>:</p>
+<ul>
+  <li>The numbers that are not multiples of 5 are <span class="mw">1, 2, 3, 4, 6, 7, 8, 9</span>. There are 8 of them.</li>
+  <li>From 8 numbers you can build <span class="m">2<sup>8</sup> = 256</span> sets.</li>
+  <li>All of them are clean. So <span class="m">p(10)</span> is at least 256. (The truth: 784.)</li>
+</ul>
+<p>In general, on the board 1 to n, delete the multiples of 5 (on the board 1 to 12, for example, these are 5 and 10), and build sets from all the remaining numbers. All of them are clean.</p>
+<div class="thm"><b>Theorem 3.</b> <span class="m">p(n)</span> is at least 2 to the power of (the count of numbers from 1 to n that are not multiples of 5). In short: <span class="m">p(n) ≥ 2<sup>n − ⌊n/5⌋</sup></span>, where <span class="m">⌊n/5⌋</span> is the number of multiples of 5 up to n.</div>
+
+<h3>What this means in numbers</h3>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><th>All sets, <span class="m">2<sup>n</sup></span></th><th>The guarantee</th><th>The truth, <span class="m">p(n)</span></th></tr>
+  <tr><td>10</td><td>1,024</td><td>256</td><td>784</td></tr>
+  <tr><td>20</td><td>1,048,576</td><td>65,536</td><td>523,136</td></tr>
+  <tr><td>30</td><td>1,073,741,824</td><td>16,777,216</td><td>318,977,024</td></tr>
+</tbody></table></div>
+<p>The truth is always between the guarantee and the number of all sets. In words: of the n numbers on the board, at least four fifths are "completely free". So the sequence keeps growing very fast and never stops. (Nobody knows the exact rate yet. That is the open question from the section "What's new here".)</p>
+
+<h2 id="p6"><span class="ch">Chapter 6 · Extension</span>The link to the famous colouring problem</h2>
+<h3>What a colouring is</h3>
+<p>Take the numbers 1 to n and colour each one red or blue. For example, on the board 1 to 5, here is one colouring:</p>
+<div class="chips" style="margin:8px 0"><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">1</span><span class="chip static" style="display:grid;place-items:center;background:var(--accent-soft);border-color:var(--accent)">2</span><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">3</span><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">4</span><span class="chip static" style="display:grid;place-items:center;background:var(--accent-soft);border-color:var(--accent)">5</span></div>
+<p class="small">Red: 1, 3, 4. Blue: 2, 5.</p>
+<p>A colouring is called <b>good</b> if it has no Pythagorean triple <b>entirely in one colour</b>. In the colouring above, the triple 3, 4, 5 has two colours (3 and 4 red, 5 blue), so the colouring is good. If we had coloured 5 red as well, the triple would be entirely red, and the colouring would be bad.</p>
+
+<h3>The famous problem</h3>
+<p>People asked: how far can you go? That is, what is the largest n for which there is still a good colouring of 1 to n? In 2016 three researchers solved this with a computer: 1 to 7824 can be coloured well, but 1 to 7825 <b>cannot</b>. Every colouring of 1 to 7825 contains a one-coloured triple. The computer proof was 200 terabytes in size. The number of good colourings is in the OEIS as sequence A272709.</p>
+
+<h3>What it has to do with our sequence</h3>
+<p>Every colouring is completely determined by the <b>red set</b>: once you know who is red, everyone else is blue. In a good colouring the red set must be clean, otherwise it would contain a red triple.</p>
+<p>So every good colouring "points to" one clean set, its red set, and different colourings point to different sets. Therefore:</p>
+<div class="thm"><b>Theorem 4.</b> The number of good colourings of 1 to n is at most <span class="m">p(n)</span>.</div>
+<p><b>In the example n = 5:</b></p>
+<ul>
+  <li><b>Good colourings:</b> there are 32 colourings. The bad ones are those where 3, 4, 5 are all red (then 1 and 2 have 4 options) or all blue (another 4). That leaves <span class="m">32 − 8 = 24</span> good ones.</li>
+  <li><b>Clean sets:</b> <span class="m">p(5) = 28</span>.</li>
+</ul>
+
+<h3>Why the colourings run out, and our sequence does not</h3>
+<p>In a good colouring <b>both</b> sets must be clean: the red one and the blue one. For us only one set has to be clean. That is a big difference:</p>
+<ul>
+  <li>By Chapter 5, if you colour red everything that is not a multiple of 5, the red set is clean.</li>
+  <li>But then the blue set is all the multiples of 5: <span class="mw">5, 10, 15, 20, 25, …</span>. And it contains <span class="m">15, 20, 25</span>, a blue triple. The colouring is bad.</li>
+</ul>
+<p>So it is easy to build one clean set, and that never ends, but it is hard to split the whole board into two clean sets, and from 7825 on it is impossible.</p>
+
+<h2 id="p7"><span class="ch">Chapter 7 · Extension</span>Two more small observations</h2>
+<h3>Numbers that are never in a triple</h3>
+<p>The numbers 1 and 2 do not appear in any Pythagorean triple, on any board. Why?</p>
+<ul>
+  <li>They cannot be the hypotenuse: the hypotenuse is larger than both legs, so there are at least two positive numbers smaller than it. 1 and 2 are too small.</li>
+  <li><b>1 cannot be a leg:</b> we would need <span class="m">z² − y² = 1</span>. But the difference between two different squares is at least 3 (<span class="m">4 − 1 = 3</span>, <span class="m">9 − 4 = 5</span>, and the differences only grow).</li>
+  <li><b>2 cannot be a leg:</b> we would need <span class="m">z² − y² = 4</span>, with y larger than 2. But the difference between <span class="m">y²</span> and the next square is already at least <span class="m">16 − 9 = 7</span>.</li>
+</ul>
+<p>7 does not appear in any triple either, as long as n is less than 25 (its first triple is <span class="m">7, 24, 25</span>).</p>
+<p><b>What this gives:</b> such a number is "completely free". You can put it in or leave it out, and it never matters for whether the set is clean. So it multiplies the count by 2. The two numbers 1 and 2 together multiply it by 4, so <span class="m">p(n)</span> is divisible by 4 for every n from 2 up. (In the lab of Chapter 2, a number that is in no triple up to 30 has a dashed frame.)</p>
+
+<h3>Triples that do not touch</h3>
+<p>When two triples have no number in common, each can be counted separately. Let us see this for <span class="m">n = 10</span>, differently from Chapter 3:</p>
+<ul>
+  <li><b>The numbers 3, 4, 5:</b> they have <span class="m">2 · 2 · 2 = 8</span> options (each in or out). Only one is forbidden: all three in. That leaves 7.</li>
+  <li><b>The numbers 6, 8, 10:</b> in the same way, 7 options.</li>
+  <li><b>The other numbers, 1, 2, 7, 9:</b> completely free, <span class="m">2<sup>4</sup> = 16</span> options.</li>
+  <li>The choices do not affect each other, so we multiply: <span class="m">7 · 7 · 16 = 784</span>. Exactly as in Chapter 3.</li>
+</ul>
+
+<h3>Triples that do touch</h3>
+<p>What happens when two triples share a number? Look at the board 1 to 13. It has three triples:</p>
+<ul>
+  <li><span class="m">3, 4, 5</span> and <span class="m">5, 12, 13</span>. They <b>touch</b>: both contain 5.</li>
+  <li><span class="m">6, 8, 10</span>, which touches neither of them.</li>
+</ul>
+<div class="figure"><svg viewBox="0 0 320 120" width="320" height="120" role="img" aria-label="Two triples sharing the number 5">
+  <ellipse cx="110" cy="60" rx="95" ry="42" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></ellipse>
+  <ellipse cx="210" cy="60" rx="95" ry="42" fill="var(--bit-soft)" stroke="var(--bit)" stroke-width="2" fill-opacity=".7"></ellipse>
+  <text x="55" y="66" text-anchor="middle" font-size="18" font-weight="700">3</text>
+  <text x="95" y="66" text-anchor="middle" font-size="18" font-weight="700">4</text>
+  <text x="160" y="66" text-anchor="middle" font-size="22" font-weight="700">5</text>
+  <text x="225" y="66" text-anchor="middle" font-size="18" font-weight="700">12</text>
+  <text x="268" y="66" text-anchor="middle" font-size="18" font-weight="700">13</text>
+</svg><figcaption>The number 5 is in both triples and links them.</figcaption></div>
+
+<p><b>Why can't we just multiply 7 · 7?</b> Because the choices are no longer independent. The decision about 5 affects both triples at once. So we split into two cases, by the shared number:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Case</th><th>What happens to 3 and 4</th><th>What happens to 12 and 13</th><th>How many options</th></tr>
+  <tr><td><b>5 out</b></td><td>no triple can close, so free: 4 options</td><td>free: 4 options</td><td class="m">4 · 4 = 16</td></tr>
+  <tr><td><b>5 in</b></td><td>not both in: 3 options</td><td>not both in: 3 options</td><td class="m">3 · 3 = 9</td></tr>
+  <tr><th colspan="3">Total for the five numbers 3, 4, 5, 12, 13</th><th class="m">25</th></tr>
+</tbody></table></div>
+<p>If the triples did not touch, we would have 6 numbers and <span class="m">7 · 7 = 49</span> options out of 64. Here there are 5 numbers and 25 options out of 32. That number does not split nicely into a product of 7s.</p>
+<p><b>A second check, by inclusion-exclusion:</b> of the 32 options, 4 contain <span class="m">3, 4, 5</span> (12 and 13 free), 4 contain <span class="m">5, 12, 13</span>, and one contains both. Ruled out: <span class="m">4 + 4 − 1 = 7</span>. Left: <span class="m">32 − 7 = 25</span>. ✓</p>
+<p><b>Now the whole board 1 to 13:</b></p>
+<ul>
+  <li>The touching five <span class="m">3, 4, 5, 12, 13</span>: 25 options.</li>
+  <li>The separate triple <span class="m">6, 8, 10</span>: 7 options.</li>
+  <li>The free numbers <span class="mw">1, 2, 7, 9, 11</span>: <span class="m">2<sup>5</sup> = 32</span> options.</li>
+  <li>Multiply: <span class="m">25 · 7 · 32 = 5600</span>, which is exactly <span class="m">p(13)</span> from the sequence.</li>
+</ul>
+
+<h3>What happens as the board grows</h3>
+<p>The triples touch each other more and more, and one big network forms: a group of numbers all linked to each other through a chain of touching triples. I checked by computer:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Board</th><th>Largest network</th><th>Separate triples</th><th>Free numbers</th></tr>
+  <tr><td>1 to 13</td><td>5 numbers</td><td>1</td><td>5</td></tr>
+  <tr><td>1 to 20</td><td>13 numbers</td><td>0</td><td>7</td></tr>
+  <tr><td>1 to 50</td><td>35 numbers</td><td>0</td><td>15</td></tr>
+  <tr><td>1 to 100</td><td>70 numbers</td><td>1</td><td>27</td></tr>
+</tbody></table></div>
+<p>Already on the board 1 to 20 all the triples are linked into one network. Inside such a network you cannot split into small parts and multiply. You have to split into cases again and again, as we did with 5, and the number of cases explodes. <b>This is exactly why there is no simple formula for <span class="m">p(n)</span></b>, and why the sequence is computed by machine: the program does the same splitting into cases, only in an orderly and fast way.</p>
+</section>
+
+<!-- ===================== SEQUENCE 2: THE CLOSURE FAMILY ===================== -->
+<section class="tab" id="xor" role="tabpanel" aria-labelledby="t-xor" hidden>
+<div class="intro">
+  <p class="field"><b>Field:</b> All four sequences belong to enumerative combinatorics: counting families of sets, through the binary representation of numbers. Each part also gives the exact field of its sequence.</p>
+  <p><b>One family, four sequences.</b> Take the numbers 1 to n, choose a set of them, and require it to be "closed" under some operation on bits. There are three such operations, OR, AND and XOR, and each gives a sequence of its own. The fourth sequence is a version of AND in which 0 is also on the board. All four share the same foundations, so they are explained here together: first the common foundations, then each sequence on its own, and finally a comparison.</p>
+  <p><b>In the OEIS:</b> <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a> (OR), <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> (AND), <a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> (XOR), <a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> (AND with zero).</p>
+  <p><b>Labs:</b> in the blue frames you can click on numbers and see what happens.</p>
+</div>
+
+<nav class="subtabs" aria-label="Parts of the sequence">
+  <button data-part="basics" aria-pressed="true">Foundations</button>
+  <button data-part="or" aria-pressed="false">The OR sequence</button>
+  <button data-part="and" aria-pressed="false">The AND sequence</button>
+  <button data-part="andzero" aria-pressed="false">AND with zero</button>
+  <button data-part="xorpart" aria-pressed="false">The XOR sequence</button>
+  <button data-part="compare" aria-pressed="false">Comparison and what's new</button>
+</nav>
+
+<!-- ============ BASICS ============ -->
+<div class="part" id="basics">
+<div class="toc"><a href="#x1">Binary and bits</a><a href="#f2">The three operations</a><a href="#f3">A number as a set of bits</a><a href="#f4">What a closed set is</a><a href="#f5">The common step: from n−1 to n</a></div>
+
+<h2 id="x1"><span class="ch">Foundations · Chapter 1</span>Writing numbers in binary</h2>
+<p>We write numbers with ten digits. In the number <span class="m">253</span> the digit 3 is worth 3 ones, the digit 5 is worth 5 tens, and the digit 2 is worth 2 hundreds. Each place is worth 10 times the place to its right.</p>
+<p><b>Binary</b> works the same way, but with only two digits, 0 and 1, and each place is worth <b>2 times</b> the place to its right. From right to left, the places are worth <span class="m">1, 2, 4, 8, 16, …</span></p>
+<p>To write a number, break it into a sum of numbers from this list, each used at most once. Take the largest one that fits, subtract it, and continue with what is left. For example 13: 8 fits and 5 is left; 4 fits and 1 is left; 2 does not fit; 1 fits. So <span class="m">13 = 8 + 4 + 1</span>:</p>
+<div class="figure">
+  <div id="bin13"></div>
+  <figcaption>13 = 8 + 4 + 1, so in binary it is <span class="bin">1101</span>. The coloured cells are the places that are "on".</figcaption>
+</div>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Number</th><th>Breakdown</th><th>Binary</th><th>Number</th><th>Breakdown</th><th>Binary</th></tr>
+  <tr><td>1</td><td class="mw">1</td><td class="bin">0001</td><td>9</td><td class="mw">8 + 1</td><td class="bin">1001</td></tr>
+  <tr><td>2</td><td class="mw">2</td><td class="bin">0010</td><td>10</td><td class="mw">8 + 2</td><td class="bin">1010</td></tr>
+  <tr><td>3</td><td class="mw">2 + 1</td><td class="bin">0011</td><td>11</td><td class="mw">8 + 2 + 1</td><td class="bin">1011</td></tr>
+  <tr><td>4</td><td class="mw">4</td><td class="bin">0100</td><td>12</td><td class="mw">8 + 4</td><td class="bin">1100</td></tr>
+  <tr><td>5</td><td class="mw">4 + 1</td><td class="bin">0101</td><td>13</td><td class="mw">8 + 4 + 1</td><td class="bin">1101</td></tr>
+  <tr><td>6</td><td class="mw">4 + 2</td><td class="bin">0110</td><td>14</td><td class="mw">8 + 4 + 2</td><td class="bin">1110</td></tr>
+  <tr><td>7</td><td class="mw">4 + 2 + 1</td><td class="bin">0111</td><td>15</td><td class="mw">8 + 4 + 2 + 1</td><td class="bin">1111</td></tr>
+  <tr><td>8</td><td class="mw">8</td><td class="bin">1000</td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<p>Two observations from the table that will come back again and again:</p>
+<ul>
+  <li><b>The powers of 2</b> (1, 2, 4, 8) are the numbers that have <b>exactly one</b> digit 1.</li>
+  <li><b>The numbers 1, 3, 7, 15</b> are the numbers whose digits are all 1 (<span class="bin">1</span>, <span class="bin">11</span>, <span class="bin">111</span>, <span class="bin">1111</span>). Each of them is one less than a power of 2: <span class="m">2<sup>k</sup> − 1</span>.</li>
+</ul>
+
+<h3>What a bit is, and why we start counting at 0</h3>
+<p>Each binary digit, 0 or 1, is called a <b>bit</b>. To talk about a particular bit, we give each place a number, like house numbers on a street. We count <b>from right to left</b>, starting at <b>0</b>. This is how it looks for 13, written <span class="bin">1101</span>:</p>
+<div class="tablewrap"><table style="direction:ltr">
+  <tbody><tr><th>Place number (the bit's name)</th><td>bit 3</td><td>bit 2</td><td>bit 1</td><td>bit 0</td></tr>
+  <tr><th>What the place is worth</th><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+  <tr><th>As a power of 2</th><td class="m">2<sup>3</sup></td><td class="m">2<sup>2</sup></td><td class="m">2<sup>1</sup></td><td class="m">2<sup>0</sup></td></tr>
+  <tr><th>The digit of 13</th><td style="background:var(--bit-soft)"><b>1</b></td><td style="background:var(--bit-soft)"><b>1</b></td><td>0</td><td style="background:var(--bit-soft)"><b>1</b></td></tr>
+</tbody></table></div>
+<p><b>Why start at 0 and not at 1?</b> Because then the place number is exactly the exponent. Bit 3 is worth <span class="m">2<sup>3</sup> = 8</span>, bit 2 is worth <span class="m">2<sup>2</sup> = 4</span>, bit 1 is worth <span class="m">2<sup>1</sup> = 2</span>, and bit 0 is worth <span class="m">2<sup>0</sup> = 1</span> (any number to the power 0 is 1). In general: <b>bit k is the place worth <span class="m">2<sup>k</sup></span></b>. That is all the notation means.</p>
+<p>When we say "bit 3 of 13 is on", we mean that the place of 8 holds a 1, that is, 8 takes part in the breakdown of 13. When we say "bit 1 of 13 is off", we mean that 2 does not take part.</p>
+<p><b>Why do we need these names?</b> Because later we will want to say things like "no number smaller than 8 has bit 3". And that is true: a number whose breakdown includes 8 is at least 8. In general, a number smaller than <span class="m">2<sup>k</sup></span> has no bit k, and no bit higher than that either.</p>
+<p><b>A fact we will use a lot:</b> with k bits (bits 0 to k−1) you can write exactly the numbers from 0 to <span class="m">2<sup>k</sup> − 1</span>. For example, with 3 bits the largest number is <span class="bin">111</span> = 7, and to write 8 you already need bit 3.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">Which bits are on in 10? And in 6?</p><div class="a"><span class="m">10 = 8 + 2</span>, so bit 3 and bit 1. <span class="m">6 = 4 + 2</span>, so bit 2 and bit 1.</div></details>
+
+<h2 id="f2"><span class="ch">Foundations · Chapter 2</span>Three operations on bits</h2>
+<p>All three operations work the same way: write the two numbers in binary one above the other (with zeros on the left, so they have the same length), and decide <b>each column separately</b>. There is no "carry" to the next column, as there is in addition. The only difference between the three operations is the rule that decides what to write in each column:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Top digit</th><th>Bottom digit</th><th>OR<br><span class="small">"at least one"</span></th><th>AND<br><span class="small">"both"</span></th><th>XOR<br><span class="small">"exactly one"</span></th></tr>
+  <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+  <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+  <tr><td>1</td><td>1</td><td>1</td><td><b>1</b></td><td><b>0</b></td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>OR</b>: write 1 if <b>at least one</b> of the digits is 1.</li>
+  <li><b>AND</b>: write 1 only if <b>both</b> digits are 1.</li>
+  <li><b>XOR</b> ("exclusive or", written <span class="m">⊕</span>): write 1 if <b>exactly one</b> of the digits is 1. You can think of it as "addition without carry", where <span class="m">1 + 1 = 0</span>.</li>
+</ul>
+<p>All three on the same example, 5 and 3:</p>
+<div class="figure"><div id="ops53"></div><figcaption><span class="m">5 OR 3 = 7</span>, <span class="m">5 AND 3 = 1</span>, <span class="m">5 ⊕ 3 = 6</span>. (Ordinary addition gives <span class="m">5 + 3 = 8</span>, something else entirely.)</figcaption></div>
+
+<div class="lab-panel" aria-label="Operation calculator">
+  <div class="lab-title">Lab: a calculator for the three operations</div>
+  <div class="row"><label for="xa">First number</label><input id="xa" type="number" min="0" max="63" value="12"><label for="xb">Second number</label><input id="xb" type="number" min="0" max="63" value="10"></div>
+  <div id="xcalc"></div>
+</div>
+
+<h3>What each operation "does" to numbers</h3>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Operation</th><th>Rule</th><th>Example</th><th>Why</th></tr>
+  <tr><td>OR</td><td>The result is <b>not smaller</b> than either number</td><td class="m">6 OR 1 = 7</td><td>OR only adds 1s, never removes any</td></tr>
+  <tr><td>AND</td><td>The result is <b>not larger</b> than either number</td><td class="m">6 AND 3 = 2</td><td>AND only removes 1s, never adds any</td></tr>
+  <tr><td>AND</td><td>The result can be <b>0</b></td><td class="m">4 AND 3 = 0</td><td>When the two have no 1 in the same column</td></tr>
+  <tr><td>XOR</td><td>A number with itself gives <b>0</b></td><td class="m">5 ⊕ 5 = 0</td><td>All the columns are equal</td></tr>
+  <tr><td>OR, AND</td><td>A number with itself gives itself</td><td class="m">5 OR 5 = 5</td><td>No column changes</td></tr>
+</tbody></table></div>
+<p>One more XOR rule we will need: <b>cancellation</b>. If <span class="m">x ⊕ y = z</span>, then also <span class="m">x ⊕ z = y</span>. The reason: <span class="m">z ⊕ x = y ⊕ x ⊕ x = y ⊕ 0 = y</span>. (In a chain of XORs you can put the brackets anywhere, because each column only checks whether the number of 1s is even.) The XOR table of 0 to 7, with its diagonal of zeros:</p>
+<div class="tablewrap"><table id="xortable"></table></div>
+
+<h3>Two facts about size</h3>
+<div class="box">
+<p><b>Fact A (for all three operations):</b> if x and y are smaller than <span class="m">2<sup>k</sup></span>, so is the result. Neither has bits from bit k upward, and none of the operations "switches on" a bit in a place where both have 0. For example, every OR, AND or XOR of numbers smaller than 8 is at most 7.</p>
+<p><b>Fact B:</b> if x is smaller than <span class="m">2<sup>k</sup></span>, then <span class="m">2<sup>k</sup></span> and x have no "on" bit in common. Therefore:</p>
+<ul>
+  <li><span class="m">2<sup>k</sup> OR x = 2<sup>k</sup> + x</span> and also <span class="m">2<sup>k</sup> ⊕ x = 2<sup>k</sup> + x</span> (just like addition, since there is no carry).</li>
+  <li><span class="m">2<sup>k</sup> AND x = 0</span>.</li>
+</ul>
+<p>For example <span class="m">8 OR 5 = 13</span>, <span class="m">8 ⊕ 5 = 13</span>, <span class="m">8 AND 5 = 0</span>.</p>
+</div>
+<details class="ex"><summary>Check yourself</summary><p class="q">Compute <span class="m">9 OR 12</span>, <span class="m">9 AND 12</span>, <span class="m">9 ⊕ 12</span>.</p><div class="a"><span class="m">1001</span> and <span class="m">1100</span>: OR gives <span class="m">1101 = 13</span>, AND gives <span class="m">1000 = 8</span>, XOR gives <span class="m">0101 = 5</span>. (You can check in the calculator.)</div></details>
+
+<h2 id="f3"><span class="ch">Foundations · Chapter 3</span>A number is a set of bits</h2>
+<p>There is another way to look at a number: as the <b>set of its "on" bits</b>.</p>
+<ul>
+  <li><span class="m">5 = <span class="bin">101</span></span>: bits 0 and 2 are on, so 5 "is" the set <span class="m">{0, 2}</span>.</li>
+  <li><span class="m">6 = <span class="bin">110</span></span>: the set <span class="m">{1, 2}</span>.</li>
+  <li><span class="m">7 = <span class="bin">111</span></span>: the set <span class="m">{0, 1, 2}</span>.</li>
+</ul>
+<p>In this language, the three operations are familiar operations on sets:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Operation</th><th>In set language</th><th>Meaning</th><th>On 5 and 6</th></tr>
+  <tr><td>OR</td><td><b>Union</b></td><td>Everything in at least one of them</td><td class="m">{0,2} ∪ {1,2} = {0,1,2} → 7</td></tr>
+  <tr><td>AND</td><td><b>Intersection</b></td><td>Only what is in both</td><td class="m">{0,2} ∩ {1,2} = {2} → 4</td></tr>
+  <tr><td>XOR</td><td><b>Symmetric difference</b></td><td>What is in exactly one</td><td class="m">{0,2} ⊕ {1,2} = {0,1} → 3</td></tr>
+</tbody></table></div>
+<div class="figure"><div id="setview"></div><figcaption>The same computation as a picture: each row is a number, each column is a bit.</figcaption></div>
+<p>This view will matter a lot later: when the board is 1 to <span class="m">2<sup>k</sup> − 1</span>, the numbers on the board are exactly <b>all the non-empty sets</b> of k bits. For example, on the board 1 to 3: 1 is <span class="m">{0}</span>, 2 is <span class="m">{1}</span>, and 3 is <span class="m">{0, 1}</span>. Then questions about numbers become questions about "families of sets", which mathematicians have studied for decades.</p>
+
+<h2 id="f4"><span class="ch">Foundations · Chapter 4</span>What a "closed" set is</h2>
+<p>A <b>subset</b> of the numbers 1 to n is a choice of some of them. You may choose all of them, and you may choose none (<b>the empty set</b>). There are <span class="m">2<sup>n</sup></span> subsets, because for each number you decide "in" or "out".</p>
+<p><b>Closure</b> is familiar from everyday maths: even plus even is even, so the even numbers are "closed under addition". You cannot leave them by adding.</p>
+<h3>The definition in plain words</h3>
+<p>Imagine that the numbers 1 to n are the residents of a town, and the set S is a club. Pick one operation (OR, AND or XOR). The club has one rule:</p>
+<p class="box">If two different members apply the operation, and the result is a resident of the town, that resident must be a club member. If the result is not a resident, there is no requirement.</p>
+<p>"A resident of the town" means a number between 1 and n. What can fail to be a resident?</p>
+<ul>
+  <li><b>With OR and XOR</b> the result can come out <b>larger than n</b>. For example, on the board 1 to 5, <span class="m">3 OR 4 = 7</span>. There is no such resident, so there is no requirement.</li>
+  <li><b>With AND</b> the result is never larger than the two numbers, so it is always at most n. But it can come out <b>0</b>, and 0 is not on the board. So there the rule is: if the result is not 0, it must be in the club.</li>
+</ul>
+<p>And why "two <b>different</b> members"? Because a number with itself tells us nothing: with OR and AND it gives itself (already inside), and with XOR it gives 0 (not on the board).</p>
+
+<h3>How to check whether a set is closed: three steps</h3>
+<ol>
+  <li>List all pairs of different numbers in the set.</li>
+  <li>For each pair, apply the operation.</li>
+  <li>If the result is off the board (larger than n, or 0), skip it. Otherwise check that it is in the set. One failing pair is enough to make the set not closed.</li>
+</ol>
+<p><b>Example:</b> the board 1 to 5, the set <span class="m">{1, 4, 5}</span>, under all three operations:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>OR</th><th>AND</th><th>XOR</th></tr>
+  <tr><td class="m">1, 4</td><td class="m">5 ✓</td><td class="m">0 (skip)</td><td class="m">5 ✓</td></tr>
+  <tr><td class="m">1, 5</td><td class="m">5 ✓</td><td class="m">1 ✓</td><td class="m">4 ✓</td></tr>
+  <tr><td class="m">4, 5</td><td class="m">5 ✓</td><td class="m">4 ✓</td><td class="m">1 ✓</td></tr>
+  <tr><th>Closed?</th><th>Yes</th><th>Yes</th><th>Yes</th></tr>
+</tbody></table></div>
+<p>Now the set <span class="m">{2, 3}</span> on the same board: <span class="m">2 OR 3 = 3</span> ✓, <span class="m">2 AND 3 = 2</span> ✓, but <span class="m">2 ⊕ 3 = 1</span>, and 1 is missing. So it is closed under OR and AND, but not under XOR. <b>The same set can be closed under one operation and not under another.</b></p>
+
+<div class="lab-panel" aria-label="Closure checker">
+  <div class="lab-title">Lab: is the set closed?</div>
+  <div class="row"><label for="cop">Operation</label><select id="cop"><option value="or">OR</option><option value="and">AND</option><option value="xor" selected="">XOR</option></select><label for="cn">Board size n</label><select id="cn"></select></div>
+  <div class="small">Click numbers to put them in or take them out.</div>
+  <div class="chips" id="cchips"></div>
+  <div id="cstatus" class="status"></div>
+  <div class="small" id="ccount"></div>
+</div>
+
+<h3>The three sequences</h3>
+<p>For each operation we count how many closed sets there are on the board 1 to n (including the empty set, which is always closed because it has no pairs). This gives three sequences. In each of them we write the count as <span class="m">a(n)</span>:</p>
+<div class="box"><p><b>How to read the notation <span class="m">a(n)</span>.</b> It is <b>not</b> a times n. The letter a is the name of the sequence, and the number in brackets says which board we mean. For example, in the XOR sequence <span class="m">a(3) = 5</span> means "on the board 1 to 3 there are 5 sets closed under XOR". And <span class="m">a(n−1)</span> is the count on the board one smaller, that is, the previous term of the sequence.</p></div>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>OR</th><td>1</td><td>2</td><td>4</td><td>7</td><td>14</td><td>25</td><td>45</td><td>61</td><td>122</td><td>222</td><td>406</td></tr>
+  <tr><th>AND</th><td>1</td><td>2</td><td>4</td><td>8</td><td>16</td><td>28</td><td>45</td><td>90</td><td>180</td><td>296</td><td>450</td></tr>
+  <tr><th>XOR</th><td>1</td><td>2</td><td>4</td><td>5</td><td>10</td><td>13</td><td>15</td><td>16</td><td>32</td><td>43</td><td>51</td></tr>
+  <tr><th>AND with zero</th><td>2</td><td>4</td><td>7</td><td>14</td><td>23</td><td>39</td><td>61</td><td>122</td><td>213</td><td>339</td><td>504</td></tr>
+</tbody></table></div>
+<p class="small">In the last row the board is 0 to n and not 1 to n. The explanation is in the part "AND with zero".</p>
+<p class="small">All the values in the table were recomputed by direct counting of the closed sets.</p>
+
+<h2 id="f5"><span class="ch">Foundations · Chapter 5</span>The common step: what happens when the board grows by one</h2>
+<p>In all the sequences we will ask the same question: when is <span class="m">a(n)</span> exactly twice <span class="m">a(n−1)</span>? Here is the common idea, before we go into each operation.</p>
+<p>Suppose we already have all the closed sets on the board 1 to <span class="m">n−1</span>. We add n to the board. Every closed set on the new board comes from an old set T, in one of two forms:</p>
+<ul>
+  <li><b>T itself</b> (without n).</li>
+  <li><b>T plus n.</b></li>
+</ul>
+<p>Why does every new closed set come this way? Because if you remove n from it, what remains is closed on the old board: every requirement among the remaining numbers whose result is on the old board was already satisfied, and that result is not n (it is smaller than n), so it was not removed.</p>
+<p>So each T has <b>at most two</b> options, and <span class="m">a(n) ≤ 2 · a(n−1)</span>. The doubling is complete exactly when both options work for every T. Two questions decide everything:</p>
+<div class="box">
+<p><b>Question 1:</b> is T still closed on the new board, without n? (It can fail if two numbers in T give <b>exactly n</b>, because now n is on the board and missing.)</p>
+<p><b>Question 2:</b> is T with n closed? (It can fail if n together with a number from T gives a result that is on the board and missing.)</p>
+</div>
+<p>For each operation the answers differ, so the doubling happens in different places. That is what we will check in each part.</p>
+<div class="pnav"><div class="pnav-title">Continue to the next part: <b>The OR sequence</b></div><div class="pnav-btns"><button class="pbtn cur" data-go="basics" aria-current="true">Foundations</button><button class="pbtn next" data-go="or">The OR sequence →</button><button class="pbtn" data-go="and">The AND sequence</button><button class="pbtn" data-go="andzero">AND with zero</button><button class="pbtn" data-go="xorpart">The XOR sequence</button><button class="pbtn" data-go="compare">Comparison and what's new</button></div></div>
+</div>
+
+<!-- ============ OR ============ -->
+<div class="part" id="or" hidden="">
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a> · approved November 2026</p>
+<p class="field"><b>OR-closed subsets</b> · Field: enumerative combinatorics and order and lattice theory. At the special points the sequence counts union-closed families (Moore families), a central notion in logic and computer science too.</p>
+<div class="toc"><a href="#o1">Definition and examples</a><a href="#o2">Counting by hand</a><a href="#o3">The doubling theorem</a><a href="#o4">Families of sets</a><a href="#o5">Moore families</a><a href="#o6">More meeting points</a><a href="#o7">How hard it is</a></div>
+
+<h2 id="o1"><span class="ch">OR · Chapter 1</span>Definition and examples</h2>
+<div class="thm"><b>Definition.</b> S is closed under OR if for any two different numbers x and y in S: if <span class="m">x OR y ≤ n</span>, then <span class="m">x OR y</span> is in S.</div>
+<p>Examples on the board 1 to 5:</p>
+<ul>
+  <li><span class="m">{1, 3}</span>: <span class="m">1 OR 3 = 3</span>, and 3 is inside. <b>Closed.</b></li>
+  <li><span class="m">{1, 2}</span>: <span class="m">1 OR 2 = 3</span>, and 3 is not inside. <b>Not closed.</b></li>
+  <li><span class="m">{1, 2, 3}</span>: every pair gives 3, which is inside. <b>Closed.</b></li>
+  <li><span class="m">{3, 4}</span>: <span class="m">3 OR 4 = 7</span>, larger than 5, no requirement. <b>Closed.</b></li>
+  <li><span class="m">{1, 4}</span>: <span class="m">1 OR 4 = 5</span>, and 5 is not inside. <b>Not closed.</b></li>
+  <li><span class="m">{1, 4, 5}</span>: <span class="m">1 OR 4 = 5</span>, <span class="m">1 OR 5 = 5</span>, <span class="m">4 OR 5 = 5</span>. <b>Closed.</b></li>
+</ul>
+<p><b>Why the condition "≤ n"?</b> Without it almost no set would pass. <span class="m">{3, 4}</span> would fail because of 7, which cannot even be put on the board 1 to 5. Similar sequences already in the OEIS are defined exactly this way, for example A326080, which does the same with addition instead of OR.</p>
+
+<h2 id="o2"><span class="ch">OR · Chapter 2</span>Counting by hand</h2>
+<ul>
+  <li><b>n = 0:</b> only the empty set. <span class="m">a(0) = 1</span>.</li>
+  <li><b>n = 1:</b> the empty set and <span class="m">{1}</span>. <span class="m">a(1) = 2</span>.</li>
+  <li><b>n = 2:</b> the only pair, 1 and 2, gives <span class="m">1 OR 2 = 3</span>, larger than 2. No requirements, so all 4 sets are closed. <span class="m">a(2) = 4</span>.</li>
+  <li><b>n = 3:</b> now 3 is on the board, so a set with both 1 and 2 must contain 3. Only <span class="m">{1, 2}</span> fails. <span class="m">a(3) = 7</span>.</li>
+  <li><b>n = 4:</b> <span class="m">4 = <span class="bin">100</span></span>. With 1, 2, 3 its OR is 5, 6, 7, all off the board. And two numbers smaller than 4 never give 4 (Fact A). So 4 changes nothing: each of the 7 sets can take 4 or not. <span class="m">a(4) = 2 · 7 = 14</span>.</li>
+</ul>
+<p><b>n = 5</b>, slowly. <span class="m">5 = <span class="bin">101</span></span>, and now <span class="m">1 OR 4 = 5</span> lands on the board. Go through the 14 sets for n = 4 and ask the two questions from the foundations for each:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Kind</th><th>How many</th><th>Why</th></tr>
+  <tr><td>T plus 5</td><td>14</td><td>Always allowed. <span class="m">1 OR 5 = 5</span> and <span class="m">4 OR 5 = 5</span> are inside; <span class="m">2 OR 5 = 7</span> and <span class="m">3 OR 5 = 7</span> are off the board</td></tr>
+  <tr><td>T without 5</td><td>11</td><td>Allowed, except when T contains both 1 and 4. There are 3 such: <span class="mw">{1,4}, {1,3,4}, {1,2,3,4}</span></td></tr>
+  <tr><th>Total</th><th class="m">25</th><th></th></tr>
+</tbody></table></div>
+<p class="small">(Why not <span class="m">{1,2,4}</span>? Because it was never on the list: on the board 1 to 4 it is not closed, since <span class="m">1 OR 2 = 3</span> is missing.)</p>
+<p>From here the computer takes over: <span class="mw">1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, …</span></p>
+
+<h2 id="o3"><span class="ch">OR · Chapter 3</span>The doubling theorem</h2>
+<div class="thm"><b>Theorem.</b> In the OR sequence, <span class="m">a(n) = 2 · a(n−1)</span> exactly when n is a power of 2. For every other n, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratioOr" style="width:100%;overflow-x:auto"></div><figcaption>The ratio <span class="m">a(n) / a(n−1)</span> in the OR sequence, n = 1 to 20. Orange: n is a power of 2 (1, 2, 4, 8, 16), and there the ratio is exactly 2.</figcaption></div>
+<p>We answer the two questions from the foundations.</p>
+<div class="proof">
+<p><b>Question 2: is T with n closed? With OR, always yes.</b></p>
+<ul>
+  <li>A pair of n with x from T: <span class="m">x OR n</span> is not smaller than n (OR only adds digits). If it equals n, n is inside. If it is larger than n, there is no requirement.</li>
+  <li>A pair inside T: if the result is on the old board, T is already closed. If the result is exactly n, n is inside.</li>
+</ul>
+<p><b>Question 1: is T without n closed? Yes, except in one case:</b> when T has two numbers whose OR is <b>exactly n</b>. Then n is on the board, and it is missing.</p>
+<p><b>If n is a power of 2</b>, this never happens: all the numbers in T are smaller than n, and by Fact A their OR is smaller than n. Both options work for every T, so <span class="m">a(n) = 2 · a(n−1)</span>.</p>
+<p><b>If n is not a power of 2</b>, n has at least two digits 1. Let x be the value of the rightmost 1, and y everything else, that is <span class="m">y = n − x</span>. For example:</p>
+<ul>
+  <li><span class="m">n = 6 = <span class="bin">110</span></span>: x = 2, y = 4.</li>
+  <li><span class="m">n = 13 = <span class="bin">1101</span></span>: x = 1, y = 12.</li>
+</ul>
+<p>x and y are different, both smaller than n, and have no 1 in common, so <span class="m">x OR y = x + y = n</span>. The set <span class="m">{x, y}</span> is closed on the old board (the result n is off it), but on the new board it is not closed without n. So at least one set loses an option, and <span class="m">a(n) &lt; 2 · a(n−1)</span>.</p>
+<p><b>And why <span class="m">a(n) &gt; a(n−1)</span>?</b> Because by Question 2, every T gives at least "T plus n". That is already <span class="m">a(n−1)</span> sets. In addition, the empty set (without n) is always closed, and it is not on that list. <span class="qed">■</span></p>
+</div>
+<details class="ex"><summary>Check yourself</summary><p class="q">For <span class="m">n = 10</span>, what are x and y? Check that <span class="m">{x, y}</span> is closed on the board 1 to 9 but not on the board 1 to 10.</p><div class="a"><span class="m">10 = <span class="bin">1010</span></span>, so <span class="m">x = 2</span>, <span class="m">y = 8</span>. <span class="m">2 OR 8 = 10</span>: off the board 1 to 9, so the set is closed there. On the board 1 to 10, 10 is on the board and missing.</div></details>
+
+<h2 id="o4"><span class="ch">OR · Chapter 4</span>The link to families of sets</h2>
+<p>Now we use the view from Chapter 3 of the foundations: a number is a set of bits, and OR is union.</p>
+<p>Look at a board of the form <span class="m">1</span> to <span class="m">2<sup>k</sup> − 1</span>, for example 1 to 3 (k = 2) or 1 to 7 (k = 3). Two things happen on such a board:</p>
+<ol>
+  <li><b>The numbers on the board are all the non-empty sets of k bits</b>, each exactly once. For example on the board 1 to 3: <span class="m">1 = {0}</span>, <span class="m">2 = {1}</span>, <span class="m">3 = {0, 1}</span>.</li>
+  <li><b>The condition "≤ n" always holds</b>, because by Fact A the OR of two numbers on the board is at most <span class="m">2<sup>k</sup> − 1 = n</span>.</li>
+</ol>
+<p>So on such a board, a set closed under OR is exactly <b>a collection of non-empty sets of bits in which the union of any two is in the collection</b>. A collection of sets is called a <b>family</b>, and such a family is called "union-closed".</p>
+<p><b>Example, k = 2 (the board 1 to 3).</b> The seven closed sets, and next to them the same families in the language of bits:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Closed set of numbers</th><th>The family of sets of bits</th></tr>
+  <tr><td>empty</td><td>empty family</td></tr>
+  <tr><td class="m">{1}</td><td class="m">{ {0} }</td></tr>
+  <tr><td class="m">{2}</td><td class="m">{ {1} }</td></tr>
+  <tr><td class="m">{3}</td><td class="m">{ {0,1} }</td></tr>
+  <tr><td class="m">{1, 3}</td><td class="m">{ {0}, {0,1} }</td></tr>
+  <tr><td class="m">{2, 3}</td><td class="m">{ {1}, {0,1} }</td></tr>
+  <tr><td class="m">{1, 2, 3}</td><td class="m">{ {0}, {1}, {0,1} }</td></tr>
+</tbody></table></div>
+<p>Mathematicians have been counting these families for years, and the count is in the OEIS as sequence <b>A102896</b>. Here are its values next to ours:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>k</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+  <tr><th>Board</th><td>1 to 0</td><td>1 to 1</td><td>1 to 3</td><td>1 to 7</td><td>1 to 15</td><td>1 to 31</td><td>1 to 63</td></tr>
+  <tr><th>A102896</th><td>1</td><td>2</td><td>7</td><td>61</td><td>2,480</td><td>1,385,552</td><td>75,973,751,474</td></tr>
+</tbody></table></div>
+<p>Exactly the same numbers: <span class="m">a(3) = 7</span>, <span class="m">a(7) = 61</span>, <span class="m">a(15) = 2480</span>. (I checked these three values by computer myself. The rest follow from the same correspondence, which is proved above for every k.)</p>
+
+<h2 id="o5"><span class="ch">OR · Chapter 5</span>Moore families: why this is a famous sequence</h2>
+<p>In the OEIS, A102896 is described in several ways. One of them: the number of <b>Moore families</b>. A Moore family is a family of sets that contains the full set and is closed under <b>intersection</b> (instead of union). Why is it the same number? In three steps:</p>
+<ol>
+  <li><b>Complement.</b> For every set A of bits, its complement is "all the bits not in A". For example with k = 2, the complement of <span class="m">{0}</span> is <span class="m">{1}</span>, and the complement of <span class="m">{0, 1}</span> is the empty set. In the language of numbers, this flips every digit.</li>
+  <li><b>Complement turns union into intersection.</b> What is in neither A nor B is exactly what is both in the complement of A and in the complement of B. So if you replace every set in a family by its complement, a "union-closed" family becomes an "intersection-closed" family. And the condition "no empty set" becomes "no full set".</li>
+  <li><b>Add the full set.</b> An intersection-closed family stays intersection-closed when the full set is added, because intersecting with the full set changes nothing. This gives a Moore family. And every Moore family arises exactly once: remove the full set and go back.</li>
+</ol>
+<p><b>Why do Moore families matter?</b> They are equivalent to "closure operators": rules that take a set and complete it to a "closed" set, like "take some facts and add everything that follows from them". They appear in logic, computer science, formal concept analysis and databases. A related sequence, A102897, also counts "Horn functions", a kind of logical formula that computers can solve quickly.</p>
+
+<h2 id="o6"><span class="ch">OR · Chapter 6</span>Two more meeting points</h2>
+<p>Our sequence meets famous sequences in two more places, right next to <span class="m">2<sup>k</sup> − 1</span>:</p>
+<ul>
+  <li><b>On the board 1 to <span class="m">2<sup>k</sup></span></b> (n = 1, 2, 4, 8, 16, …): by the doubling theorem, <span class="m">a(2<sup>k</sup>) = 2 · a(2<sup>k</sup> − 1)</span>. This is exactly the sequence <b>A102897</b>: <span class="mw">2, 4, 14, 122, 4960, 2771104, …</span></li>
+  <li><b>On the board 1 to <span class="m">2<sup>k</sup> − 2</span></b> (n = 0, 2, 6, 14, 30, …): the numbers on the board are all the non-empty sets except the full one (the full one is <span class="m">2<sup>k</sup> − 1</span>, off the board). It turns out that the count here equals the sequence <b>A102894</b>: <span class="mw">1, 4, 45, 2271, 1373701, …</span>. The OEIS says it counts union-closed families that "cover" all the bits. The link: add the full set to our family, and you get such a family.</li>
+</ul>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><td>2</td><td>4</td><td>6</td><td>8</td><td>14</td><td>16</td></tr>
+  <tr><th>a(n) in the OR sequence</th><td>4</td><td>14</td><td>45</td><td>122</td><td>2,271</td><td>4,960</td></tr>
+  <tr><th>Matches</th><td>A102894, A102897</td><td>A102897</td><td>A102894</td><td>A102897</td><td>A102894</td><td>A102897</td></tr>
+</tbody></table></div>
+<p><b>In a word:</b> our sequence is a "bridge" that fills in every n between these famous points.</p>
+
+<h2 id="o7"><span class="ch">OR · Chapter 7</span>How hard it is</h2>
+<p>The numbers in A102896 are very hard to compute. The value for k = 6 (that is, our <span class="m">a(63)</span>) was computed only in 2005, and the value for k = 7 (<span class="m">a(127)</span>) only in 2010. Nobody knows the value for k = 8. In the OEIS the sequence is marked "hard", meaning it is hard to extend.</p>
+<p>What this means for our sequence: <span class="m">a(255)</span> is <b>not known to anyone</b>, and neither are many of the values on the way to it. So the OR sequence <b>has no formula</b> that computes every term. It is computed by machine, and at some point the machine stops too.</p>
+<p><b>Growth rate:</b> the OEIS says that for A102897, the base-2 logarithm of the k-th term grows roughly like the "middle binomial coefficient" of k. In plain words: very fast growth. For general n, not close to a power of 2, I found no answer. This is an open question.</p>
+<div class="pnav"><div class="pnav-title">Continue to the next part: <b>The AND sequence</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">Foundations</button><button class="pbtn cur" data-go="or" aria-current="true">The OR sequence</button><button class="pbtn next" data-go="and">The AND sequence →</button><button class="pbtn" data-go="andzero">AND with zero</button><button class="pbtn" data-go="xorpart">The XOR sequence</button><button class="pbtn" data-go="compare">Comparison and what's new</button></div></div>
+</div>
+
+<!-- ============ AND ============ -->
+<div class="part" id="and" hidden="">
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> · approved November 2026</p>
+<p class="field"><b>AND-closed subsets</b> · Field: enumerative combinatorics and order and lattice theory. At the special points the sequence counts intersection-closed families.</p>
+<div class="toc"><a href="#a1">Definition</a><a href="#a2">Examples</a><a href="#a3">The doubling theorem</a><a href="#a4">Families of sets</a><a href="#a5">The surprise: AND equals OR</a></div>
+
+<h2 id="a1"><span class="ch">AND · Chapter 1</span>Definition</h2>
+<div class="thm"><b>Definition.</b> S is closed under AND if for any two different numbers x and y in S: if <span class="m">x AND y</span> is not 0, then it is in S.</div>
+<p><b>Why is there no "≤ n" condition here?</b> Because AND only <b>removes</b> 1s and never adds any. So <span class="m">x AND y</span> is never larger than x or y, and it is always on the board. The only thing that can fall off the board is 0, so that is what we exclude.</p>
+
+<h2 id="a2"><span class="ch">AND · Chapter 2</span>Examples</h2>
+<p><b>n = 3.</b> Check all the pairs:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>In binary</th><th>AND</th><th>Requirement?</th></tr>
+  <tr><td class="m">1, 2</td><td class="mw">01, 10</td><td class="m">00 = 0</td><td>None (0)</td></tr>
+  <tr><td class="m">1, 3</td><td class="mw">01, 11</td><td class="m">01 = 1</td><td>1, already part of the pair</td></tr>
+  <tr><td class="m">2, 3</td><td class="mw">10, 11</td><td class="m">10 = 2</td><td>2, already part of the pair</td></tr>
+</tbody></table></div>
+<p>No pair requires a third number, so all 8 subsets are closed: <span class="m">a(3) = 8</span>.</p>
+<p><b>n = 5.</b> The only pair that requires a new number is 3 and 5: <span class="m">3 = <span class="bin">011</span></span>, <span class="m">5 = <span class="bin">101</span></span>, and <span class="m">3 AND 5 = <span class="bin">001</span></span> = 1. So every set containing 3 and 5 must also contain 1. The sets containing 3 and 5 but not 1: the numbers 2 and 4 are free, so there are <span class="m">2 · 2 = 4</span> of them. Therefore <span class="m">a(5) = 32 − 4 = 28</span>.</p>
+<p>The sequence begins: <span class="mw">1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, …</span></p>
+
+<h2 id="a3"><span class="ch">AND · Chapter 3</span>The doubling theorem, with a surprise</h2>
+<div class="thm"><b>Theorem.</b> In the AND sequence, <span class="m">a(n) = 2 · a(n−1)</span> exactly when n is a power of 2 <b>or</b> one less than a power of 2 (n = 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, …). For every other n, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratioAnd" style="width:100%;overflow-x:auto"></div><figcaption>The ratio <span class="m">a(n) / a(n−1)</span> in the AND sequence, n = 1 to 20. Orange: n is a power of 2 or one less than a power of 2, and there the ratio is exactly 2.</figcaption></div>
+<p>The same two questions again, but this time the roles are reversed compared with OR.</p>
+<div class="proof">
+<p><b>Question 1: is T without n closed? With AND, always yes.</b> For T to fail, two of its numbers would have to give exactly n. But the AND of two numbers smaller than n is smaller than n.</p>
+<p><b>Question 2: is T with n closed?</b> Pairs inside T are fine. A pair of n with x from T gives <span class="m">x AND n</span>. So T with n is closed exactly when <b>for every x in T, the number <span class="m">x AND n</span> is 0 or is in T</b>.</p>
+<p><b>Case 1: n is a power of 2</b>, for example <span class="m">8 = <span class="bin">1000</span></span>. For every x smaller than 8, <span class="m">x AND 8 = 0</span> (Fact B). Always fine. <b>Doubling.</b></p>
+<p><b>Case 2: n is one less than a power of 2</b>, for example <span class="m">7 = <span class="bin">111</span></span>. All the digits of n are 1, so AND with n removes nothing: <span class="m">x AND 7 = x</span>, which is already in T. Always fine. <b>Doubling.</b></p>
+<p><b>Case 3: any other n.</b> Below the top digit of n there is <b>both a 0 and a 1</b>. (If there were only zeros, n would be a power of 2; if only ones, n would be one less than a power of 2.) Build x from two bits: one where n has a 0 and one where n has a 1, both below the top digit. For example:</p>
+<ul>
+  <li><span class="m">n = 5 = <span class="bin">101</span></span>: n has 0 at bit 1 and 1 at bit 0, so <span class="m">x = 2 + 1 = 3</span>, and <span class="m">3 AND 5 = 1</span>.</li>
+  <li><span class="m">n = 6 = <span class="bin">110</span></span>: 0 at bit 0, 1 at bit 1, so <span class="m">x = 1 + 2 = 3</span>, and <span class="m">3 AND 6 = 2</span>.</li>
+</ul>
+<p>x is smaller than n (it lacks the top digit). The result <span class="m">x AND n</span> is not 0 (the bit where n has a 1 survives), and it is not x (the bit where n has a 0 is erased). So the set <span class="m">{x}</span> is closed on the old board, but <span class="m">{x, n}</span> is not closed: the result is on the board and missing. <b>Less than doubling.</b></p>
+<p><b>And why <span class="m">a(n) &gt; a(n−1)</span>?</b> Because every T gives at least itself (Question 1), and in addition <span class="m">{n}</span> alone is always closed and was not counted. <span class="qed">■</span></p>
+</div>
+<p><b>Why the difference from OR?</b> With OR, a new n never bothers anyone, but it can be "missing" as the result of two old numbers. With AND it is the other way round: n is never missing, but once it is put in, it can require smaller numbers. That is why the special numbers are different too.</p>
+
+<h2 id="a4"><span class="ch">AND · Chapter 4</span>The link to families of sets</h2>
+<p>As with OR: on the board 1 to <span class="m">2<sup>k</sup> − 1</span> the numbers are all the non-empty sets of k bits, and AND is <b>intersection</b>. A set closed under AND is a family in which the intersection of any two members is empty or in the family. If you add the empty set to it, it becomes "closed under intersection and containing the empty set". These families are counted by the sequence <b>A102895</b>:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Board</th><td>1 to 0</td><td>1 to 1</td><td>1 to 3</td><td>1 to 7</td><td>1 to 15</td><td>1 to 31</td></tr>
+  <tr><th>A102895</th><td>1</td><td>2</td><td>8</td><td>90</td><td>4,542</td><td>2,747,402</td></tr>
+</tbody></table></div>
+<p>And ours: <span class="m">a(3) = 8</span>, <span class="m">a(7) = 90</span>, <span class="m">a(15) = 4542</span>, exactly the same.</p>
+
+<h2 id="a5"><span class="ch">AND · Chapter 5</span>The surprise: at n = 2<sup>k</sup> − 2, AND and OR give the same number</h2>
+<p>Look at the table in the foundations: at <span class="m">n = 6</span> both sequences give 45. At <span class="m">n = 14</span> both give 2,271. This is no coincidence.</p>
+<p><b>The tool: flipping the digits.</b> Fix k (say k = 3), and for every number x flip all its k digits: 0 becomes 1 and 1 becomes 0. In arithmetic this is <span class="m">2<sup>k</sup> − 1 − x</span>. With k = 3:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+  <tr><th>In binary</th><td class="bin">001</td><td class="bin">010</td><td class="bin">011</td><td class="bin">100</td><td class="bin">101</td><td class="bin">110</td></tr>
+  <tr><th>After flipping</th><td class="bin">110</td><td class="bin">101</td><td class="bin">100</td><td class="bin">011</td><td class="bin">010</td><td class="bin">001</td></tr>
+  <tr><th>The resulting number</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+</tbody></table></div>
+<p>Three facts about flipping:</p>
+<ol>
+  <li><b>It maps the board 1 to 6 onto itself.</b> (0 becomes 7 and 7 becomes 0, and both are off the board.)</li>
+  <li><b>It turns AND into OR.</b> "Both digits are 1", after flipping, becomes "both digits are 0", that is, "neither is 1". So the flip of <span class="m">x AND y</span> is <span class="m">(flip x) OR (flip y)</span>. Example: <span class="m">3 AND 5 = 1</span>; the flips are 4 and 2, and <span class="m">4 OR 2 = 6</span>, which is the flip of 1. ✓</li>
+  <li><b>"AND equals 0" becomes "OR equals 7".</b> And these two cases are exactly "the result is off the board": with AND we skip 0, and with OR we skip 7 (larger than 6).</li>
+</ol>
+<p>So if you flip all the numbers in a set closed under AND, you get a set closed under OR, and vice versa. For example <span class="m">{1, 3, 5}</span> is closed under AND (<span class="m">3 AND 5 = 1</span>), and its flip <span class="m">{6, 4, 2}</span> is closed under OR (<span class="m">4 OR 2 = 6</span>). This is a perfect pairing, so the two counts are equal. And both equal A102894.</p>
+<p class="small">Why does this work only at <span class="m">2<sup>k</sup> − 2</span>? Because only there does flipping map the board exactly onto itself. On the board 1 to 5, for example, the flip of 1 is 6, which is not on the board.</p>
+<div class="pnav"><div class="pnav-title">Continue to the next part: <b>AND with zero</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">Foundations</button><button class="pbtn" data-go="or">The OR sequence</button><button class="pbtn cur" data-go="and" aria-current="true">The AND sequence</button><button class="pbtn next" data-go="andzero">AND with zero →</button><button class="pbtn" data-go="xorpart">The XOR sequence</button><button class="pbtn" data-go="compare">Comparison and what's new</button></div></div>
+</div>
+
+<!-- ============ AND WITH ZERO ============ -->
+<div class="part" id="andzero" hidden="">
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> · approved December 2026</p>
+<p class="field"><b>AND-closed subsets, with zero</b> · Field: enumerative combinatorics and order and lattice theory. Through digit flipping it is also linked to union-closed families.</p>
+<div class="toc"><a href="#z1">What changes when 0 joins</a><a href="#z2">Splitting by 0</a><a href="#z3">The doubling theorem</a><a href="#z4">Meeting points</a></div>
+
+<h2 id="z1"><span class="ch">AND with zero · Chapter 1</span>What changes when 0 joins the board</h2>
+<p>In the AND sequence (A402241) the board was 1 to n, so when the AND of two numbers came out 0 we simply skipped it: 0 was not a resident of the town. This sequence makes one small change: <b>0 joins the board</b>. The board is now 0 to n.</p>
+<div class="thm"><b>Definition.</b> A subset S of <span class="m">{0, 1, …, n}</span> is counted if for any two different numbers x and y in S, <span class="m">x AND y</span> is also in S. <b>With no exception at all</b>, even when the result is 0.</div>
+<p><b>Why is there no exception here?</b> Because the result of AND is never larger than the two numbers, so it is always between 0 and n, that is, always on the board. Now that 0 is on the board too, no result can "escape".</p>
+<p><b>Example: n = 2.</b> The board <span class="m">{0, 1, 2}</span> has 8 subsets. Check the pairs:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>AND</th><th>What it requires</th></tr>
+  <tr><td class="m">0, 1</td><td class="m">0</td><td>0, already part of the pair</td></tr>
+  <tr><td class="m">0, 2</td><td class="m">0</td><td>0, already part of the pair</td></tr>
+  <tr><td class="m">1, 2</td><td class="m">0</td><td><b>0 must be in the set</b></td></tr>
+</tbody></table></div>
+<p>Only the set <span class="m">{1, 2}</span> fails: <span class="m">1 AND 2 = 0</span>, and 0 is missing. So <span class="m">a(2) = 7</span>. In the ordinary AND sequence, for the same n, there were only 4, because there the board was just <span class="m">{1, 2}</span>.</p>
+<p>The sequence begins (from <span class="m">n = 0</span>): <span class="mw">2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, …</span></p>
+<p class="small">At n = 0 the board is just <span class="m">{0}</span>, which has two subsets: the empty set and <span class="m">{0}</span>. That is why the sequence starts at 2 and not at 1.</p>
+
+<h2 id="z2"><span class="ch">AND with zero · Chapter 2</span>Splitting by 0</h2>
+<p>The best way to understand this sequence is to ask about every set: <b>is 0 inside?</b></p>
+<p><b>Sets with 0.</b> The number 0 on its own "takes care of" every requirement that comes out 0: it is already inside. And it creates no new requirements itself, because <span class="m">0 AND x = 0</span>. So a set with 0 is counted exactly when its other numbers, without 0, are closed under the rule of the ordinary AND sequence (where 0 is skipped). In other words, the number of sets with 0 is exactly <span class="m">A402241(n)</span>.</p>
+<p><b>Sets without 0.</b> Here no pair may give 0, because 0 is missing. So every two numbers in the set must share at least one "on" bit, and in addition the set must be closed under AND.</p>
+<p><b>A complete example: n = 4.</b> Split by whether 4 is inside (this is the common step from the foundations):</p>
+<ul>
+  <li><b>Sets without 4:</b> these are exactly the counted sets of <span class="m">{0, 1, 2, 3}</span>, that is <span class="m">a(3) = 14</span>.</li>
+  <li><b>Sets with 4:</b> <span class="m">4 = <span class="bin">100</span></span>, and for every smaller number <span class="m">x AND 4 = 0</span>. So every additional number in the set "requires" 0. There are two possibilities:
+    <ul>
+      <li>4 alone: <span class="m">{4}</span>. That is one set.</li>
+      <li>4 together with 0, plus numbers from 1 to 3 that are closed under the ordinary rule. As we saw above, there are <span class="m">A402241(3) = 8</span> of these.</li>
+    </ul>
+</li>
+</ul>
+<p>In total <span class="m">14 + 1 + 8 = 23</span>, which is <span class="m">a(4)</span>.</p>
+
+<h2 id="z3"><span class="ch">AND with zero · Chapter 3</span>The doubling theorem: only at one less than a power of 2</h2>
+<div class="thm"><b>Theorem.</b> For <span class="m">n ≥ 1</span>, <span class="m">a(n) = 2 · a(n−1)</span> exactly when n is one less than a power of 2 (<span class="mw">n = 1, 3, 7, 15, 31, …</span>). For every other n, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<p>This differs from the ordinary AND sequence, which also doubled at powers of 2. Let's see exactly why the powers of 2 "drop out" once 0 joins. The two questions from the foundations again:</p>
+<div class="proof">
+<p><b>Question 1: is T without n still fine? Always yes.</b> The AND of two numbers smaller than n is smaller than n, so no pair requires n.</p>
+<p><b>Question 2: is T with n fine?</b> We need <span class="m">x AND n</span> to be in T for every x in T. <b>This time also when it is 0.</b></p>
+<p><b>Case 1: n is one less than a power of 2</b>, for example <span class="m">7 = <span class="bin">111</span></span>. All the digits of n are 1, so <span class="m">x AND n = x</span>, which is already in T. Always fine. <b>Doubling.</b> Indeed <span class="m">a(3) = 14 = 2 · 7</span> and <span class="m">a(7) = 122 = 2 · 61</span>.</p>
+<p><b>Case 2: n is a power of 2</b>, for example <span class="m">4 = <span class="bin">100</span></span>. For every smaller x, <span class="m">x AND n = 0</span>. In the ordinary AND sequence we skipped 0, so this was always fine. <b>Here 0 is a requirement.</b> So T with n is fine only if 0 is already in T, or T is empty. For example <span class="m">T = {1}</span> is closed, but <span class="m">{1, 4}</span> is not, because <span class="m">1 AND 4 = 0</span> is missing. <b>Less than doubling.</b></p>
+<p><b>Case 3: any other n.</b> Exactly as in the AND sequence: below the top digit of n there is both a 0 and a 1. Build x from one bit where n has a 0 and one bit where n has a 1. Then <span class="m">x AND n</span> is neither 0 nor x, so <span class="m">{x}</span> is closed but <span class="m">{x, n}</span> is not. <b>Less than doubling.</b></p>
+<p><b>And why <span class="m">a(n) &gt; a(n−1)</span>?</b> Every T gives at least itself (Question 1), and in addition <span class="m">{n}</span> alone is closed and was not counted. <span class="qed">■</span></p>
+</div>
+<p><b>In a word:</b> in the ordinary AND sequence, a power of 2 was "friendly", because AND with it gives 0, and we skipped 0. Once 0 joins the board, that 0 becomes a requirement, and the powers of 2 stop doubling.</p>
+
+<h2 id="z4"><span class="ch">AND with zero · Chapter 4</span>Meeting points</h2>
+<p><b>On the board 0 to <span class="m">2<sup>k</sup> − 1</span></b> (<span class="mw">n = 1, 3, 7, 15, …</span>) the numbers are <b>all</b> the sets of k bits, including the empty set (which is 0). AND is intersection, so we are counting <b>families of sets that are closed under intersection</b>, with no restriction at all. This is exactly the sequence A102897:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><td>1</td><td>3</td><td>7</td><td>15</td></tr>
+  <tr><th>a(n)</th><td>4</td><td>14</td><td>122</td><td>4,960</td></tr>
+  <tr><th>A102897(k)</th><td>4</td><td>14</td><td>122</td><td>4,960</td></tr>
+</tbody></table></div>
+<p>And notice: these are exactly the values of the OR sequence at <span class="m">n = 2<sup>k</sup></span>. Flipping the digits (from the AND sequence, Chapter 5) turns intersection into union, so intersection-closed families and union-closed families come in the same number.</p>
+<p><b>On the board 0 to <span class="m">2<sup>k</sup> − 2</span></b> (<span class="mw">n = 2, 6, 14, …</span>) flipping the digits works again: it maps <span class="m">{0, …, 2<sup>k</sup> − 2}</span> exactly onto <span class="m">{1, …, 2<sup>k</sup> − 1}</span>, and turns AND into OR. So the count here equals the OR sequence on the board 1 to <span class="m">2<sup>k</sup> − 1</span>, that is A102896 (Moore families):</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>n</th><td>2</td><td>6</td><td>14</td></tr>
+  <tr><th>a(n)</th><td>7</td><td>61</td><td>2,480</td></tr>
+  <tr><th>The OR sequence at <span class="m">2<sup>k</sup> − 1</span></th><td>7</td><td>61</td><td>2,480</td></tr>
+</tbody></table></div>
+<p><b>On the board 0 to <span class="m">2<sup>k</sup></span></b> the same split works as in the example n = 4: sets without <span class="m">2<sup>k</sup></span> (that is A102897), plus <span class="m">{2<sup>k</sup>}</span> alone, plus sets with both 0 and <span class="m">2<sup>k</sup></span> (that is A102895). So <span class="m">a(2<sup>k</sup>) = A102897(k) + A102895(k) + 1</span>. For example <span class="m">a(4) = 14 + 8 + 1 = 23</span>.</p>
+<p><b>What it means:</b> this sequence ties all the sisters together. It rests on A402241 (the sets with 0), and at the special points it meets the values of A402240. It completes the family: OR, AND, and AND with zero together cover all the natural versions of closure under union and intersection.</p>
+<div class="pnav"><div class="pnav-title">Continue to the next part: <b>The XOR sequence</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">Foundations</button><button class="pbtn" data-go="or">The OR sequence</button><button class="pbtn" data-go="and">The AND sequence</button><button class="pbtn cur" data-go="andzero" aria-current="true">AND with zero</button><button class="pbtn next" data-go="xorpart">The XOR sequence →</button><button class="pbtn" data-go="compare">Comparison and what's new</button></div></div>
+</div>
+
+<!-- ============ XOR ============ -->
+<div class="part" id="xorpart" hidden="">
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> · approved November 2026</p>
+<p class="field"><b>XOR-closed subsets</b> · Field: combinatorics and linear algebra over a finite field. At the special points the sequence counts the vector subspaces of <span class="m">GF(2)<sup>k</sup></span>.</p>
+<div class="toc"><a href="#x3">Definition and examples</a><a href="#x4">The doubling theorem</a><a href="#x5"><span class="m">n = 2<sup>k</sup> − 1</span></a><a href="#x6">Shifts</a><a href="#x7">The general formula</a></div>
+
+<h2 id="x3"><span class="ch">XOR · Chapter 1</span>Definition and examples</h2>
+<div class="thm"><b>Definition.</b> S is closed under XOR if for any two different numbers x and y in S: if <span class="m">x ⊕ y ≤ n</span>, then <span class="m">x ⊕ y</span> is in S.</div>
+<p><b>Example 1:</b> the board 1 to 5, the set <span class="m">{1, 4, 5}</span>.</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>XOR</th><th>On the board (≤ 5)?</th><th>In the set?</th></tr>
+  <tr><td class="m">1, 4</td><td class="m">1 ⊕ 4 = 5</td><td>Yes</td><td>Yes ✓</td></tr>
+  <tr><td class="m">1, 5</td><td class="m">1 ⊕ 5 = 4</td><td>Yes</td><td>Yes ✓</td></tr>
+  <tr><td class="m">4, 5</td><td class="m">4 ⊕ 5 = 1</td><td>Yes</td><td>Yes ✓</td></tr>
+</tbody></table></div>
+<p>All pairs pass, so <span class="m">{1, 4, 5}</span> is <b>closed</b>.</p>
+<p><b>Example 2:</b> the same board, the set <span class="m">{2, 3}</span>.</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>XOR</th><th>On the board (≤ 5)?</th><th>In the set?</th></tr>
+  <tr><td class="m">2, 3</td><td class="m">2 ⊕ 3 = 1</td><td>Yes</td><td>No ✗</td></tr>
+</tbody></table></div>
+<p>The result 1 is on the board but missing, so <span class="m">{2, 3}</span> is <b>not closed</b>. If we add 1 to it, we get <span class="m">{1, 2, 3}</span>, which is closed.</p>
+<p><b>Example 3:</b> the same board, the set <span class="m">{2, 4}</span>.</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Pair</th><th>XOR</th><th>On the board (≤ 5)?</th><th>In the set?</th></tr>
+  <tr><td class="m">2, 4</td><td class="m">2 ⊕ 4 = 6</td><td>No</td><td>No need to check</td></tr>
+</tbody></table></div>
+<p>6 is larger than 5, that is, off the board. There is no requirement, so <span class="m">{2, 4}</span> is <b>closed</b>.</p>
+<p><b>Note:</b> the same set on a larger board is no longer closed. On the board 1 to 6 the result 6 is on the board, and it is missing from <span class="m">{2, 4}</span>. So the question "is it closed?" depends both on the set and on the size of the board. This is exactly why the sequence is interesting: as the board grows, more results land inside it and start to "demand".</p>
+<p>Of the 8 subsets of <span class="m">{1, 2, 3}</span>, three are not closed under XOR: <span class="m">{1,2}</span>, <span class="m">{1,3}</span>, <span class="m">{2,3}</span>. So <span class="m">a(3) = 5</span>. On the board 1 to 5 there are 13 closed sets:</p>
+<p class="mw">empty, {1}, {2}, {3}, {4}, {5}, {2,4}, {2,5}, {3,4}, {3,5}, {1,2,3}, {1,4,5}, {1,2,3,4,5}</p>
+<p><b>The sequence begins</b> (from <span class="m">n = 0</span>): <span class="mw">1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, …</span></p>
+<details class="ex"><summary>Check yourself</summary><p class="q">On the board 1 to 6: is <span class="m">{2, 4, 6}</span> closed under XOR? And <span class="m">{1, 6}</span>?</p><div class="a">Both are closed. In <span class="m">{2,4,6}</span> every XOR gives the third number. In <span class="m">{1,6}</span> the result <span class="m">1 ⊕ 6 = 7</span> is off the board. (You can check in the lab in the foundations.)</div></details>
+
+<h2 id="x4"><span class="ch">XOR · Chapter 2</span>The doubling theorem</h2>
+<div class="thm"><b>Theorem 1.</b> In the XOR sequence, <span class="m">a(n) = 2 · a(n−1)</span> exactly when n is a power of 2. For every other n, <span class="m">a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratio1" style="width:100%;overflow-x:auto"></div><figcaption>The ratio of each term to the previous one, n = 1 to 32. Orange: n is a power of 2.</figcaption></div>
+<div class="proof">
+<p>By the common step in the foundations, <span class="m">a(n) ≤ 2 · a(n−1)</span>, and the doubling is complete exactly when both questions answer "yes" for every T.</p>
+<p><b>If <span class="m">n = 2<sup>k</sup></span>, both are "yes":</b></p>
+<ul>
+  <li><b>T without n is closed:</b> all numbers in T are smaller than <span class="m">2<sup>k</sup></span>, so by Fact A their XOR is <span class="m">≤ n−1</span>, and there T is already closed.</li>
+  <li><b>T with n is closed:</b> a pair with n gives <span class="m">n ⊕ x = n + x &gt; n</span> (Fact B), so it demands nothing.</li>
+</ul>
+<p><b>If n is not a power of 2, some T fails.</b> Write <span class="m">n = 2<sup>k</sup> + r</span>, where <span class="m">2<sup>k</sup></span> is the largest power of 2 not exceeding n, and <span class="m">1 ≤ r ≤ 2<sup>k</sup> − 1</span>. Take <span class="m">T = {2<sup>k</sup>, r}</span>:</p>
+<ul>
+  <li>Up to n−1 it is closed: its only XOR is <span class="m">2<sup>k</sup> ⊕ r = n</span>, off the board.</li>
+  <li>Up to n it is <b>not</b> closed without n: the result n is now on the board, and missing.</li>
+</ul>
+<p>So <span class="m">a(n) &lt; 2 · a(n−1)</span>. <span class="qed">■</span></p>
+</div>
+<p class="small"><b>What we did not prove:</b> for OR and AND we also showed <span class="m">a(n) &gt; a(n−1)</span>. For XOR that proof does not work, because adding n can require smaller numbers. In all the data we checked (up to n = 255) the sequence does increase, but this is only an observation.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">For <span class="m">n = 6</span>, which set T fails?</p><div class="a"><span class="m">6 = 4 + 2</span>, so <span class="m">T = {4, 2}</span>. Up to 5 it is closed (<span class="m">4 ⊕ 2 = 6</span> is outside). Up to 6 it is not closed, because 6 is on the board and missing.</div></details>
+
+<h2 id="x5"><span class="ch">XOR · Chapter 3</span>What happens when <span class="m">n = 2<sup>k</sup> − 1</span></h2>
+<p>Here we add 0. We call a set V of numbers from 0 to <span class="m">2<sup>k</sup> − 1</span> a <b>fully closed set</b> (in textbooks: a "subspace") if it contains 0 and is closed under XOR without any condition: for every x and y in V, <span class="m">x ⊕ y</span> is in V.</p>
+<p>When <span class="m">n = 2<sup>k</sup> − 1</span>, by Fact A the XOR of two numbers on the board is always <span class="m">≤ n</span>. The condition never applies, so:</p>
+<div class="thm"><b>Claim.</b> S is closed on the board 1 to <span class="m">2<sup>k</sup> − 1</span> exactly when <span class="m">S ∪ {0}</span> is a fully closed set. So <span class="m">a(2<sup>k</sup> − 1)</span> equals the number of fully closed sets of k bits. In the OEIS this is sequence A006116: <span class="mw">1, 2, 5, 16, 67, 374, 2825, 29212, 417199</span>.</div>
+<p>The reason: in <span class="m">S ∪ {0}</span>, a pair with 0 gives <span class="m">x ⊕ 0 = x</span>, already inside. <span class="m">x ⊕ x = 0</span> is already inside. And different pairs from S give results in S.</p>
+<p>This is the XOR version of the story from OR and AND: there the special points were union-closed or intersection-closed families, and here they are subspaces. I checked all nine values, up to <span class="m">a(255) = 417199</span>.</p>
+<h3>Counting for ourselves at k = 3 (the numbers 0 to 7)</h3>
+<ul>
+  <li>If V contains, besides 0, two numbers a and b, it also contains <span class="m">a ⊕ b</span>, so it has at least 4 members.</li>
+  <li>If it has four such and one more c, it also contains <span class="m">c⊕a</span>, <span class="m">c⊕b</span>, <span class="m">c⊕a⊕b</span>, that is all 8.</li>
+</ul>
+<p>So the size is 1, 2, 4 or 8:</p>
+<div class="tablewrap"><table>
+  <tbody><tr><th>Size</th><th>How to count</th><th>How many</th></tr>
+  <tr><td>1</td><td>only <span class="m">{0}</span></td><td>1</td></tr>
+  <tr><td>2</td><td><span class="m">{0, a}</span> for each a from 1 to 7</td><td>7</td></tr>
+  <tr><td>4</td><td><span class="m">{0, a, b, a⊕b}</span>: <span class="m">7 · 6 = 42</span> ordered choices of a, b. Each set is counted 6 times</td><td>7</td></tr>
+  <tr><td>8</td><td>all the numbers</td><td>1</td></tr>
+</tbody></table></div>
+<p>In total <span class="m">1 + 7 + 7 + 1 = 16</span>, which is exactly <span class="m">a(7) = 16</span>. ✓</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">List the seven fully closed sets of size 4 for k = 3.</p><div class="a mw">{0,1,2,3}, {0,1,4,5}, {0,1,6,7}, {0,2,4,6}, {0,2,5,7}, {0,3,4,7}, {0,3,5,6}</div></details>
+
+<h2 id="x6"><span class="ch">XOR · Chapter 4</span>Shifts of a fully closed set</h2>
+<p>This is the tool that lets us compute <span class="m">a(n)</span> for every n, not just at the special points. (OR and AND have no such tool, which is why only XOR has a formula.)</p>
+<div class="thm"><b>Definition.</b> The shift of V by c (in textbooks: a "coset") is the set <span class="m">c ⊕ V</span>: all the numbers <span class="m">c ⊕ v</span> for v in V.</div>
+<p>An example with <span class="m">V = {0, 2}</span>: <span class="m">0⊕V = {0,2}</span>, <span class="m">1⊕V = {1,3}</span>, <span class="m">2⊕V = {2,0}</span>, <span class="m">3⊕V = {3,1}</span>. There are exactly two different shifts, and they split 0 to 3 into two disjoint parts. This is how it looks for each of the five fully closed sets of 2 bits:</p>
+<div id="cosetpics" class="box"></div>
+<h3>The key fact: the shifts split all the numbers into disjoint parts</h3>
+<ol>
+  <li><b>Every number c is in its own shift,</b> because 0 is in V and <span class="m">c ⊕ 0 = c</span>.</li>
+  <li><b>Two shifts are either identical or completely disjoint.</b> Proof: if x is in <span class="m">c ⊕ V</span>, then <span class="m">c ⊕ V = x ⊕ V</span>. Write <span class="m">x = c ⊕ w</span> with w in V. Then <span class="m">x ⊕ V = c ⊕ (w ⊕ V)</span>. And <span class="m">w ⊕ V = V</span>: XOR with w keeps every member inside V (closure), and different numbers give different results (cancellation), so we get V in a different order.</li>
+  <li><b>What we will need:</b> if j and j' are in the same shift, then <span class="m">j ⊕ j'</span> is in V, because <span class="m">(c⊕v) ⊕ (c⊕v') = v ⊕ v'</span>. And if j is in a shift and v is in V, then <span class="m">j ⊕ v</span> is in the same shift.</li>
+</ol>
+
+<h2 id="x7"><span class="ch">XOR · Chapter 5</span>The general formula</h2>
+<div class="thm"><b>Theorem 2.</b> Write <span class="m">n = 2<sup>k</sup> + m</span>, where <span class="m">0 ≤ m ≤ 2<sup>k</sup> − 1</span>. Then <span class="m">a(n)</span> is the sum, over all fully closed sets V of k bits, of: 1 plus the number of shifts of V that contain at least one of the numbers <span class="m">0, 1, …, m</span>.</div>
+<p><b>The idea:</b> split every closed set S into two parts:</p>
+<ul>
+  <li><b>The low part:</b> the numbers in S smaller than <span class="m">2<sup>k</sup></span>.</li>
+  <li><b>The high part:</b> the numbers from <span class="m">2<sup>k</sup></span> up. Each is <span class="m">2<sup>k</sup> + j</span> with <span class="m">0 ≤ j ≤ m</span>, and we call j its "remainder".</li>
+</ul>
+<div class="proof">
+<p><b>Step 1: the low part together with 0 is a fully closed set V.</b> Two low numbers give a low XOR (Fact A), which is on the board, and therefore in S.</p>
+<p><b>Step 2: all the remainders lie in one shift of V.</b> <span class="m">(2<sup>k</sup> + j) ⊕ (2<sup>k</sup> + j') = j ⊕ j'</span>, because bit k cancels. This is a low number different from 0, so it is in V. Hence all the remainders lie in the same shift.</p>
+<p><b>Step 3: if there is a high number, the remainders are the whole shift up to m.</b> If <span class="m">2<sup>k</sup> + j</span> is in S and v is in V, the XOR is <span class="m">2<sup>k</sup> + (j ⊕ v)</span>. When <span class="m">j ⊕ v ≤ m</span> it is on the board, so it is in S. As v runs over V, <span class="m">j ⊕ v</span> runs over the whole shift.</p>
+<p><b>Step 4: the converse.</b> Every choice of V, followed by either "no high part" or one shift that meets <span class="m">0…m</span>, gives a closed set. Low with low: in V. High with high: <span class="m">j ⊕ j'</span> is in V. Low with high: the remainder <span class="m">j ⊕ v</span> is in the same shift, and if it is <span class="m">≤ m</span> we took it.</p>
+<p><b>Step 5: counting.</b> The low part determines V, and the high part determines the shift (different shifts are disjoint). For each V: one option with no high part, plus one for every shift that meets <span class="m">0…m</span>. <span class="qed">■</span></p>
+</div>
+<h3>A complete example: n = 5</h3>
+<p><span class="m">5 = 4 + 1</span>, so <span class="m">k = 2</span>, <span class="m">m = 1</span>. The possible remainders 0 and 1 are the high numbers 4 and 5. A green frame marks a shift containing 0 or 1.</p>
+<div id="n5table"></div>
+<p>The sum <span class="m">3 + 2 + 3 + 3 + 2 = 13</span> is exactly <span class="m">a(5)</span>, and the sets in the last column are exactly the 13 sets from Chapter 1.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">Use the formula to compute <span class="m">a(4)</span> (here <span class="m">k = 2</span>, <span class="m">m = 0</span>).</p><div class="a">Each V has exactly one shift containing 0 (V itself), so each V contributes <span class="m">1 + 1 = 2</span>. There are 5 sets V, so <span class="m">a(4) = 10</span>. ✓</div></details>
+<p class="small">I left out one more formula from the original notes ("Theorem D"), which needs the row echelon form of a matrix and is not needed to understand the sequence.</p>
+<div class="pnav"><div class="pnav-title">Continue to the next part: <b>Comparison and what's new</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">Foundations</button><button class="pbtn" data-go="or">The OR sequence</button><button class="pbtn" data-go="and">The AND sequence</button><button class="pbtn" data-go="andzero">AND with zero</button><button class="pbtn cur" data-go="xorpart" aria-current="true">The XOR sequence</button><button class="pbtn next" data-go="compare">Comparison and what's new →</button></div></div>
+</div>
+
+<!-- ============ COMPARE ============ -->
+<div class="part" id="compare" hidden="">
+<div class="toc"><a href="#c1">The four sisters together</a><a href="#x8">What's new here</a><a href="#c3">Formulas and open questions</a></div>
+
+<h2 id="c1"><span class="ch">Comparison · Chapter 1</span>The four sisters together</h2>
+<div class="tablewrap"><table>
+  <tbody><tr><th></th><th>OR<br><span class="small">A402240</span></th><th>AND<br><span class="small">A402241</span></th><th>AND with zero<br><span class="small">A403076</span></th><th>XOR<br><span class="small">A402242</span></th></tr>
+  <tr><th>In the language of sets of bits</th><td>Union</td><td>Intersection</td><td>Intersection</td><td>Symmetric difference</td></tr>
+  <tr><th>When "the result is off the board"</th><td>larger than n</td><td>equal to 0</td><td>never (0 is on the board)</td><td>larger than n</td></tr>
+  <tr><th><span class="m">a(3)</span></th><td>7</td><td>8</td><td>14</td><td>5</td></tr>
+  <tr><th><span class="m">a(7)</span></th><td>61</td><td>90</td><td>122</td><td>16</td></tr>
+  <tr><th><span class="m">a(15)</span></th><td>2,480</td><td>4,542</td><td>4,960</td><td>67</td></tr>
+  <tr><th>When exactly doubling</th><td>powers of 2</td><td>powers of 2, and one less than powers of 2</td><td>one less than powers of 2</td><td>powers of 2</td></tr>
+  <tr><th>At <span class="m">n = 2<sup>k</sup> − 1</span></th><td>A102896 (Moore families)</td><td>A102895</td><td>A102897</td><td>A006116 (subspaces)</td></tr>
+  <tr><th>At <span class="m">n = 2<sup>k</sup> − 2</span></th><td>A102894</td><td>A102894 (equal to OR)</td><td>A102896</td><td>none</td></tr>
+  <tr><th>At <span class="m">n = 2<sup>k</sup></span></th><td>A102897</td><td>twice A102895</td><td>A102897 + A102895 + 1</td><td>twice A006116</td></tr>
+  <tr><th>A formula for every n</th><td>no</td><td>no</td><td>no</td><td>yes (the shift formula)</td></tr>
+  <tr><th>Growth</th><td>fast</td><td>fast</td><td>fast</td><td>very slow</td></tr>
+</tbody></table></div>
+<h3>Why does XOR grow so slowly?</h3>
+<p>At <span class="m">n = 100</span> there are only 28,090 sets closed under XOR, and on the board 1 to 15 only 67, compared with 2,480 for OR. The reason is that with XOR one requirement drags in more requirements. With OR the result is always larger than both numbers, so many results "escape" above n and demand nothing. With XOR the result can also be small, like <span class="m">4 ⊕ 5 = 1</span>, and it is almost always on the board. Every new pair adds a number, which creates new pairs, and so on. In the end almost every set closed under XOR is "almost a subspace", and subspaces are rare.</p>
+<h3>What they all share</h3>
+<ul>
+  <li><b>The same step:</b> in all of them we add n and ask the same two questions. Three of them double at powers of 2; AND with zero doubles only at one less than powers of 2.</li>
+  <li><b>The same structure:</b> at the points <span class="m">n = 2<sup>k</sup> − 1</span> they all meet a classical sequence, because there the numbers on the board are exactly all the non-empty sets of k bits.</li>
+  <li><b>A bridge:</b> each of them fills in the n between the famous points.</li>
+</ul>
+
+<h2 id="x8"><span class="ch">Comparison · Chapter 2</span>What's new here</h2>
+<h3>What was known before</h3>
+<p>The special points have been known for a long time: A102896, A102895, A102894, A102897 and A006116 have been in the OEIS for years, and some of them were computed in research papers.</p>
+<h3>What we did</h3>
+<p>We asked the same question <b>for every board size</b>, including "broken" boards like 1 to 5 or 1 to 10, where a result can "jump off" the board. This gives new sequences. Four of them were approved and entered the OEIS: <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a>, <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> and <a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> in November 2026, and <a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> in December 2026.</p>
+<h3>The punchline</h3>
+<ul>
+  <li><b>Three simple operations, three familiar worlds.</b> OR leads to Moore families, which matter in logic and computer science. AND leads to intersection-closed families. XOR leads to subspaces from linear algebra. Our definition joins all three in one framework, with the same line of proof.</li>
+  <li><b>A small surprise:</b> at <span class="m">n = 2<sup>k</sup> − 2</span>, the AND and OR sequences are exactly equal, because of digit flipping. The same flip also links AND with zero to the OR sequence.</li>
+  <li><b>A real difference:</b> XOR has a formula for every n, while for OR even the special points are so hard that after <span class="m">a(127)</span> nobody knows how to continue.</li>
+</ul>
+<h3>Honestly</h3>
+<p>There is no big mathematical discovery here. The structures (union-closed families, subspaces) have long been known, and the proofs are short. What is new is "numbering" them through ordinary integers, and what comes out in between. The value lies in completing the catalogue and linking existing sequences, and the OEIS editors approved all four sequences.</p>
+<p><b>Why the condition "the result is on the board" (≤ n)?</b> It is the same condition as in existing sequences, for example A326080 (the same idea with addition). Without it almost no set passes, and the count becomes a different question. The A402240 entry also says what you get without the condition: the count goes through A326875.</p>
+
+<h2 id="c3"><span class="ch">Comparison · Chapter 3</span>Formulas and open questions</h2>
+<h3>Is there a formula for every term?</h3>
+<ul>
+  <li><b>XOR: yes, in a sense.</b> The shift formula computes <span class="m">a(n)</span> for every n without checking all subsets. Instead of going over <span class="m">2<sup>255</sup></span> sets (a 77-digit number) to compute <span class="m">a(255)</span>, we go only over the 29,212 fully closed sets of 7 bits, which takes seconds. It is not a formula you plug a number into and evaluate by hand, but on a computer it is fast.</li>
+  <li><b>OR, AND and AND with zero: no.</b> They are computed by machine, and on large boards this becomes impossible. For OR, even <span class="m">a(255)</span> is not known to anyone.</li>
+</ul>
+<h3>Open questions</h3>
+<ul>
+  <li><b>The growth rate</b> of OR and AND for general n. At the special points it is known to be very fast; between them I found no answer.</li>
+  <li><b>A formula for the jumps:</b> we have an exact formula only for doubling. How much exactly does <span class="m">a(n)</span> grow at other n? Unknown.</li>
+  <li><b>Does the XOR sequence always increase?</b> In the data it does, but there is no proof.</li>
+</ul>
+<div class="pnav"><div class="pnav-title">This is the last part. To go back to another part:</div><div class="pnav-btns"><button class="pbtn" data-go="basics">Foundations</button><button class="pbtn" data-go="or">The OR sequence</button><button class="pbtn" data-go="and">The AND sequence</button><button class="pbtn" data-go="andzero">AND with zero</button><button class="pbtn" data-go="xorpart">The XOR sequence</button><button class="pbtn cur" data-go="compare" aria-current="true">Comparison and what's new</button></div></div>
+</div>
+</section>
+
+<!-- ===================== SEQUENCE 3: NO SQUARE PRODUCT ===================== -->
+<section class="tab" id="squares" role="tabpanel" aria-labelledby="t-squares" hidden>
+<p class="oeisref pending">Submitted to the OEIS in December 2026 · awaiting review</p>
+<p class="field"><b>Square-product-free subsets</b> · Field: number theory (combinatorial number theory), together with linear algebra over GF(2) and matroid theory, and a link to computational number theory through factoring (Chapter 10).</p>
+<div class="intro">
+  <p><b>What you need first:</b> multiplication, and what a prime number is. Chapter 4 links to XOR from the "Closure family" tab, but everything can be understood without it.</p>
+  <div class="toc"><a href="#q1">Squares and primes</a><a href="#q2">What we count</a><a href="#q3">Counting by hand</a><a href="#q4">The label</a><a href="#q5">A new number on the board</a><a href="#q6">The three rules</a><a href="#q7">How many you can choose</a><a href="#q8">What's new here</a><a href="#q9">Linear algebra</a><a href="#q10">Factoring</a><a href="#q11">How it is computed</a></div>
+</div>
+
+<h2 id="q1"><span class="ch">Chapter 1</span>Squares and prime factorization</h2>
+<p>A <b>perfect square</b> is a whole number times itself: <span class="mw">1, 4, 9, 16, 25, 36, 49, …</span>. On the board 1 to n there are <span class="m">⌊√n⌋</span> squares, the square root of n rounded down. For example, the board 1 to 10 has three: 1, 4, 9.</p>
+<p>A <b>prime number</b> is a number greater than 1 that is divisible only by 1 and itself: <span class="mw">2, 3, 5, 7, 11, 13, …</span>. The number of primes up to n is written <span class="m">π(n)</span> (not the number pi, just the same letter). For example <span class="m">π(10) = 4</span>.</p>
+<p><b>Prime factorization:</b> every number greater than 1 is a product of primes, and there is only one way to write it like that (up to order):</p>
+<ul>
+  <li><span class="m">12 = 2 · 2 · 3</span>: 2 appears twice, 3 once.</li>
+  <li><span class="m">36 = 2 · 2 · 3 · 3</span>: each one twice.</li>
+  <li><span class="m">8 = 2 · 2 · 2</span>: 2 appears three times.</li>
+</ul>
+<div class="thm"><b>The key fact.</b> A number is a square <b>exactly when</b> every prime appears in its factorization an <b>even</b> number of times.</div>
+<div class="proof"><p>If every prime appears an even number of times, split each pair between two sides: half of the primes go to one m and half to the other, and we get <span class="m">m · m</span>. For example <span class="m">36 = (2·3) · (2·3)</span>.</p>
+<p>The other way: if the number is <span class="m">m · m</span> and a prime appears t times in m, then it appears <span class="m">2t</span> times in the product, which is even. <span class="qed">■</span></p></div>
+<p>So 36 is a square (<span class="m">6 · 6</span>), and 12 is not, because 3 appears in it once.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">Is <span class="m">2·2·2·3·3·3</span> a square? And <span class="m">2·2·5·5·7·7</span>?</p><div class="a">The first is not: 2 appears three times (it is 216). The second is: every prime twice, and it is <span class="m">70²</span>.</div></details>
+
+<h2 id="q2"><span class="ch">Chapter 2</span>What we count</h2>
+<div class="thm"><b>Definition.</b> A set of numbers is called <b>good</b> if no nonempty subset of it has a product that is a square. Otherwise it is <b>bad</b>.<br><span class="m">s(n)</span> is the number of good subsets of 1 to n, including the empty set. This is the sequence. (We chose the letter s for "square".)</div>
+<div class="box"><p><b>How to read the notation.</b> <span class="m">s(n)</span> is <b>not</b> a product. The letter s is the name of the sequence, and the number in brackets says which board we mean: <span class="m">s(6) = 14</span> means "on the board 1 to 6 there are 14 good sets". And <span class="m">s(n−1)</span> is the previous term.</p></div>
+<ul>
+  <li><b><span class="m">{1}</span> is bad</b>, because <span class="m">1 = 1 · 1</span>. For the same reason every square (4, 9, 16, …) on its own ruins any set it is in.</li>
+  <li><b><span class="m">{2, 8}</span> is bad</b>, because <span class="m">2 · 8 = 16 = 4²</span>.</li>
+  <li><b><span class="m">{2, 3, 6}</span> is bad</b>, because <span class="m">2 · 3 · 6 = 36 = 6²</span>. Note that no pair from it gives a square (<span class="mw">6, 12, 18</span>). Only all three together.</li>
+  <li><b><span class="m">{2, 3, 5}</span> is good:</b> the products of all its subsets are <span class="mw">2, 3, 5, 6, 10, 15, 30</span>, and none is a square.</li>
+  <li><b>The empty set is good</b>, because it has no nonempty subset at all.</li>
+</ul>
+<p>The example <span class="m">{2, 3, 6}</span> shows that checking pairs is not enough. Every subset of every size must be checked. A set of 10 numbers has 1023 such subsets. Later we will see a much smarter way.</p>
+
+<div class="lab-panel" aria-label="Good set checker">
+  <div class="lab-title">Lab: build a set from 1 to 30</div>
+  <div class="chips" id="qchips"></div>
+  <div id="qstatus" class="status"></div>
+  <div class="small" id="qdetail"></div>
+</div>
+
+<h2 id="q3"><span class="ch">Chapter 3</span>Counting by hand</h2>
+<ul>
+  <li><b>n = 0:</b> no numbers, only the empty set. <span class="m">s(0) = 1</span>.</li>
+  <li><b>n = 1:</b> the only number is 1, and it is a square. <span class="m">s(1) = 1</span>.</li>
+  <li><b>n = 2:</b> only 2 is usable: <span class="m">{}</span>, <span class="m">{2}</span>. <span class="m">s(2) = 2</span>.</li>
+  <li><b>n = 3:</b> 2 and 3, and all four sets are good (the products are 2, 3, 6). <span class="m">s(3) = 4</span>.</li>
+  <li><b>n = 4:</b> 4 is a square and adds nothing. <span class="m">s(4) = 4</span>.</li>
+  <li><b>n = 5:</b> 5 is prime, and no earlier number is divisible by it, so it cannot take part in any square. Add it to each set or not: <span class="m">s(5) = 8</span>.</li>
+  <li><b>n = 6:</b> we use <span class="mw">2, 3, 5, 6</span>, which gives <span class="m">2<sup>4</sup> = 16</span> sets. Only <span class="m">{2,3,6}</span> and <span class="m">{2,3,5,6}</span> are bad. <span class="m">s(6) = 14</span>.</li>
+  <li><b>n = 7:</b> 7 is prime, like 5. <span class="m">s(7) = 28</span>.</li>
+  <li><b>n = 8:</b> <span class="m">8 = 2·2·2</span>. This is the interesting step, and we come back to it in Chapter 5. <span class="m">s(8) = 40</span>.</li>
+  <li><b>n = 9:</b> 9 is a square. <span class="m">s(9) = 40</span>.</li>
+</ul>
+<p><b>The sequence begins</b> (from <span class="m">n = 0</span>): <span class="mw">1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, 184, 368, 600, 912, 912, …</span></p>
+<details class="ex"><summary>Check yourself</summary><p class="q">Without computing: why is <span class="m">s(16) = s(15)</span>, and why is <span class="m">s(17) = 2 · s(16)</span>?</p><div class="a">16 is a square, so it is never allowed. 17 is prime, and no smaller number is divisible by 17, so it can be added to every good set. Chapter 6 proves this in general.</div></details>
+
+<h2 id="q4"><span class="ch">Chapter 4</span>The central idea: the label</h2>
+<p>To know whether a product is a square, we do not need the product itself. It is enough to know which primes appear in it an <b>odd</b> number of times.</p>
+<div class="thm"><b>Definition.</b> The <b>label</b> of a number is the list of primes that appear in its factorization an odd number of times.</div>
+<div class="tablewrap"><table>
+  <tr><th>Number</th><th>Factorization</th><th>Label</th></tr>
+  <tr><td>2</td><td class="mw">2</td><td class="mw">{2}</td></tr>
+  <tr><td>6</td><td class="mw">2 · 3</td><td class="mw">{2, 3}</td></tr>
+  <tr><td>8</td><td class="mw">2 · 2 · 2</td><td class="mw">{2}</td></tr>
+  <tr><td>12</td><td class="mw">2 · 2 · 3</td><td class="mw">{3}</td></tr>
+  <tr><td>18</td><td class="mw">2 · 3 · 3</td><td class="mw">{2}</td></tr>
+  <tr><td>4</td><td class="mw">2 · 2</td><td>empty</td></tr>
+</table></div>
+<p>By Chapter 1: <b>a number is a square exactly when its label is empty.</b> In the picture each row is a number and each column a prime, and a coloured cell says that the prime appears in the number an odd number of times. The empty rows are exactly the squares.</p>
+<div class="figure"><div id="qgrid" style="width:100%;overflow-x:auto"></div><figcaption>The labels of 1 to 20. An empty row is a square (1, 4, 9, 16). Identical rows, like 2, 8 and 18, are numbers "of the same kind".</figcaption></div>
+<h3>What happens when we multiply: cancelling</h3>
+<p>When we multiply numbers, the number of times each prime appears is added up. Whether the sum is even or odd depends only on whether each part is even or odd. So:</p>
+<div class="thm"><b>The cancelling rule.</b> The label of a product comes from the labels of the factors like this: a prime that appears in an <b>even</b> number of labels disappears, and a prime that appears in an <b>odd</b> number of labels stays.</div>
+<ul>
+  <li><span class="m">2 · 8</span>: the labels <span class="m">{2}</span> and <span class="m">{2}</span>. 2 appears twice and disappears. The label is empty, and 16 is a square.</li>
+  <li><span class="m">2 · 3 · 6</span>: the labels <span class="m">{2}</span>, <span class="m">{3}</span>, <span class="m">{2, 3}</span>. Every prime twice, everything cancels, and 36 is a square.</li>
+</ul>
+<div class="box"><p><b>The same as XOR.</b> If each label is written as a row of 0s and 1s, as in the picture, cancelling is exactly the XOR from the "Closure family" tab: in each column count the 1s, even gives 0 and odd gives 1. The only difference is that here the columns are primes, and there they are bits.</p></div>
+<div class="thm"><b>Restated.</b> A set is good exactly when you cannot choose a nonempty subset of it whose labels cancel completely.</div>
+<p>One more word for the next chapters: a label X <b>can be built</b> from a set G if some subset of G (possibly empty, which gives the empty label) has labels that cancel down to X.</p>
+<details class="ex"><summary>Check yourself</summary><p class="q">What is the label of <span class="m">2 · 6 · 10 · 15</span>? Is the product a square?</p><div class="a">The labels are <span class="m">{2}, {2,3}, {2,5}, {3,5}</span>. 2 appears three times and stays; 3 and 5 twice and disappear. The label is <span class="m">{2}</span>, so it is not a square. Indeed <span class="m">1800 = 2 · 30²</span>.</div></details>
+
+<h2 id="q5"><span class="ch">Chapter 5</span>What happens when a new number is added</h2>
+<div class="thm"><b>Lemma 1.</b> Let G be a good set of numbers smaller than n. Then G together with n is good <b>exactly when</b> the label of n <b>cannot</b> be built from G.</div>
+<div class="proof"><p><b>If the label of n can be built:</b> some subset T of G has labels that cancel down to the label of n. Then in T together with n the label of n appears twice and everything cancels. The product is a square, and the set is bad.</p>
+<p><b>If G together with n is bad:</b> it has a nonempty subset R whose product is a square. R must contain n, otherwise it lies inside G, and G is good. Remove n from R, and we get a part of G whose labels cancel down to exactly the label of n. <span class="qed">■</span></p></div>
+<p><b>Consequence: the counting formula.</b> Every good set of 1 to n is a good set of 1 to n−1, with or without n. Without n: <span class="m">s(n−1)</span> sets. With n: only the sets that "accept" n. So</p>
+<div class="disp">s(n) = s(n−1) + E(n)</div>
+<p>where <span class="m">E(n)</span> is the number of good sets of 1 to n−1 to which n can be added. Always <span class="m">0 ≤ E(n) ≤ s(n−1)</span>.</p>
+<h3>The example n = 8</h3>
+<p>The label of 8 is <span class="m">{2}</span>. Go over the 14 good sets of <span class="m">{2, 3, 5, 6}</span> (7 is free, we come back to it at the end):</p>
+<div class="tablewrap"><table>
+  <tr><th>The sets</th><th>How many</th><th>Can 8 be added?</th></tr>
+  <tr><td class="mw">{2}, {2,3}, {2,5}, {2,6}, {2,3,5}, {2,5,6}</td><td>6</td><td>No: <span class="m">{2}</span> is built from 2 itself (<span class="m">2 · 8 = 16</span>)</td></tr>
+  <tr><td class="mw">{3,6}, {3,5,6}</td><td>2</td><td>No: <span class="m">3 · 6 = 18</span> gives <span class="m">{2}</span> (<span class="m">3 · 6 · 8 = 144 = 12²</span>)</td></tr>
+  <tr><td class="mw">{}, {3}, {5}, {6}, {3,5}, {5,6}</td><td>6</td><td>Yes</td></tr>
+</table></div>
+<p>6 sets accept 8, each with or without 7: <span class="m">E(8) = 12</span>, so <span class="m">s(8) = 28 + 12 = 40</span>.</p>
+
+<h2 id="q6"><span class="ch">Chapter 6</span>The three rules</h2>
+<div class="thm"><b>Theorem 1.</b> For every <span class="m">n ≥ 1</span> exactly one of these happens:
+<ul><li>n is a square: <span class="m">s(n) = s(n−1)</span>. The sequence <b>stands still</b>.</li>
+<li>n is prime: <span class="m">s(n) = 2 · s(n−1)</span>. The sequence <b>doubles</b>.</li>
+<li>any other number: <span class="m">s(n−1) &lt; s(n) &lt; 2 · s(n−1)</span>. Something <b>in between</b>.</li></ul></div>
+<div class="figure"><div id="qratio" style="width:100%;overflow-x:auto"></div><figcaption>The ratio <span class="m">s(n) / s(n−1)</span>, n = 1 to 40. Green: prime, and there the bar reaches exactly 2. Red: square, and there the ratio is exactly 1 (the bar is "empty"). Blue: all the rest, always between 1 and 2.</figcaption></div>
+<p><b>A square.</b> Its label is empty, and the empty label can always be built (from the empty choice). So no set accepts it: <span class="m">E(n) = 0</span>.</p>
+<p><b>Not a square.</b> At least the empty set accepts it, since from it only the empty label can be built. So <span class="m">s(n) &gt; s(n−1)</span>.</p>
+<p><b>A prime p.</b> No number smaller than p is divisible by p, so p appears in no earlier label, nor in any cancelling of them. The label <span class="m">{p}</span> is never built, and every set accepts p: <span class="m">E(p) = s(p−1)</span>.</p>
+<p><b>Composite and not a square.</b> Here we must show that <b>at least one set</b> does not accept n. Two steps:</p>
+<div class="proof">
+<p><b>Step A: the label of n is built from smaller numbers.</b> Take all the pairs of primes out of n: <span class="m">n = s · m²</span>, where s has no repeated prime. If <span class="m">m &gt; 1</span>, s has the same label and is smaller than n (for example 18 and 2 have the same label). If <span class="m">m = 1</span>, n is a product of different primes, at least two, each smaller than n. The label of n is the cancelling of their labels (for example <span class="m">{2,3}</span> of 6 is built from 2 and 3).</p>
+<p><b>Step B: a "full" set builds everything.</b> Take a good set G of 1 to n−1 to which no number can be added (one always exists: start from the empty set and add while you can). For every number k smaller than n: if k is in G, its label is built from <span class="m">{k}</span>. If k is not in G, then by Lemma 1 its label is built from G (otherwise we could add it). And if all the labels of the smaller numbers are built from G, so is every cancelling of them.</p>
+<p>From both steps: the label of n is built from G, so G does not accept n. <span class="m">E(n) &lt; s(n−1)</span>. <span class="qed">■</span></p></div>
+<div class="box"><p><b>Compare with Pythagorean triples.</b> There we had two cases: full doubling, or less. Here there are three, and every number "announces" in advance which one it belongs to: a prime doubles, a square stops, and the other numbers fall in between.</p></div>
+<details class="ex"><summary>Check yourself</summary><p class="q">Without a computer: how do <span class="m">s(25)</span> and <span class="m">s(24)</span> compare? And <span class="m">s(29)</span> and <span class="m">s(28)</span>?</p><div class="a">25 is a square, so they are equal (both 35552). 29 is prime, so <span class="m">s(29) = 2 · 87552 = 175104</span>.</div></details>
+
+<h2 id="q7"><span class="ch">Chapter 7</span>How many numbers you can choose, and how big the sequence is</h2>
+<div class="thm"><b>Theorem 2.</b> A good set of 1 to n has at most <span class="m">π(n)</span> numbers, the number of primes up to n. And every good set that cannot be enlarged has <b>exactly</b> <span class="m">π(n)</span>.</div>
+<div class="proof"><p>Every label is a list of primes up to n. Each prime is in or out, so there are <span class="m">2<sup>π(n)</sup></span> possible labels.</p>
+<p>A good set G with g numbers has <span class="m">2<sup>g</sup></span> subsets, and each gives a label. <b>Two different subsets give different labels:</b> if two give the same label, take the numbers that are in exactly one of them. The shared numbers appear twice and cancel, and so do the two equal labels. What remains is a nonempty subset whose labels cancel completely, which contradicts G being good.</p>
+<p>So <span class="m">2<sup>g</sup> ≤ 2<sup>π(n)</sup></span>, that is <span class="m">g ≤ π(n)</span> (the pigeonhole principle). And if G cannot be enlarged, by Step B of Chapter 6 it builds the label of every prime, and therefore all <span class="m">2<sup>π(n)</sup></span> labels. Then <span class="m">g = π(n)</span>. <span class="qed">■</span></p></div>
+<p><b>Example:</b> the board 1 to 10 has four primes, so the largest good sets have 4 numbers. By size: 1 empty set, 7 singles, 20 pairs, 26 triples and 12 quadruples. Together 66.</p>
+<h3>Bounds</h3>
+<ul>
+  <li><b>From below:</b> every set of primes is good, because their labels <span class="m">{2}, {3}, {5}, …</span> cannot cancel. So <span class="m">s(n) ≥ 2<sup>π(n)</sup></span>.</li>
+  <li><b>From above:</b> a good set contains no squares, so <span class="m">s(n) ≤ 2<sup>n − ⌊√n⌋</sup></span>.</li>
+</ul>
+<div class="tablewrap"><table>
+  <tr><th>n</th><th>Lower bound, <span class="m">2<sup>π(n)</sup></span></th><th>The truth, <span class="m">s(n)</span></th><th>Upper bound</th></tr>
+  <tr><td>10</td><td>16</td><td><b>66</b></td><td>128</td></tr>
+  <tr><td>20</td><td>256</td><td><b>5,936</b></td><td>65,536</td></tr>
+  <tr><td>30</td><td>1,024</td><td><b>230,400</b></td><td>33,554,432</td></tr>
+  <tr><td>40</td><td>4,096</td><td><b>8,477,760</b></td><td>17,179,869,184</td></tr>
+</table></div>
+<p>The truth is far from both bounds. How exactly it grows is an open question.</p>
+<h3>The large primes are free</h3>
+<p>A prime p larger than <span class="m">n/2</span> is the only number on the board divisible by p (the next multiple, 2p, is already off the board). So, as in Chapter 6, it can always be added or not, and every such prime doubles the count. Hence <span class="m">s(n)</span> is divisible by 2 to the power of the number of primes between <span class="m">n/2</span> and n. For example <span class="m">s(7) = 28 = 4 · 7</span>, because of 5 and 7.</p>
+
+<h2 id="q8"><span class="ch">The bottom line</span>What's new here</h2>
+<h3>What was known</h3>
+<p>The OEIS has related sequences: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> counts subsets with no squares (our upper bound), and <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> and <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> count "multiplicatively independent" sets, a similar question with different rules (Chapter 9). The count itself, how many sets with no square product the board 1 to n has, was not found there, not even in variants.</p>
+<h3>The punchline</h3>
+<ul>
+  <li><b>The sequence "listens" to primes and squares.</b> A prime doubles, a square stops, and everything else is in between. You can read the primes and the squares straight off the chart in Chapter 6.</li>
+  <li><b>π(n) appears by itself.</b> The question talks only about squares, and yet the size of every full good set is exactly the number of primes up to n.</li>
+  <li><b>A real link to factoring.</b> The fast algorithms for factoring large numbers look for exactly a "bad" set (Chapter 10). The sequence counts the sets where there is nothing to find.</li>
+</ul>
+<h3>Honestly</h3>
+<p>There is no big mathematical discovery here. The structure (independent sets over GF(2), Chapter 9) is well known, and the proofs are short. What is new is the count, and the simple, pretty rules that explain it.</p>
+<h3>Is there a formula for every term?</h3>
+<p>No. There is no formula you plug n into. Theorem 1 and the bounds describe the sequence, and the terms themselves are computed by a program (Chapter 11).</p>
+<h3>Open questions</h3>
+<ul>
+  <li><b>The growth rate:</b> there is a huge gap between <span class="m">2<sup>π(n)</sup></span> and <span class="m">2<sup>n − ⌊√n⌋</sup></span>. Where exactly is <span class="m">s(n)</span>?</li>
+  <li><b>The number of full sets</b> (the bases, Chapter 9): <span class="mw">1, 1, 1, 1, 1, 1, 3, 3, 5, 5, 12, 12, 19, …</span>. According to the search done before submitting, this one is not in the OEIS either.</li>
+</ul>
+<div class="box"><p>Chapters 9 to 11 are extensions. You can understand the sequence without them, but each answers a natural question.</p></div>
+
+<h2 id="q9"><span class="ch">Chapter 9 · Extension</span>The language of linear algebra</h2>
+<p><b>GF(2)</b> is a world with only two numbers, 0 and 1, where <span class="m">1 + 1 = 0</span>. A <b>vector</b> over GF(2) is a row of 0s and 1s, and vectors are added place by place. That is exactly XOR.</p>
+<p>The label of a number is such a vector: a row in the picture of Chapter 4. And the cancelling rule says: <b>multiplying numbers is adding their vectors.</b></p>
+<ul>
+  <li>A set of vectors is <b>linearly dependent</b> if some nonempty subset sums to zero. That is exactly "bad".</li>
+  <li>"Can be built" is the <b>span</b>.</li>
+  <li>A good set that cannot be enlarged is a <b>basis</b>, and Theorem 2 is the fact that every basis of a space of dimension d has exactly d elements. Here <span class="m">d = π(n)</span>.</li>
+</ul>
+<p>In mathematicians' words: <span class="m">s(n)</span> is the number of independent sets of a <b>binary matroid</b>, the one defined by the vectors of 1 to n.</p>
+<h3>The difference from A307998</h3>
+<p>There the question is about "multiplicative" dependence, over the rational numbers: the vector of a number is <b>all</b> its exponents, not just whether they are even. For example <span class="m">12 = 2² · 3</span> is <span class="m">(2, 1)</span>, not <span class="m">(0, 1)</span>. The differences:</p>
+<ul>
+  <li>There 4 is allowed (<span class="m">(2)</span> is not zero); here it is a square and not allowed.</li>
+  <li><span class="m">{2, 18}</span> is independent there, but bad here, because <span class="m">2 · 18 = 36</span>.</li>
+</ul>
+<p>So the sequences already part at <span class="m">n = 4</span>: 4 here, 6 there.</p>
+
+<h2 id="q10"><span class="ch">Chapter 10 · Extension</span>How squares help factor numbers</h2>
+<p>This idea is behind the fastest algorithms for factoring large numbers (Dixon's method, Pomerance's quadratic sieve, and the number field sieve). Let us see it on a small, famous example: factoring <span class="m">N = 1649</span>.</p>
+<p>The notation <span class="m">a ≡ b</span> means "the same remainder when divided by 1649".</p>
+<ol>
+  <li>Square numbers a little above <span class="m">√1649 ≈ 40.6</span>, and look at the remainder:<br><span class="m">41² = 1681 ≡ 32 = 2<sup>5</sup></span>, label <span class="m">{2}</span>.<br><span class="m">43² = 1849 ≡ 200 = 2<sup>3</sup> · 5<sup>2</sup></span>, label <span class="m">{2}</span>.</li>
+  <li><b>Look for a "bad" set</b> of remainders, one whose labels cancel. Here <span class="m">{2}</span> and <span class="m">{2}</span> cancel, so <span class="m">32 · 200 = 6400 = 80²</span>.</li>
+  <li>Hence <span class="m">(41 · 43)² ≡ 80²</span>. And <span class="m">41 · 43 = 1763 ≡ 114</span>, so <span class="m">114² ≡ 80²</span>.</li>
+  <li>So 1649 divides <span class="m">114² − 80²</span> = <span class="m">(114 − 80)(114 + 80)</span> = <span class="m">34 · 194</span>. The greatest common divisor of 34 and 1649 is 17, and we get <span class="m">1649 = 17 · 97</span>.</li>
+</ol>
+<p>With real numbers there are thousands of remainders, and the bad set is found with linear algebra over GF(2), as in Chapter 9. <b>Our sequence counts the opposite side:</b> how many sets have no such combination at all.</p>
+<p>A related question, studied in depth: if you pick random numbers, how many must you pick until there is surely a subset with a square product? Pomerance asked it in 1994, and Croot, Granville, Pemantle and Tetali answered it in 2012. They do not count the good sets exactly, which is what this sequence does.</p>
+
+<h2 id="q11"><span class="ch">Chapter 11 · Extension</span>How the terms are computed</h2>
+<p><b>The naive way:</b> go over all <span class="m">2<sup>n</sup></span> subsets. At <span class="m">n = 40</span> that is already a trillion, which is not possible.</p>
+<p><b>First idea:</b> go through the numbers one by one. By Lemma 1, to know whether a number can be added we only need to know <b>what can be built</b> from the set, not exactly what is in it. So we keep a table: "what can be built" → "how many sets". Sets with the same row in the table behave the same from here on.</p>
+<p><b>Second idea, which keeps the table small:</b> process the numbers by the largest prime in their label, from large to small. When a prime is finished, no remaining number contains it, so it can be "forgotten" from the table. That way the table depends only on the small primes.</p>
+<p>The result: even <span class="m">s(300)</span> is computed in less than a second. In addition, the terms were checked by directly counting all subsets for small n, and the rules of Chapters 6 and 7 were checked on all the terms.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const pad=(x,w)=>x.toString(2).padStart(w,'0');
+
+  /* ---------- tabs ---------- */
+  const tabs=[...document.querySelectorAll('nav.tabs button')];
+  function show(id,push){
+    tabs.forEach(b=>b.setAttribute('aria-selected',b.getAttribute('aria-controls')===id?'true':'false'));
+    document.querySelectorAll('section.tab').forEach(s=>s.hidden=(s.id!==id));
+    if(push){try{history.replaceState(null,'','#'+id);}catch(e){}}
+    window.scrollTo({top:0});
+  }
+  tabs.forEach(b=>b.addEventListener('click',()=>show(b.getAttribute('aria-controls'),true)));
+  const sectionOf=h=>{const el=document.getElementById(h);if(!el)return null;const s=el.closest('section.tab');return s?s.id:null;};
+  const h0=(location.hash||'').slice(1);
+  if(h0){const s=sectionOf(h0);if(s){show(s,false);const el=document.getElementById(h0);if(el&&el.tagName!=='SECTION')setTimeout(()=>el.scrollIntoView(),0);}}
+  const partBtns=[...document.querySelectorAll('nav.subtabs button')];
+  function showPart(id){partBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===id?'true':'false'));document.querySelectorAll('.part').forEach(p=>p.hidden=(p.id!==id));}
+  function setH(){const t=document.querySelector('nav.tabs'),u=document.querySelector('nav.subtabs');if(t)document.documentElement.style.setProperty('--tabsH',t.offsetHeight+'px');if(u)document.documentElement.style.setProperty('--subH',u.offsetHeight+'px');}
+  setH();window.addEventListener('resize',setH);
+  function goPart(id){showPart(id);try{history.replaceState(null,'','#'+id);}catch(e){}const pt=document.getElementById(id);if(!pt)return;setH();
+    const t=document.querySelector('nav.tabs'),u=document.querySelector('nav.subtabs');const off=(t?t.offsetHeight:0)+(u?u.offsetHeight:0)+8;
+    window.scrollTo({top:Math.max(0,pt.getBoundingClientRect().top+window.scrollY-off)});}
+  partBtns.forEach(b=>b.addEventListener('click',()=>goPart(b.dataset.part)));
+  document.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{if(!b.classList.contains('cur'))goPart(b.dataset.go);}));
+  if(h0){const el=document.getElementById(h0);const pt=el&&el.closest('.part');if(pt){showPart(pt.id);if(el!==pt)setTimeout(()=>el.scrollIntoView(),0);}}
+  document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth'});}));
+
+  /* ---------- bit diagrams ---------- */
+  function bitsRow(x,w,label){
+    let h='<div class="xorgrid" style="grid-template-columns:auto repeat('+w+',38px)">';
+    h+='<div class="lab">'+label+'</div>';
+    for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  function placeValues(x,w){
+    let h='<div class="xorgrid" style="grid-template-columns:repeat('+w+',38px)">';
+    for(let i=w-1;i>=0;i--) h+='<div class="bitlabel">'+(1<<i)+'</div>';
+    for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  function xorStack(nums,w){
+    const cols='grid-template-columns:auto repeat('+w+',38px)';
+    let h='<div class="xorgrid" style="'+cols+'">';
+    nums.forEach((x,i)=>{h+='<div class="lab">'+(i? '⊕ ':'')+x+'</div>';for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';});
+    h+='<div class="sep"></div>';
+    const r=nums.reduce((a,b)=>a^b,0);
+    h+='<div class="lab">= '+r+'</div>';for(const c of pad(r,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  $('#bin13').innerHTML=placeValues(13,4);
+  const OPS={or:{f:(a,b)=>a|b,sym:'OR',name:'OR'},and:{f:(a,b)=>a&b,sym:'AND',name:'AND'},xor:{f:(a,b)=>a^b,sym:'⊕',name:'XOR'}};
+  function opStack(a,b,w,op){
+    const o=OPS[op];let h='<div class="xorgrid" style="grid-template-columns:auto repeat('+w+',34px)">';
+    [[a,''],[b,o.sym+' ']].forEach(([x,pre])=>{h+='<div class="lab">'+pre+x+'</div>';for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'" style="width:34px;height:34px">'+c+'</div>';});
+    h+='<div class="sep"></div>';const r=o.f(a,b);
+    h+='<div class="lab">= '+r+'</div>';for(const c of pad(r,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'" style="width:34px;height:34px">'+c+'</div>';
+    return h+'</div>';
+  }
+  function opsRow(a,b){const w=Math.max(1,Math.max(a,b,a|b).toString(2).length);return '<div class="opsrow">'+['or','and','xor'].map(op=>'<div class="opbox"><div class="optitle">'+OPS[op].name+'</div>'+opStack(a,b,w,op)+'</div>').join('')+'</div>';}
+  $('#ops53').innerHTML=opsRow(5,3);
+  (function(){const w=3;let h='<div class="xorgrid" style="grid-template-columns:auto repeat(3,38px)"><div class="lab"></div>';
+    for(let i=w-1;i>=0;i--)h+='<div class="bitlabel">bit '+i+'</div>';
+    [['5',5],['6',6],['OR → 7',7],['AND → 4',4],['XOR → 3',3]].forEach(([lab,x],k)=>{if(k===2)h+='<div class="sep"></div>';h+='<div class="lab">'+lab+'</div>';for(const c of pad(x,w))h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';});
+    $('#setview').innerHTML=h+'</div>';})();
+  
+  function calc(){
+    let a=Math.max(0,Math.min(63,parseInt($('#xa').value)||0)), b=Math.max(0,Math.min(63,parseInt($('#xb').value)||0));
+    $('#xcalc').innerHTML=opsRow(a,b)+'<div class="small">With ordinary addition, for comparison: <span class="m">'+a+' + '+b+' = '+(a+b)+'</span></div>';
+  }
+  $('#xa').addEventListener('input',calc);$('#xb').addEventListener('input',calc);calc();
+  (function(){let h='<tr><th>⊕</th>';for(let j=0;j<8;j++)h+='<th>'+j+'</th>';h+='</tr>';
+    for(let i=0;i<8;i++){h+='<tr><th>'+i+'</th>';for(let j=0;j<8;j++){const v=i^j;h+='<td'+(v===0?' style="background:var(--bit-soft);font-weight:700"':'')+'>'+v+'</td>';}h+='</tr>';}
+    $('#xortable').innerHTML=h;})();
+
+  /* ---------- closure lab (seq 1) ---------- */
+  const A1=[1,2,4,5,10,13,15,16,32,43,51,56,61,64,66,67,134,185,225,254,281,300,314,323,339,350,358,363,368,371,373,374,748];
+  const AOR=[1,2,4,7,14,25,45,61,122,222,406,573,1054,1530,2271,2480,4960,9187,17066,25116,46762];
+  const AAND=[1,2,4,8,16,28,45,90,180,296,450,739,1068,1596,2271,4542,9084,15384,23900,36581,53861];
+  const SEQ={or:AOR,and:AAND,xor:A1};
+  const cn=$('#cn');for(let n=3;n<=10;n++){const o=document.createElement('option');o.value=n;o.textContent=n;if(n===5)o.selected=true;cn.appendChild(o);}
+  let cS=new Set([1,4]);
+  function cRender(){
+    const n=+cn.value;[...cS].forEach(x=>{if(x>n)cS.delete(x);});
+    const box=$('#cchips');box.innerHTML='';
+    for(let x=1;x<=n;x++){const b=document.createElement('button');b.className='chip';b.textContent=x;b.setAttribute('aria-pressed',cS.has(x)?'true':'false');
+      b.addEventListener('click',()=>{cS.has(x)?cS.delete(x):cS.add(x);cRender();});box.appendChild(b);}
+    const op=$('#cop').value,o=OPS[op];
+    const S=[...cS].sort((a,b)=>a-b);let bad=null;
+    outer:for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const z=o.f(S[i],S[j]);if(z>=1&&z<=n&&!cS.has(z)){bad=[S[i],S[j],z];break outer;}}
+    const st=$('#cstatus');
+    const setTxt=S.length?'{'+S.join(', ')+'}':'the empty set';
+    if(bad){st.className='status no';st.innerHTML='<span class="mw">'+setTxt+'</span> is not closed under '+o.name+': <span class="m">'+bad[0]+' '+o.sym+' '+bad[1]+' = '+bad[2]+'</span>, which is on the board but not in the set.';}
+    else{st.className='status ok';st.innerHTML='<span class="mw">'+setTxt+'</span> is closed under '+o.name+'.';}
+    $('#ccount').innerHTML='On the board 1 to '+n+' there are <span class="m">'+SEQ[op][n]+'</span> sets closed under '+o.name+' in total.';
+  }
+  cn.addEventListener('change',cRender);$('#cop').addEventListener('change',cRender);cRender();
+
+  /* ---------- ratio charts ---------- */
+  function ratioChart(el,data,hl,hlColor,nmax){
+    const W=Math.max(560,nmax*17+60),H=200,L=40,B=30,T=12,R=10;
+    const y=v=>H-B-(v-1)*(H-B-T); // range 1..2
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img">';
+    [1,1.5,2].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11">'+v+'</text>';});
+    const bw=(W-L-R)/nmax;
+    for(let n=1;n<=nmax;n++){const r=data[n]/data[n-1];const x=L+(n-1)*bw+2;const hh=y(1)-y(r);
+      const isH=hl(n);
+      s+='<rect x="'+x+'" y="'+y(r)+'" width="'+(bw-4)+'" height="'+Math.max(0,hh)+'" fill="'+(isH?hlColor:'var(--accent)')+'" opacity="'+(isH?1:.55)+'"><title>n='+n+': '+r.toFixed(3)+'</title></rect>';
+      if(n%2===1||nmax<=20) s+='<text x="'+(x+(bw-4)/2)+'" y="'+(H-B+14)+'" text-anchor="middle" font-size="10">'+n+'</text>';}
+    s+='<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end" font-size="11">n</text></svg>';
+    el.innerHTML=s;
+  }
+  ratioChart($('#ratio1'),A1,n=>(n&(n-1))===0,'var(--bit)',32);
+  ratioChart($('#ratioOr'),AOR,n=>(n&(n-1))===0,'var(--bit)',20);
+  ratioChart($('#ratioAnd'),AAND,n=>(n&(n-1))===0||(n&(n+1))===0,'var(--bit)',20);
+  const P3=[1,2,4,8,16,28,56,112,224,448,784,1568,3136,5600,11200,19936,39872,72256,144512,289024,523136,1046272,2092544,4185088,8370176,13515776,24449024,48898048,97796096,176023552,318977024,637954048,1275908096,2551816192,4579262464,8143237120,16286474240,30140555264];
+  const hyp=new Set();for(let z=1;z<=40;z++)for(let x=1;x<z;x++){const y2=z*z-x*x,y=Math.round(Math.sqrt(y2));if(y*y===y2&&x<y)hyp.add(z);}
+  ratioChart($('#ratio3'),P3,n=>hyp.has(n),'var(--bad)',37);
+
+  /* ---------- coset pictures (seq 1) ---------- */
+  const Vs=[[0],[0,1],[0,2],[0,3],[0,1,2,3]];
+  function cosets(V){const seen=new Set(),out=[];for(let c=0;c<4;c++){if(seen.has(c))continue;const C=V.map(v=>c^v).sort((a,b)=>a-b);C.forEach(x=>seen.add(x));out.push(C);}return out;}
+  (function(){let h='';Vs.forEach(V=>{h+='<div class="cosetrow"><span class="mw" style="min-width:7.5em">V = {'+V.join(',')+'}</span>';
+    cosets(V).forEach((C,i)=>{h+='<span class="cset">'+C.map(x=>'<span class="chip static c'+i+'" style="display:grid;place-items:center">'+x+'</span>').join('')+'</span>';});h+='</div>';});
+    $('#cosetpics').innerHTML=h+'<div class="small">Each colour is one shift. In each row, the shifts cover 0 to 3 without overlap.</div>';})();
+  (function(){
+    let h='<div class="tablewrap"><table><tr><th>V</th><th>The shifts</th><th>1 + number marked</th><th>The closed sets obtained</th></tr>';
+    let total=0;
+    Vs.forEach(V=>{const Cs=cosets(V);const low=V.filter(v=>v>0);
+      const hits=Cs.filter(C=>C.some(x=>x<=1));const cnt=1+hits.length;total+=cnt;
+      const sets=['{'+low.join(',')+'}'];
+      hits.forEach(C=>{const hi=C.filter(x=>x<=1).map(x=>4+x);sets.push('{'+low.concat(hi).join(',')+'}');});
+      h+='<tr><td class="mw">{'+V.join(',')+'}</td><td><div class="row" style="justify-content:center;gap:6px">'+Cs.map((C,i)=>'<span class="cset '+(C.some(x=>x<=1)?'hit':'miss')+'">'+C.map(x=>'<span class="chip static c'+i+'" style="display:grid;place-items:center">'+x+'</span>').join('')+'</span>').join('')+'</div></td><td>'+cnt+'</td><td class="mw">'+sets.map(s=>s==='{}'?'empty':s).join(', ')+'</td></tr>';});
+    h+='<tr><th colspan="2">Total</th><th>'+total+'</th><th></th></tr></table></div>';
+    $('#n5table').innerHTML=h;})();
+
+  /* ---------- no-square-product sequence ---------- */
+  (function(){
+    const QP=[2,3,5,7,11,13,17,19,23,29];
+    const lab=k=>{let v=0,m=k;QP.forEach((p,i)=>{let e=0;while(m%p===0){m/=p;e++;}if(e&1)v|=1<<i;});return v;};
+    const labTxt=v=>{const a=QP.filter((p,i)=>v>>i&1);return a.length?'{'+a.join(', ')+'}':'empty';};
+    const Q=[1,1,2,4,4,8,14,28,40,40,66,132,184,368,600,912,912,1824,2256,4512,5936,8864,14112,28224,35552,35552,56256,67440,87552,175104,230400,460800,526464,752448,1175328,1586784,1586784,3173568,4948128,7037952,8477760];
+    const isSq=n=>Math.round(Math.sqrt(n))**2===n;
+    const isPr=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};
+    /* label grid */
+    const g=$('#qgrid');
+    if(g){const P=QP.slice(0,8);let h='<div class="qg" style="grid-template-columns:3em repeat('+P.length+',minmax(26px,34px))"><div></div>';
+      P.forEach(p=>h+='<div class="qh">'+p+'</div>');
+      for(let k=1;k<=20;k++){const v=lab(k);h+='<div class="qn'+(v?'':' sq')+'">'+k+'</div>';P.forEach((p,i)=>h+='<div class="qc'+(v>>i&1?' on':'')+'"></div>');}
+      g.innerHTML=h+'</div>';}
+    /* ratio chart */
+    const r=$('#qratio');
+    if(r){const nmax=40,W=nmax*17+60,H=200,L=40,B=30,T=12,R=10,y=v=>H-B-(v-1)*(H-B-T),bw=(W-L-R)/nmax;
+      let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="The ratio s(n)/s(n−1) for n from 1 to 40">';
+      [1,1.5,2].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11">'+v+'</text>';});
+      for(let n=1;n<=nmax;n++){const q=Q[n]/Q[n-1],x=L+(n-1)*bw+2,c=isSq(n)?'var(--bad)':isPr(n)?'var(--good)':'var(--accent)';
+        const hh=Math.max(isSq(n)?4:0,y(1)-y(q));
+        s+='<rect x="'+x+'" y="'+(y(1)-hh)+'" width="'+(bw-4)+'" height="'+hh+'" fill="'+c+'" opacity="'+(isSq(n)||isPr(n)?1:.55)+'"><title>n='+n+': '+q.toFixed(3)+'</title></rect>';
+        if(n%2===1)s+='<text x="'+(x+(bw-4)/2)+'" y="'+(H-B+14)+'" text-anchor="middle" font-size="10">'+n+'</text>';}
+      r.innerHTML=s+'<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end" font-size="11">n</text></svg>';}
+    /* lab */
+    if(!$('#qchips'))return;
+    let S=new Set([2,3,5]);
+    function dep(T){ /* returns a nonempty sub-list whose labels cancel, or null; also the span basis */
+      const basis=[];
+      for(const t of T){let v=lab(t),m=new Set([t]);
+        for(const b of basis){if(v&b.top){v^=b.v;b.m.forEach(x=>m.has(x)?m.delete(x):m.add(x));}}
+        if(v===0)return {d:[...m].sort((a,b)=>a-b),basis};
+        basis.push({v,top:v&-v,m});}
+      return {d:null,basis};}
+    function inSpan(basis,v){for(const b of basis)if(v&b.top)v^=b.v;return v===0;}
+    function render(){
+      const T=[...S].sort((a,b)=>a-b),res=dep(T),forb=new Set();
+      if(!res.d)for(let k=1;k<=30;k++)if(!S.has(k)&&inSpan(res.basis,lab(k)))forb.add(k);
+      const box=$('#qchips');box.innerHTML='';
+      for(let k=1;k<=30;k++){const b=document.createElement('button');b.className='chip';b.textContent=k;b.setAttribute('aria-pressed',S.has(k)?'true':'false');
+        if(res.d&&res.d.includes(k)){b.style.background='var(--bad)';b.style.borderColor='var(--bad)';b.style.color='#fff';}
+        if(forb.has(k)){b.style.borderColor='var(--bad)';b.style.borderStyle='dashed';}
+        b.addEventListener('click',()=>{S.has(k)?S.delete(k):S.add(k);render();});box.appendChild(b);}
+      const st=$('#qstatus'),dt=$('#qdetail');
+      if(res.d){let pr=1n,root=1n;const ex={};res.d.forEach(x=>{pr*=BigInt(x);let m=x;for(let p=2;p<=x;p++)while(m%p===0){m/=p;ex[p]=(ex[p]||0)+1;}});
+        Object.keys(ex).forEach(p=>{for(let i=0;i<ex[p]/2;i++)root*=BigInt(p);});
+        st.className='status no';st.innerHTML='Bad: <span class="m">'+res.d.join(' · ')+' = '+pr+' = '+root+'²</span>.';
+        dt.innerHTML='The labels '+res.d.map(x=>'<span class="m">'+x+' → '+labTxt(lab(x))+'</span>').join(', ')+' cancel completely.';}
+      else{st.className='status ok';st.innerHTML='Good: '+T.length+' numbers, and no subset gives a square.';
+        dt.innerHTML=forb.size?'Cannot be added now (dashed red frame), because their label can be built from the set: '+[...forb].join(', ')+'.':'';}
+    }
+    render();
+  })();
+
+  /* ---------- triples table + lab (seq 3) ---------- */
+  const TR=[];for(let z=1;z<=30;z++)for(let x=1;x<z;x++){const y2=z*z-x*x,y=Math.round(Math.sqrt(y2));if(y*y===y2&&x<y)TR.push([x,y,z]);}
+  (function(){let h='<tr><th>Triple</th><th>Check</th></tr>';TR.forEach(t=>{h+='<tr><td class="mw">'+t.join(', ')+'</td><td class="mw">'+t[0]*t[0]+' + '+t[1]*t[1]+' = '+t[2]*t[2]+'</td></tr>';});$('#tripletable').innerHTML=h;})();
+  const inTriple=new Set();TR.forEach(t=>t.forEach(v=>inTriple.add(v)));
+  let pS=new Set([3,4,6,8]);
+  function pRender(){
+    const box=$('#pchips');box.innerHTML='';
+    const full=TR.filter(t=>t.every(v=>pS.has(v)));
+    const badNums=new Set();full.forEach(t=>t.forEach(v=>badNums.add(v)));
+    for(let x=1;x<=30;x++){const b=document.createElement('button');b.className='chip';b.textContent=x;b.setAttribute('aria-pressed',pS.has(x)?'true':'false');
+      if(badNums.has(x)){b.style.background='var(--bad)';b.style.borderColor='var(--bad)';}
+      if(!inTriple.has(x)&&!pS.has(x))b.style.borderStyle='dashed';
+      b.addEventListener('click',()=>{pS.has(x)?pS.delete(x):pS.add(x);pRender();});box.appendChild(b);}
+    const st=$('#pstatus');
+    if(full.length){st.className='status no';st.innerHTML='Not clean: it contains '+full.map(t=>'<span class="m">'+t.join(', ')+'</span>').join(' and ')+'.';}
+    else{st.className='status ok';st.textContent='Clean: it contains no complete triple.';}
+    const near=TR.filter(t=>t.filter(v=>pS.has(v)).length===2).map(t=>{const miss=t.find(v=>!pS.has(v));return '<span class="m">'+miss+'</span> (completes <span class="m">'+t.join(', ')+'</span>)';});
+    $('#pdetail').innerHTML=near.length?'Numbers that may not be added, because they would complete a triple: '+near.join('; ')+'. Dashed frame: a number that is in no triple up to 30.':'Dashed frame: a number that is in no triple up to 30.';
+  }
+  pRender();
+})();
+</script>
+
+</body></html>

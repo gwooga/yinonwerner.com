@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math · Yinon Werner</title>
+<meta name="claude:search" content="The Math section of Yinon Werner's site: five integer sequences he added to the OEIS (sets with no Pythagorean triple, OR-, AND- and XOR-closed sets of numbers, and an AND-with-zero variant) and a sixth he submitted, on sets with no square product. Each has an explanation in English and Hebrew and a formal OEIS-style entry; a chart compares their growth.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><span lang="en">Yinon Werner</span><span lang="he">ינון ורנר</span></a>
+<nav>
+<a href="index.html" class="on"><span lang="en">Math</span><span lang="he">מתמטיקה</span></a>
+</nav>
+<button class="lang" type="button">עברית</button>
+</div></header>
+
+<style>
+:root{--c3:light-dark(#b0368f,#f08ad0);--c5:light-dark(#4b5563,#cbd5e1);--c6:light-dark(#0f7c86,#5fd0da)}
+.fld{font-size:13px!important;font-weight:600;color:var(--c);margin:8px 0 0!important}
+.seq.pending{border-style:dashed;border-top-style:solid}
+.intro{padding:48px 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.intro p{color:var(--muted);font-size:18px}
+.chart{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px}
+.chart svg{display:block;width:100%;height:340px}
+.chart text{font:12px var(--f-body);fill:var(--muted)}
+.chart .lab{font-weight:700;font-size:13px}
+.cap{font-size:14px;color:var(--muted);margin:8px 2px 0}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.seq{border-top:5px solid var(--c)}
+.ahead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.anum{font-weight:600;font-size:15px;color:var(--c);text-decoration:none}
+.date{font-size:14px;color:var(--muted)}
+.seq h3{font-size:25px;margin-top:6px}.seq p{margin:.3em 0}
+.terms{font-size:14px;color:var(--muted);overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:6px 10px;margin:10px 0 14px!important}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.note{margin-top:16px;border-style:dashed}
+@media(max-width:820px){.intro,.list{grid-template-columns:minmax(0,1fr)}.intro{padding-top:28px}}
+</style>
+<main class="wrap">
+<section class="intro">
+<div>
+<h1><span lang="en">Five sequences in the OEIS, and one on the way</span><span lang="he">חמש סדרות ב-OEIS, ועוד אחת בדרך</span></h1>
+<p lang="en">Each sequence counts the subsets of {1..n} that obey one simple rule. One forbids Pythagorean triples; four use operations on bits (OR, AND, XOR); and the newest, submitted in December 2026, forbids products that are perfect squares. Every sequence has a step-by-step explanation, at high-school level, in English and Hebrew, and a formal entry in the style of the OEIS.</p>
+<p lang="he">כל סדרה סופרת את תת-הקבוצות של 1 עד n שמקיימות כלל פשוט אחד. אחד אוסר שלשות פיתגוריות, ארבעה משתמשים בפעולות על ביטים (OR, AND, XOR), והחדש, שהוגש בדצמבר 2026, אוסר מכפלות שהן ריבוע שלם. לכל סדרה יש הסבר צעד אחר צעד, ברמת תיכון, בעברית ובאנגלית, ורשומה פורמלית בסגנון OEIS.</p>
+<p><a class="btn" data-href-en="explain-en.html" data-href-he="explain-he.html" href="explain-en.html"><span lang="en">Read the explanations</span><span lang="he">לקריאת ההסברים</span></a> <a class="btn ghost" href="entries.html"><span lang="en">Formal entries</span><span lang="he">רשומות פורמליות</span></a></p>
+</div>
+<figure class="chart" style="margin:0"><svg id="g" dir="ltr" role="img" aria-label="Growth of the six sequences, log scale"></svg>
+<figcaption class="cap"><span lang="en">How fast they grow: log₂ a(n) for n = 0 to 37. The top line would be 2ⁿ, all subsets. XOR grows far slower than the rest; the submitted sequence (dashed) sits in between.</span><span lang="he">כמה מהר הן גדלות: log₂ a(n) עבור n מ-0 עד 37. הקו העליון הוא 2ⁿ, כל הקבוצות. XOR גדלה הרבה יותר לאט מהשאר, והסדרה שהוגשה (מקווקוות) נמצאת באמצע.</span></figcaption></figure>
+</section>
+<section class="list">
+<article class="seq card" id="A401469" style="--c:var(--c5)">
+<div class="ahead"><a class="anum mono" href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a><span class="date"><span lang="en">approved October 2026</span><span lang="he">אושרה באוקטובר 2026</span></span></div>
+<p class="fld"><span lang="en">Combinatorial number theory</span><span lang="he">תורת מספרים קומבינטורית</span></p>
+<h3><span lang="en">Pythagorean-free subsets</span><span lang="he">קבוצות חסרות שלשות פיתגוריות</span></h3>
+<p lang="en">Subsets of {1..n} that contain no Pythagorean triple x &lt; y &lt; z with x² + y² = z².</p><p lang="he">תת-קבוצות של 1 עד n שאין בהן שלשה פיתגורית x &lt; y &lt; z עם x² + y² = z².</p>
+<p class="terms mono" dir="ltr">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#pythagorean" data-href-he="explain-he.html#pythagorean" href="explain-en.html#pythagorean"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#A401469"><span lang="en">Formal entry</span><span lang="he">רשומה פורמלית</span></a>
+</div></article>
+<article class="seq card" id="A402240" style="--c:var(--accent)">
+<div class="ahead"><a class="anum mono" href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a><span class="date"><span lang="en">approved November 2026</span><span lang="he">אושרה בנובמבר 2026</span></span></div>
+<p class="fld"><span lang="en">Enumerative combinatorics · order theory</span><span lang="he">קומבינטוריקה ספירתית · תורת הסדר</span></p>
+<h3><span lang="en">OR-closed subsets</span><span lang="he">קבוצות סגורות ל-OR</span></h3>
+<p lang="en">Subsets of {1..n} that contain the bitwise OR of any two of their elements whenever this OR is ≤ n.</p><p lang="he">תת-קבוצות של 1 עד n שמכילות את ה-OR של כל שני איברים שלהן, כשהוא לא גדול מ-n.</p>
+<p class="terms mono" dir="ltr">1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, 573, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#or" data-href-he="explain-he.html#or" href="explain-en.html#or"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#A402240"><span lang="en">Formal entry</span><span lang="he">רשומה פורמלית</span></a>
+</div></article>
+<article class="seq card" id="A402241" style="--c:var(--bit)">
+<div class="ahead"><a class="anum mono" href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a><span class="date"><span lang="en">approved November 2026</span><span lang="he">אושרה בנובמבר 2026</span></span></div>
+<p class="fld"><span lang="en">Enumerative combinatorics · order theory</span><span lang="he">קומבינטוריקה ספירתית · תורת הסדר</span></p>
+<h3><span lang="en">AND-closed subsets</span><span lang="he">קבוצות סגורות ל-AND</span></h3>
+<p lang="en">Subsets of {1..n} that contain the bitwise AND of any two of their elements whenever this AND is not 0.</p><p lang="he">תת-קבוצות של 1 עד n שמכילות את ה-AND של כל שני איברים שלהן, כשהוא לא 0.</p>
+<p class="terms mono" dir="ltr">1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, 739, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#and" data-href-he="explain-he.html#and" href="explain-en.html#and"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#A402241"><span lang="en">Formal entry</span><span lang="he">רשומה פורמלית</span></a>
+</div></article>
+<article class="seq card" id="A403076" style="--c:var(--c3)">
+<div class="ahead"><a class="anum mono" href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a><span class="date"><span lang="en">approved December 2026</span><span lang="he">אושרה בדצמבר 2026</span></span></div>
+<p class="fld"><span lang="en">Enumerative combinatorics · order theory</span><span lang="he">קומבינטוריקה ספירתית · תורת הסדר</span></p>
+<h3><span lang="en">AND-closed subsets, with zero</span><span lang="he">קבוצות סגורות ל-AND, כולל אפס</span></h3>
+<p lang="en">Subsets of {0..n} that contain the bitwise AND of any two of their elements.</p><p lang="he">תת-קבוצות של 0 עד n שמכילות את ה-AND של כל שני איברים שלהן.</p>
+<p class="terms mono" dir="ltr">2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, 826, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#andzero" data-href-he="explain-he.html#andzero" href="explain-en.html#andzero"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#A403076"><span lang="en">Formal entry</span><span lang="he">רשומה פורמלית</span></a>
+</div></article>
+<article class="seq card" id="A402242" style="--c:var(--good)">
+<div class="ahead"><a class="anum mono" href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a><span class="date"><span lang="en">approved November 2026</span><span lang="he">אושרה בנובמבר 2026</span></span></div>
+<p class="fld"><span lang="en">Combinatorics · linear algebra over GF(2)</span><span lang="he">קומבינטוריקה · אלגברה לינארית מעל GF(2)</span></p>
+<h3><span lang="en">XOR-closed subsets</span><span lang="he">קבוצות סגורות ל-XOR</span></h3>
+<p lang="en">Subsets of {1..n} that contain the bitwise XOR of any two distinct elements whenever this XOR is ≤ n.</p><p lang="he">תת-קבוצות של 1 עד n שמכילות את ה-XOR של כל שני איברים שונים שלהן, כשהוא לא גדול מ-n.</p>
+<p class="terms mono" dir="ltr">1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, 56, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#xorpart" data-href-he="explain-he.html#xorpart" href="explain-en.html#xorpart"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#A402242"><span lang="en">Formal entry</span><span lang="he">רשומה פורמלית</span></a>
+</div></article>
+<article class="seq card pending" id="squares" style="--c:var(--c6)">
+<div class="ahead"><span class="anum mono"><span lang="en">submitted</span><span lang="he">הוגשה</span></span><span class="date"><span lang="en">awaiting review · December 2026</span><span lang="he">ממתינה לאישור · דצמבר 2026</span></span></div>
+<p class="fld"><span lang="en">Number theory · linear algebra over GF(2)</span><span lang="he">תורת המספרים · אלגברה לינארית מעל GF(2)</span></p>
+<h3><span lang="en">Square-product-free subsets</span><span lang="he">קבוצות חסרות מכפלה ריבועית</span></h3>
+<p lang="en">Subsets of {1..n} in which no nonempty subset has a product that is a perfect square.</p><p lang="he">תת-קבוצות של 1 עד n שאין בהן אף תת-קבוצה לא ריקה שמכפלת איבריה היא ריבוע שלם.</p>
+<p class="terms mono" dir="ltr">1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, …</p>
+<div class="links">
+<a class="btn" data-href-en="explain-en.html#squares" data-href-he="explain-he.html#squares" href="explain-en.html#squares"><span lang="en">Explanation</span><span lang="he">הסבר</span></a>
+<a class="btn ghost" href="entries.html#squares"><span lang="en">Submitted entry</span><span lang="he">הרשומה שהוגשה</span></a>
+</div></article>
+</section>
+</main>
+<footer><div class="wrap"><span lang="en">© 2026 Yinon Werner. Sequence data and entry text from the OEIS, used under CC BY-SA 4.0.</span><span lang="he">© 2026 ינון ורנר. נתוני הסדרות ונוסח הרשומות מ-OEIS, בשימוש לפי רישיון CC BY-SA 4.0.</span></div></footer>
+<script src="../assets/lang.js"></script>
+<script>{const S=[{"A": "A401469", "en": "No Pythagorean triple", "he": "בלי שלשה פיתגורית", "col": "--c5", "v": [1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, 3136, 5600, 11200, 19936, 39872, 72256, 144512, 289024, 523136, 1046272, 2092544, 4185088, 8370176, 13515776, 24449024, 48898048, 97796096, 176023552, 318977024, 637954048, 1275908096, 2551816192, 4579262464, 8143237120, 16286474240, 30140555264]}, {"A": "A402240", "en": "OR-closed subsets", "he": "קבוצות סגורות ל-OR", "col": "--accent", "v": [1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, 573, 1054, 1530, 2271, 2480, 4960, 9187, 17066, 25116, 46762, 70603, 108500, 121338, 226917, 351169, 552024, 628939, 1008673, 1167613, 1373701, 1385552, 2771104, 5216241, 9834199, 15055556, 28398970, 44557610, 70964248, 82052149, 154811878]}, {"A": "A402241", "en": "AND-closed subsets", "he": "קבוצות סגורות ל-AND", "col": "--bit", "v": [1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, 739, 1068, 1596, 2271, 4542, 9084, 15384, 23900, 36581, 53861, 75938, 102974, 162675, 243780, 328858, 430955, 611515, 780583, 1050545, 1373701, 2747402, 5494804, 10174340, 16877432, 26874481, 42302977, 61418942, 85257219, 124353697, 203386953]}, {"A": "A403076", "en": "AND-closed, with 0", "he": "סגורות ל-AND, עם אפס", "col": "--c3", "v": [2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, 826, 1172, 1747, 2480, 4960, 9503, 15895, 24504, 37432, 54811, 77182, 104556, 165223, 246509, 332166, 434919, 617189, 787269, 1059585, 1385552, 2771104, 5518507, 10202587, 16910224, 26919970, 42353017, 61483904, 85339325, 124474263, 203512152]}, {"A": "A402242", "en": "XOR-closed subsets", "he": "קבוצות סגורות ל-XOR", "col": "--good", "v": [1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, 56, 61, 64, 66, 67, 134, 185, 225, 254, 281, 300, 314, 323, 339, 350, 358, 363, 368, 371, 373, 374, 748, 1055, 1311, 1516, 1703, 1850, 1968, 2057, 2175]}, {"A": "submitted", "en": "No square product", "he": "בלי מכפלה ריבועית", "col": "--c6", "v": [1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, 184, 368, 600, 912, 912, 1824, 2256, 4512, 5936, 8864, 14112, 28224, 35552, 35552, 56256, 67440, 87552, 175104, 230400, 460800, 526464, 752448, 1175328, 1586784, 1586784, 3173568, 4948128, 7037952, 8477760]}];
+const svg=document.getElementById('g'),NS='http://www.w3.org/2000/svg';
+const N=Math.min(...S.map(s=>s.v.length))-1;
+function draw(){const W=svg.clientWidth||600,H=340,l=34,r=W<480?70:96,t=12,b=26,X=n=>l+(W-l-r)*n/N,Y=y=>H-b-(H-t-b)*y/N;
+ const he=document.documentElement.dataset.lang==='he';let h='';
+ for(let y=0;y<=N;y+=10)h+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--rule)"/><text x="${l-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+ for(let n=0;n<=N;n+=10)h+=`<text x="${X(n)}" y="${H-6}" text-anchor="middle">${n}</text>`;
+ h+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(N)}" y2="${Y(N)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+ const ends=S.map(s=>({s,y:Y(Math.log2(s.v[N]))})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+ S.forEach(s=>{h+=`<polyline fill="none" stroke="var(${s.col})" stroke-width="2.5" stroke-linejoin="round" ${s.A==="submitted"?'stroke-dasharray="6 4"':""} points="${s.v.slice(0,N+1).map((v,n)=>X(n)+','+Y(Math.log2(v))).join(' ')}"/>`;});
+ ends.forEach(e=>{h+=`<text class="lab" x="${X(N)+6}" y="${e.y+4}" fill="var(${e.s.col})" style="fill:var(${e.s.col})">${e.s.A}</text>`;});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;}
+const ro=new ResizeObserver(draw);ro.observe(svg);}</script>
+</body></html>

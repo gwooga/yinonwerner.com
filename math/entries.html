@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formal entries · Yinon Werner</title>
+<meta name="claude:search" content="Formal, OEIS-style entries for integer sequences by Yinon Werner: A401469, A402240, A402241, A403076 and A402242, plus a submitted sequence on subsets with no square product. Each lists the data, offset, comments, formulas, examples, Python and PARI programs and cross-references, with links to the OEIS and its b-files.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><span lang="en">Yinon Werner</span><span lang="he">ינון ורנר</span></a>
+<nav>
+<a href="index.html" class="on"><span lang="en">Math</span><span lang="he">מתמטיקה</span></a>
+</nav>
+<button class="lang" type="button">עברית</button>
+</div></header>
+
+<style>
+.lead{padding:40px 0 8px}.lead p{color:var(--muted);max-width:46em}
+.toc{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
+.toc a{font:600 15px var(--f-mono);text-decoration:none;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px 12px}
+@media(min-width:900px){.toc{position:sticky;top:59px;z-index:5;background:var(--bg);padding:8px 0}}
+.entry{background:var(--paper);border:1px solid var(--rule);border-radius:14px;margin:22px 0;overflow:hidden;scroll-margin-top:120px}
+.entry header{padding:18px 20px 10px;border-bottom:1px solid var(--rule)}
+.entry h2{font-size:24px;color:var(--accent);margin:0}
+.name{font-size:18px;margin:.3em 0 0;font-weight:600}
+.f{width:100%;border-collapse:collapse}
+.f th{width:8.5em;text-align:start;vertical-align:top;padding:12px 10px 12px 20px;color:var(--muted);font-weight:600;font-size:14px;border-bottom:1px solid var(--rule)}
+.f td{padding:8px 20px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.f tr:last-child th,.f tr:last-child td{border-bottom:0}
+.f td p{margin:.4em 0}
+.data{overflow-wrap:anywhere;font-size:14px}
+.prog{border:1px solid var(--rule);border-radius:10px;margin:6px 0 10px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;background:var(--bg);font-size:14px}
+.copy{min-height:36px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;font:600 13px var(--f-body);padding:0 12px;cursor:pointer}
+pre{margin:0;padding:12px;font-size:13px;line-height:1.5;background:var(--paper)}
+@media(max-width:640px){.f th,.f td{display:block;width:auto;padding:8px 14px}.f th{border-bottom:0;padding-bottom:0}}
+.entry h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.entry h2 .nm{font:700 22px var(--f-display);color:var(--ink)}
+.toc a{display:inline-flex;gap:8px;align-items:baseline;font:600 15px var(--f-body)!important}
+.toc a b{font-weight:600;color:var(--accent)}
+.entry.draft{border-style:dashed;border-color:var(--bit)}.entry.draft h2 .mono{color:var(--bit)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;margin-bottom:6px}
+.efoot{display:flex;gap:18px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:15px;font-weight:600}
+.efoot a{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.pend{margin:.6em 0 0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bit) 14%,transparent);font-size:15px}
+</style>
+<main class="wrap" dir="ltr">
+<section class="lead" id="top">
+<a class="back" href="index.html"><span lang="en">← Back to Math</span><span lang="he" dir="rtl">→ חזרה למתמטיקה</span></a>
+<h1>Formal entries</h1>
+<p>The sequences as they stand in the OEIS, field by field, in the standard OEIS layout: name, data, offset, comments, links, formulas, examples, programs and cross-references. The programs were checked against the listed terms. The text of the five approved entries is from the OEIS and is reproduced under CC BY-SA 4.0; the OEIS entry is always the authoritative version. The last entry is a submission that is still under review.</p>
+<p lang="he" dir="rtl" style="display:block!important">הרשומות מוצגות באנגלית בלבד, כמו ב-OEIS. ההסברים המלאים זמינים גם בעברית.</p>
+<nav class="toc" aria-label="Entries"><a href="#A401469"><b class="mono">A401469</b> Pythagorean-free subsets</a><a href="#A402240"><b class="mono">A402240</b> OR-closed subsets</a><a href="#A402241"><b class="mono">A402241</b> AND-closed subsets</a><a href="#A403076"><b class="mono">A403076</b> AND-closed subsets, with zero</a><a href="#A402242"><b class="mono">A402242</b> XOR-closed subsets</a><a href="#squares"><b class="mono">Submitted</b> Square-product-free subsets</a></nav>
+</section>
+<article class="entry" id="A401469">
+<header><h2><span class="mono">A401469</span><span class="nm">Pythagorean-free subsets</span></h2><p class="name">Number of subsets of {1..n}, including the empty set, that contain no Pythagorean triple x &lt; y &lt; z with x^2 + y^2 = z^2.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, 3136, 5600, 11200, 19936, 39872, 72256, 144512, 289024, 523136, 1046272, 2092544, 4185088, 8370176, 13515776, 24449024, 48898048, 97796096, 176023552, 318977024, 637954048, 1275908096, 2551816192, 4579262464, 8143237120, 16286474240, 30140555264</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
+<tr><th>Comments</th><td><p>Inside {1..n}, the number n can only be the largest number z of a triple. So if n is not the hypotenuse of a right triangle with integer sides, n can be added to every counted subset of {1..n-1}, and a(n) = 2*a(n-1). If x^2 + y^2 = n^2 with x &lt; y &lt; n, then {x, y} is counted but {x, y, n} is not, so a(n) &lt; 2*a(n-1).</p><p><a href="https://oeis.org/A272709" target="_blank" rel="noopener">A272709</a>(n) &lt;= a(n): a 2-coloring of {1..n} with no monochromatic Pythagorean triple is determined by its first color class, and that class is counted here. The first difference is at n = 5, where <a href="https://oeis.org/A272709" target="_blank" rel="noopener">A272709</a>(5) = 24 and a(5) = 28.</p><p>In every Pythagorean triple one of the three numbers is a multiple of 5, because a square is 0, 1 or 4 modulo 5. So every subset of {1..n} with no multiple of 5 is counted, and a(n) &gt;= 2^(n - floor(n/5)).</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A401469/b401469.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..120</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469 in the OEIS</a> · <a href="explain-en.html#pythagorean">Step-by-step explanation</a> · <a href="explain-he.html#pythagorean" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>a(n) = 2*a(n-1) if and only if n is not in <a href="https://oeis.org/A009003" target="_blank" rel="noopener">A009003</a>, that is, if n is not the hypotenuse of an integer right triangle; otherwise a(n) &lt; 2*a(n-1).</p><p>a(n) &gt;= 2^(n - floor(n/5)).</p></td></tr>
+<tr><th>Example</th><td><p>a(5) = 28: the only Pythagorean triple in {1..5} is {3,4,5}, and 4 of the 32 subsets contain it, so a(5) = 32 - 4 = 28.</p><p>a(10) = 784: the triples in {1..10} are {3,4,5} and {6,8,10}. By inclusion-exclusion, a(10) = 2^10 - 2^7 - 2^7 + 2^4 = 784.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code># Decide the numbers 1, 2, ..., n in order. Remember only the chosen numbers that can still be
+# part of a later triple; all other choices are merged. Fast enough for n up to about 60.
+from math import isqrt
+def a(n):
+    T = [(x, y, isqrt(x*x + y*y)) for x in range(1, n + 1) for y in range(x + 1, n + 1)
+         if isqrt(x*x + y*y)**2 == x*x + y*y and isqrt(x*x + y*y) &lt;= n] # triples x &lt; y &lt; z &lt;= n
+    last = {} # last[v] = largest z of a triple containing v
+    for x, y, z in T:
+        for v in (x, y, z): last[v] = max(last.get(v, 0), z)
+    pairs = {} # pairs[z] = list of (x, y) with x^2 + y^2 = z^2
+    for x, y, z in T: pairs.setdefault(z, []).append((x, y))
+    states = {0: 1} # bit mask of remembered chosen numbers -&gt; number of ways
+    for z in range(1, n + 1):
+        new = {}
+        for m, c in states.items():
+            new[m] = new.get(m, 0) + c # z not chosen
+            if all(not (m &gt;&gt; x &amp; 1 and m &gt;&gt; y &amp; 1) for x, y in pairs.get(z, [])):
+                m2 = m | (1 &lt;&lt; z) # z chosen (allowed: no pair {x,y} below it is already chosen)
+                new[m2] = new.get(m2, 0) + c
+        states = {}
+        for m, c in new.items():
+            for v in range(1, z + 1): # forget numbers that no later triple uses
+                if m &gt;&gt; v &amp; 1 and last.get(v, 0) &lt;= z: m &amp;= ~(1 &lt;&lt; v)
+            states[m] = states.get(m, 0) + c
+    return sum(states.values())</code></pre></div><div class="prog"><div class="ph"><b>(PARI)</b><button type="button" class="copy">Copy</button></div><pre><code>\\ Brute force; slow, fine for n &lt;= 16.
+ok(i, S) = for(j=1, #S, my(y=i^2-S[j]^2); if(y&gt;S[j]^2 &amp;&amp; issquare(y) &amp;&amp; vecsearch(S, sqrtint(y)), return(0))); 1;
+f(i, n, S) = if(i&gt;n, 1, f(i+1, n, S) + if(ok(i, S), f(i+1, n, concat(S, [i])), 0));
+a(n) = f(1, n, []);</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A009003" target="_blank" rel="noopener">A009003</a>, <a href="https://oeis.org/A046080" target="_blank" rel="noopener">A046080</a>, <a href="https://oeis.org/A272709" target="_blank" rel="noopener">A272709</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Oct 26 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+<article class="entry" id="A402240">
+<header><h2><span class="mono">A402240</span><span class="nm">OR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise OR of any two of their elements whenever this OR is &lt;= n.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, 573, 1054, 1530, 2271, 2480, 4960, 9187, 17066, 25116, 46762, 70603, 108500, 121338, 226917, 351169, 552024, 628939, 1008673, 1167613, 1373701, 1385552, 2771104, 5216241, 9834199, 15055556, 28398970, 44557610, 70964248, 82052149, 154811878, 248229989</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
+<tr><th>Comments</th><td><p>Write each number from 1 to 2^k - 1 as the set of positions of the 1&#x27;s in its binary expansion. Then OR becomes union, and every OR of two such numbers is again &lt;= 2^k - 1. So a(2^k - 1) is the number of families of nonempty subsets of {1..k} that are closed under union, which is <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>(k).</p><p>The numbers from 1 to 2^k - 2 are the nonempty subsets of {1..k} except the full set {1..k}, which is 2^k - 1. Adding {1..k} to a family counted by a(2^k - 2) gives a union-closed family that covers {1..k}, and every such family is obtained exactly once in this way. So a(2^k - 2) = <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>(k).</p><p>If the OR must be in the subset even when it is &gt; n, the count becomes the number of terms of <a href="https://oeis.org/A326875" target="_blank" rel="noopener">A326875</a> that are less than 2^n: 1, 2, 3, 7, 8, 12, 16, 61, ...</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A402240/b402240.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..79</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240 in the OEIS</a> · <a href="explain-en.html#or">Step-by-step explanation</a> · <a href="explain-he.html#or" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>a(n) = 2*a(n-1) if and only if n is a power of 2; otherwise a(n-1) &lt; a(n) &lt; 2*a(n-1).</p><p>a(2^k - 2) = <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>(k) for k &gt;= 1; a(2^k - 1) = <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>(k) and a(2^k) = <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>(k) for k &gt;= 0.</p></td></tr>
+<tr><th>Example</th><td><p>a(3) = 7: of the 8 subsets of {1,2,3}, only {1,2} is missing, because 1 OR 2 = 3. The 7 subsets are {}, {1}, {2}, {3}, {1,3}, {2,3}, {1,2,3}.</p><p>a(4) = 14 = 2*a(3): for x = 1, 2, 3 we have x OR 4 = x + 4 &gt; 4, so 4 can be added to each of the 7 subsets above or left out.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>from functools import lru_cache
+def a(n):
+    # Decide the numbers n, n-1, ..., 1, largest first. A set S is counted if, for all
+    # w &lt; y in S with w|y &lt;= n, also w|y is in S. This pair is checked when y is decided:
+    # w|y &gt;= y, so at that moment we already know whether w|y is in S.
+    @lru_cache(maxsize=None)
+    def f(y, allowed, chosen):
+        # allowed: bit mask of the numbers &lt;= y that may still be put in S
+        # chosen: bit mask of the numbers in S that are &gt; y and below 2^(bit length of y);
+        # only these can be equal to w|v with w, v &lt;= y
+        if y == 0: return 1
+        low = (1 &lt;&lt; y) - 1 # numbers &lt; y
+        keep = (1 &lt;&lt; (1 &lt;&lt; (y - 1).bit_length())) - 1 # numbers below 2^(bit length of y-1)
+        total = f(y - 1, allowed &amp; low, chosen &amp; keep) # y is not in S
+        if allowed &gt;&gt; y &amp; 1: # y is in S
+            c = chosen | 1 &lt;&lt; y
+            bad = 0
+            for w in range(1, y):
+                v = w | y
+                if v &lt;= n and not c &gt;&gt; v &amp; 1: # w|y is needed but is not in S,
+                    bad |= 1 &lt;&lt; w # so w may not be put in S
+            total += f(y - 1, allowed &amp; low &amp; ~bad, c &amp; keep)
+        return total
+    return f(n, (1 &lt;&lt; (n + 1)) - 2, 0)</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>, <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>, <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>, <a href="https://oeis.org/A326080" target="_blank" rel="noopener">A326080</a>, <a href="https://oeis.org/A326875" target="_blank" rel="noopener">A326875</a>, <a href="https://oeis.org/A359527" target="_blank" rel="noopener">A359527</a>, <a href="#A402241">A402241</a>, <a href="#A402242">A402242</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Nov 16 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+<article class="entry" id="A402241">
+<header><h2><span class="mono">A402241</span><span class="nm">AND-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise AND of any two of their elements whenever this AND is not 0.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, 739, 1068, 1596, 2271, 4542, 9084, 15384, 23900, 36581, 53861, 75938, 102974, 162675, 243780, 328858, 430955, 611515, 780583, 1050545, 1373701, 2747402, 5494804, 10174340, 16877432, 26874481, 42302977, 61418942, 85257219, 124353697, 203386953, 282279430</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
+<tr><th>Comments</th><td><p>Write each number from 1 to 2^k - 1 as the set of positions of the 1&#x27;s in its binary expansion. Then AND becomes intersection. So a(2^k - 1) counts the families of nonempty subsets of {1..k} in which the intersection of any two members is empty or a member. Adding the empty set gives the intersection-closed families that contain the empty set, so a(2^k - 1) = <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>(k).</p><p>Replacing every x by 2^k - 1 - x maps {1..2^k - 2} onto itself and turns AND into OR. An AND equal to 0 becomes an OR equal to 2^k - 1, which is outside {1..2^k - 2}. So a(2^k - 2) is the same as in the OR version, and a(2^k - 2) = <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>(k).</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A402241/b402241.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..77</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241 in the OEIS</a> · <a href="explain-en.html#and">Step-by-step explanation</a> · <a href="explain-he.html#and" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>For n &gt;= 1, a(n) = 2*a(n-1) if and only if n is a power of 2 or one less than a power of 2; otherwise a(n-1) &lt; a(n) &lt; 2*a(n-1).</p><p>a(2^k - 2) = <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>(k) for k &gt;= 1; a(2^k - 1) = <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>(k) and a(2^k) = 2*<a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>(k) for k &gt;= 0.</p></td></tr>
+<tr><th>Example</th><td><p>a(3) = 8: 1 AND 2 = 0, 1 AND 3 = 1 and 2 AND 3 = 2, so all 8 subsets of {1,2,3} are counted.</p><p>a(5) = 28: the only new condition is that 3 AND 5 = 1, so a subset containing 3 and 5 must contain 1. The 4 subsets of {1..5} that contain 3 and 5 but not 1 are not counted, and a(5) = 32 - 4 = 28.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>from functools import lru_cache
+def a(n):
+    # Decide the numbers n, n-1, ..., 1, largest first. For w &lt; v in S, the number w&amp;v is &lt;= w,
+    # so the pair (w, v) is checked when w is decided: if w&amp;v is not 0 and not w,
+    # then w&amp;v (a smaller number) is forced to be in S.
+    @lru_cache(maxsize=None)
+    def f(y, forced, res):
+        # forced: bit mask of the numbers &lt;= y that must be put in S
+        # res: bit mask of the numbers v mod 2^L for the chosen v &gt; y, where L = bit length of y;
+        # only these residues matter, since w&amp;v = w&amp;(v mod 2^L) for every w &lt;= y
+        if y == 0: return 1
+        L = (y - 1).bit_length()
+        def reduce(r): # residues for the next, smaller y
+            out, m = 0, (1 &lt;&lt; L) - 1
+            while r:
+                b = r &amp; -r; r ^= b
+                out |= 1 &lt;&lt; ((b.bit_length() - 1) &amp; m)
+            return out
+        low = (1 &lt;&lt; y) - 1
+        total = 0
+        if not forced &gt;&gt; y &amp; 1: # y is not in S
+            total += f(y - 1, forced &amp; low, reduce(res))
+        new = forced # y is in S
+        r = res
+        while r:
+            b = r &amp; -r; r ^= b
+            w = y &amp; (b.bit_length() - 1)
+            if w and w != y: new |= 1 &lt;&lt; w # y &amp; v must be in S
+        total += f(y - 1, new &amp; low, reduce(res | 1 &lt;&lt; y))
+        return total
+    return f(n, 0, 0)</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A102894" target="_blank" rel="noopener">A102894</a>, <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>, <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>, <a href="https://oeis.org/A326906" target="_blank" rel="noopener">A326906</a>, <a href="https://oeis.org/A359528" target="_blank" rel="noopener">A359528</a>, <a href="#A402240">A402240</a>, <a href="#A402242">A402242</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Nov 16 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+<article class="entry" id="A403076">
+<header><h2><span class="mono">A403076</span><span class="nm">AND-closed subsets, with zero</span></h2><p class="name">Number of subsets of {0..n} that contain the bitwise AND of any two of their elements.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, 826, 1172, 1747, 2480, 4960, 9503, 15895, 24504, 37432, 54811, 77182, 104556, 165223, 246509, 332166, 434919, 617189, 787269, 1059585, 1385552, 2771104, 5518507, 10202587, 16910224, 26919970, 42353017, 61483904, 85339325, 124474263, 203512152</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,1</p></td></tr>
+<tr><th>Comments</th><td><p>This is the same as <a href="#A402241">A402241</a>, but 0 is allowed as an element, and an AND equal to 0 must also be in the subset. Since 0 AND x = 0, the subsets that contain 0 are counted by <a href="#A402241">A402241</a>(n).</p><p>Write each number from 0 to 2^k - 1 as the set of positions of the 1&#x27;s in its binary expansion. Then AND becomes intersection, so a(2^k - 1) is the number of families of subsets of {1..k} that are closed under intersection. Replacing every x by 2^k - 1 - x turns AND into OR, so this is also the number of families closed under union, <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>(k).</p><p>Replacing every x by 2^k - 1 - x maps {0..2^k - 2} onto {1..2^k - 1} and turns AND into OR. So a(2^k - 2) = <a href="#A402240">A402240</a>(2^k - 1) = <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>(k).</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A403076/b403076.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..77</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076 in the OEIS</a> · <a href="explain-en.html#andzero">Step-by-step explanation</a> · <a href="explain-he.html#andzero" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>For n &gt;= 1, a(n) = 2*a(n-1) if and only if n is one less than a power of 2; otherwise a(n-1) &lt; a(n) &lt; 2*a(n-1).</p><p>a(2^k - 2) = <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>(k) for k &gt;= 1; a(2^k - 1) = <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>(k) = <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>(k) + <a href="https://oeis.org/A326901" target="_blank" rel="noopener">A326901</a>(k) and a(2^k) = <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>(k) + <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>(k) + 1 for k &gt;= 0.</p></td></tr>
+<tr><th>Example</th><td><p>a(2) = 7: of the 8 subsets of {0,1,2}, only {1,2} is not counted, because 1 AND 2 = 0 is not in it.</p><p>a(3) = 14 = 2*a(2): 3 AND x = x for x = 0, 1, 2, so 3 can be added to every counted subset of {0,1,2}.</p><p>a(4) = 23: 4 AND x = 0 for x = 0..3. So a subset containing 4 is counted only if it is {4}, or it contains 0 and the rest is counted. That gives a(3) + 1 + <a href="#A402241">A402241</a>(3) = 14 + 1 + 8 = 23.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>from functools import lru_cache
+def a(n):
+    # S is a subset of {0..n}. Decide the numbers n, n-1, ..., 0, largest first.
+    # For w &lt; v in S, the number w&amp;v is &lt;= w, so the pair (w, v) is checked when w is decided:
+    # if w&amp;v is not w, then w&amp;v (a smaller number, maybe 0) is forced to be in S.
+    @lru_cache(maxsize=None)
+    def f(y, forced, res):
+        # forced: bit mask of the numbers &lt;= y that must be put in S
+        # res: bit mask of the numbers v mod 2^L for the chosen v &gt; y, where L = bit length of y;
+        # only these residues matter, since y&amp;v = y&amp;(v mod 2^L)
+        if y == 0: return 1 if forced &amp; 1 else 2 # 0 is forced, or 0 is free
+        L = (y - 1).bit_length()
+        def reduce(r): # residues for the next, smaller y
+            out, m = 0, (1 &lt;&lt; L) - 1
+            while r:
+                b = r &amp; -r; r ^= b
+                out |= 1 &lt;&lt; ((b.bit_length() - 1) &amp; m)
+            return out
+        low = (1 &lt;&lt; y) - 1
+        total = 0
+        if not forced &gt;&gt; y &amp; 1: # y is not in S
+            total += f(y - 1, forced &amp; low, reduce(res))
+        new = forced # y is in S
+        r = res
+        while r:
+            b = r &amp; -r; r ^= b
+            w = y &amp; (b.bit_length() - 1)
+            if w != y: new |= 1 &lt;&lt; w # y &amp; v must be in S (also when it is 0)
+        total += f(y - 1, new &amp; low, reduce(res | 1 &lt;&lt; y))
+        return total
+    return f(n, 0, 0)</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A102895" target="_blank" rel="noopener">A102895</a>, <a href="https://oeis.org/A102896" target="_blank" rel="noopener">A102896</a>, <a href="https://oeis.org/A102897" target="_blank" rel="noopener">A102897</a>, <a href="https://oeis.org/A326901" target="_blank" rel="noopener">A326901</a>, <a href="https://oeis.org/A359528" target="_blank" rel="noopener">A359528</a>, <a href="#A402240">A402240</a>, <a href="#A402241">A402241</a>, <a href="#A402242">A402242</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn,new</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Dec 02 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+<article class="entry" id="A402242">
+<header><h2><span class="mono">A402242</span><span class="nm">XOR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise XOR of any two distinct elements whenever this XOR is &lt;= n.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, 56, 61, 64, 66, 67, 134, 185, 225, 254, 281, 300, 314, 323, 339, 350, 358, 363, 368, 371, 373, 374, 748, 1055, 1311, 1516, 1703, 1850, 1968, 2057, 2175, 2266, 2338, 2391, 2440, 2475, 2501, 2518, 2585, 2636, 2676, 2705, 2732, 2751, 2765, 2774, 2790</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
+<tr><th>Comments</th><td><p>Think of each number from 1 to 2^k - 1 as a vector of k binary digits. Then XOR is addition of vectors modulo 2, and the XOR of two such numbers is always &lt;= 2^k - 1. So a set S is counted by a(2^k - 1) exactly when S together with 0 is a subspace of GF(2)^k, and a(2^k - 1) = <a href="https://oeis.org/A006116" target="_blank" rel="noopener">A006116</a>(k), the number of subspaces.</p><p>Removing n from a counted subset of {1..n} gives a counted subset of {1..n-1}. If n = 2^j, then x XOR n = x + n &gt; n for x &lt; n, and two numbers below 2^j have XOR below 2^j, so n can be added to or left out of every counted subset of {1..n-1}. Otherwise n = x XOR y with x the lowest power of 2 in n and y = n - x, and {x, y} is counted for n-1 but not for n.</p><p>The same definition with ordinary addition instead of XOR gives <a href="https://oeis.org/A326080" target="_blank" rel="noopener">A326080</a>.</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A402242/b402242.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..256</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242 in the OEIS</a> · <a href="explain-en.html#xorpart">Step-by-step explanation</a> · <a href="explain-he.html#xorpart" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>a(n) = 2*a(n-1) if and only if n is a power of 2; otherwise a(n) &lt; 2*a(n-1).</p><p>a(2^k - 1) = <a href="https://oeis.org/A006116" target="_blank" rel="noopener">A006116</a>(k) and a(2^k) = 2*<a href="https://oeis.org/A006116" target="_blank" rel="noopener">A006116</a>(k) for k &gt;= 0.</p></td></tr>
+<tr><th>Example</th><td><p>a(3) = 5: 1 XOR 2 = 3, 1 XOR 3 = 2 and 2 XOR 3 = 1, so a counted subset of {1,2,3} with two elements must also contain the third. The 5 subsets are {}, {1}, {2}, {3}, {1,2,3}; with 0 added they are the 5 subspaces of GF(2)^2.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>def a(n):
+    # Build the list of all counted subsets of {1..m} for m = 1, 2, ..., n (subsets are bit masks).
+    # Removing m from a counted subset of {1..m} gives a counted subset of {1..m-1}.
+    sets = [0]
+    for m in range(1, n + 1):
+        pairs = [(x, x ^ m) for x in range(1, m) if x &lt; x ^ m &lt; m] # x XOR y = m with x &lt; y &lt; m
+        new = []
+        for T in sets:
+            if not any(T &gt;&gt; x &amp; 1 and T &gt;&gt; y &amp; 1 for x, y in pairs):
+                new.append(T) # m left out: no pair in T has XOR equal to m
+            if all(T &gt;&gt; (x ^ m) &amp; 1 for x in range(1, m) if T &gt;&gt; x &amp; 1 and x ^ m &lt; m):
+                new.append(T | 1 &lt;&lt; m) # m put in: x XOR m &lt; m must be in T for every x in T
+        sets = new
+    return len(sets)</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A006116" target="_blank" rel="noopener">A006116</a>, <a href="https://oeis.org/A190939" target="_blank" rel="noopener">A190939</a>, <a href="https://oeis.org/A326080" target="_blank" rel="noopener">A326080</a>, <a href="https://oeis.org/A326083" target="_blank" rel="noopener">A326083</a>, <a href="#A402240">A402240</a>, <a href="#A402241">A402241</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Nov 16 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+<article class="entry draft" id="squares">
+<header><h2><span class="mono">Submitted</span><span class="nm">Square-product-free subsets</span></h2><p class="name">Number of subsets of {1..n} such that no nonempty subset has a product that is a perfect square.</p><p class="pend">Submitted to the OEIS in December 2026 and awaiting review. This is the submitted draft; it gets an A-number and the final wording once an editor approves it.</p></header>
+<table class="f"><tbody>
+<tr><th>Data</th><td><p class="data mono">1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, 184, 368, 600, 912, 912, 1824, 2256, 4512, 5936, 8864, 14112, 28224, 35552, 35552, 56256, 67440, 87552, 175104, 230400, 460800, 526464, 752448, 1175328, 1586784, 1586784, 3173568, 4948128, 7037952, 8477760, 16955520, 21362304, 42724608, 54931584, 64013952</p></td></tr>
+<tr><th>Offset</th><td><p class="mono">0,3</p></td></tr>
+<tr><th>Comments</th><td><p>The empty set is counted, so a(0) = 1. The numbers 1 and all squares can never belong to such a subset, because a single square is already a product that is a square.</p><p>Write each number k as a 0-1 vector whose i-th entry says if the i-th prime divides k an odd number of times. The product of some numbers is a square if and only if the sum of their vectors over GF(2) is the zero vector. So a(n) is the number of subsets of {1..n} whose vectors are linearly independent over GF(2), that is, the number of independent sets of the binary matroid defined by these vectors.</p><p>Every maximal subset of this kind has exactly <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) elements, the number of primes &lt;= n.</p><p>If &quot;independent over GF(2)&quot; is replaced by &quot;multiplicatively independent&quot; (independent over Q), and squares are allowed, then the counts by number of elements are in the triangle <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a>, and the number of maximal subsets is <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a>.</p></td></tr>
+<tr><th>Links</th><td><p>The b-file (n = 0..300) will be linked here once the OEIS assigns an A-number.</p><p><a href="explain-en.html#squares">Step-by-step explanation</a> · <a href="explain-he.html#squares" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Formula</th><td><p>For n &gt;= 1: a(n) = a(n-1) if n is a square; a(n) = 2*a(n-1) if n is a prime; otherwise a(n-1) &lt; a(n) &lt; 2*a(n-1).</p><p>2^<a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) &lt;= a(n) &lt;= 2^(n - floor(sqrt(n))) = <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a>(n).</p><p>a(n) is divisible by 2^(<a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) - <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(floor(n/2))).</p></td></tr>
+<tr><th>Example</th><td><p>a(2) = 2: the subsets of {1,2} with no square product are {} and {2}. The subsets containing 1 are not counted, because 1 = 1^2.</p><p>a(4) = 4: the numbers 1 and 4 are squares, so only 2 and 3 can be used. The subsets are {}, {2}, {3} and {2,3}.</p><p>a(6) = 14: only 2, 3, 5 and 6 can be used, which gives 16 subsets. Two of them are not counted: {2,3,6} and {2,3,5,6}, because 2*3*6 = 36 = 6^2.</p><p>a(7) = 28 = 2*a(6): 7 is a prime, so it can be added to every counted subset of {1..6}, or left out.</p></td></tr>
+<tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>def a(n):
+    # Parity vector of k: bit i is 1 iff the i-th prime divides k an odd number of times.
+    # A set of numbers has no nonempty sub-collection with square product
+    # iff its parity vectors are linearly independent over GF(2).
+    primes = [p for p in range(2, n + 1) if all(p % q for q in range(2, int(p**.5) + 1))]
+    count = {}                                  # parity vector -&gt; how many k &lt;= n have it
+    for k in range(2, n + 1):
+        v, m = 0, k
+        for i, p in enumerate(primes):
+            e = 0
+            while m % p == 0: m //= p; e += 1
+            v |= (e &amp; 1) &lt;&lt; i
+            if m == 1: break
+        if v: count[v] = count.get(v, 0) + 1    # squares (v = 0) can never be used
+    def add(basis, v):                          # basis: reduced echelon form (tuple of vectors)
+        for b in basis:                         # returns the new basis, or None if v is in the span
+            if v &gt;&gt; (b.bit_length() - 1) &amp; 1: v ^= b
+        if v == 0: return None
+        h = v.bit_length() - 1
+        return tuple(sorted([b ^ v if b &gt;&gt; h &amp; 1 else b for b in basis] + [v], reverse=True))
+    states = {(): 1}                            # span of the chosen vectors -&gt; number of ways
+    for v in sorted(count, reverse=True):       # numbers with the largest prime first
+        h = v.bit_length() - 1
+        merged = {}                             # primes above the top prime of v are finished:
+        for basis, c in states.items():         # later vectors are 0 there, so forget them
+            key = tuple(b for b in basis if b.bit_length() - 1 &lt;= h)
+            merged[key] = merged.get(key, 0) + c
+        states = merged
+        new = dict(states)
+        for basis, c in states.items():         # choose one number with this vector, or none
+            nb = add(basis, v)
+            if nb is not None: new[nb] = new.get(nb, 0) + c * count[v]
+        states = new
+    return sum(states.values())</code></pre></div></td></tr>
+<tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>, <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a>, <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a>, <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a>, <a href="https://oeis.org/A370582" target="_blank" rel="noopener">A370582</a>, <a href="https://oeis.org/A370583" target="_blank" rel="noopener">A370583</a>.</p></td></tr>
+<tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Dec 2026</p></td></tr>
+</tbody></table>
+<div class="efoot"><a href="#top">↑ Back to the list</a><a href="index.html">← Back to Math</a></div>
+</article>
+</main>
+<footer><div class="wrap"><span lang="en">© 2026 Yinon Werner. Sequence data and entry text from the OEIS, used under CC BY-SA 4.0.</span><span lang="he">© 2026 ינון ורנר. נתוני הסדרות ונוסח הרשומות מ-OEIS, בשימוש לפי רישיון CC BY-SA 4.0.</span></div></footer>
+<script src="../assets/lang.js"></script>
+<script>{document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const t=b.closest('.prog').querySelector('code').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(x){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)})}</script>
+</body></html>

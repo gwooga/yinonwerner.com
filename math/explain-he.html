@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הסדרות שלי ב-OEIS</title>
+<meta name="claude:search" content="הסבר בעברית, מאפס וברמת תיכון, לשש סדרות מספרים: קבוצות בלי שלשה פיתגורית, קבוצות סגורות ל-OR, AND ו-XOR עם גרסת AND עם אפס (כולן אושרו ב-OEIS), וקבוצות בלי מכפלה ריבועית (הוגשה). כולל הוכחות צעד אחר צעד, תרגילים, מעבדות אינטראקטיביות ותרשימים.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (≈68ch) on faint graph paper; three tabs, one per sequence; interactive "lab" panels sit inline with the text. */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --grid:rgba(40,70,140,.06);
+  --ink:#18202e; --muted:#5b6578; --rule:#dfe3ea;
+  --accent:#2d55c8; --accent-soft:#e6ecfb;
+  --bit:#d99a14; --bit-soft:#fbf1da;
+  --bad:#c23b3b; --bad-soft:#fbe6e6; --good:#23825a; --good-soft:#e2f3ea;
+  --f-display:"Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --f-body:"Assistant", "Segoe UI", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161f; --paper:#1a202c; --grid:rgba(140,170,255,.05);
+  --ink:#e6e9f0; --muted:#9aa4b8; --rule:#2c3445;
+  --accent:#8aa8ff; --accent-soft:#232e4a;
+  --bit:#f0b93e; --bit-soft:#3a2f17;
+  --bad:#ff8080; --bad-soft:#3d2224; --good:#5fd39b; --good-soft:#1c3529;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12161f; --paper:#1a202c; --grid:rgba(140,170,255,.05);
+  --ink:#e6e9f0; --muted:#9aa4b8; --rule:#2c3445;
+  --accent:#8aa8ff; --accent-soft:#232e4a;
+  --bit:#f0b93e; --bit-soft:#3a2f17;
+  --bad:#ff8080; --bad-soft:#3d2224; --good:#5fd39b; --good-soft:#1c3529;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.75;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;}
+.wrap{max-width:46rem;margin:0 auto;padding-block:24px 80px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
+header.top{display:flex;flex-direction:column;gap:6px;padding-block:8px 18px}
+h1{font-family:var(--f-display);font-weight:700;font-size:2.1rem;line-height:1.2;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:0}
+nav.tabs{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-block:10px;border-bottom:1px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+nav.tabs button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:.95rem;font-weight:600;border:1px solid var(--rule);background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+nav.tabs button:focus-visible,.chip:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{padding-top:8px}
+nav.subtabs{position:sticky;top:calc(env(safe-area-inset-top, 0px) + var(--tabsH, 58px));z-index:4;box-shadow:0 4px 10px -8px rgba(0,0,0,.35);display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:6px;margin:6px 0 4px;padding:6px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+nav.subtabs button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:.92rem;font-weight:600;border:1px solid transparent;background:transparent;color:var(--muted);padding:5px 12px;border-radius:8px;cursor:pointer}
+nav.subtabs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+nav.subtabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.part{padding-top:6px}
+.oeisref{display:inline-block;margin:10px 0 2px;padding:5px 12px;border-radius:999px;background:var(--good-soft);color:var(--good);font-size:.9rem;font-weight:600}
+.oeisref a{color:inherit}
+.oeisref.warn{background:var(--bad-soft);color:var(--bad);border-radius:10px}
+.part h2,.part h3,section.tab h2,section.tab h3{scroll-margin-top:calc(var(--tabsH, 58px) + var(--subH, 50px) + 14px)}
+.pnav{margin:40px 0 8px;padding:16px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px}
+.pnav-title{font-size:.98rem}
+.pnav-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pbtn{font:inherit;font-size:.92rem;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+.pbtn.cur{opacity:.55;cursor:default}
+.pbtn.next{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.pbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opsrow{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;direction:ltr}
+.opsrow .opbox{display:flex;flex-direction:column;align-items:center;gap:2px}
+.opsrow .optitle{font-weight:700;color:var(--accent);font-size:.9rem}
+.intro{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:18px 0;display:flex;flex-direction:column;gap:4px}
+.intro p{margin:0}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.5rem;line-height:1.3;margin:2.2em 0 .5em;text-wrap:balance}
+h2 .ch{display:inline-block;font-family:var(--f-body);font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--accent);margin-inline-end:8px;vertical-align:middle}
+h3{font-size:1.1rem;margin:1.6em 0 .3em}
+p{margin:.6em 0}
+ul,ol{padding-inline-start:1.3em;margin:.5em 0}
+li{margin:.25em 0}
+/* math and numbers always left-to-right, isolated from the Hebrew around them */
+.m{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mw{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.disp{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;overflow-x:auto;white-space:nowrap;font-size:1.05em;padding:8px 0;font-variant-numeric:tabular-nums}
+sup{font-size:.68em;line-height:0}
+.bin{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-size:.92em;letter-spacing:.04em}
+.box{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:16px 0}
+.thm{border-inline-start:4px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:10px 16px;margin:16px 0}
+.thm b:first-child{color:var(--accent)}
+.proof{margin:10px 0 18px}
+.qed{float:left;color:var(--muted)}
+.tablewrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--paper);min-width:100%}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:center}
+th{background:var(--accent-soft);font-weight:700}
+/* bit diagrams */
+.bits{display:inline-grid;direction:ltr;grid-auto-flow:column;gap:4px;margin:6px 0}
+.bitcell{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:6px;font-family:var(--f-mono);font-weight:600;background:var(--paper)}
+.bitcell.on{background:var(--bit-soft);border-color:var(--bit);color:var(--ink)}
+.bitlabel{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-align:center}
+.xorgrid{display:grid;direction:ltr;gap:4px;justify-content:start;margin:8px 0}
+.xorgrid .lab{font-family:var(--f-mono);color:var(--muted);display:grid;place-items:center;padding:0 6px;font-size:.9rem}
+.xorgrid .sep{grid-column:1/-1;border-top:2px solid var(--ink);height:0}
+/* lab panels */
+.lab-panel{background:var(--paper);border:1px solid var(--accent);border-radius:12px;padding:14px 16px;margin:20px 0;display:flex;flex-direction:column;gap:10px}
+.lab-title{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.chip{font:inherit;font-family:var(--f-mono);font-size:.95rem;min-width:40px;height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip.built{background:var(--bit-soft);border-color:var(--bit)}
+.chip.inS{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip.static{cursor:default}
+.status{padding:8px 12px;border-radius:8px;font-weight:600}
+.status.ok{background:var(--good-soft);color:var(--good)}
+.status.no{background:var(--bad-soft);color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row label{font-size:.95rem;color:var(--muted)}
+input[type=number],select{font:inherit;font-family:var(--f-mono);width:5.5em;padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);direction:ltr}
+.small{font-size:.9rem;color:var(--muted)}
+details.ex{background:var(--paper);border:1px dashed var(--rule);border-radius:10px;padding:10px 14px;margin:16px 0}
+details.ex summary{cursor:pointer;font-weight:700}
+details.ex summary::marker{color:var(--accent)}
+details.ex .q{margin:.4em 0}
+details.ex .a{border-top:1px solid var(--rule);margin-top:8px;padding-top:8px;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.92rem;margin:4px 0 0}
+.toc a{color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+.figure{display:flex;flex-direction:column;align-items:center;gap:6px;margin:16px 0}
+.figure figcaption{font-size:.9rem;color:var(--muted);text-align:center}
+.cosetrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+.cset{display:inline-flex;gap:4px;direction:ltr;padding:4px;border-radius:8px;border:2px solid transparent}
+.cset .chip{min-width:34px;height:34px}
+.hit{border-color:var(--good)}
+.miss{border-color:var(--rule);opacity:.55}
+.c0{background:var(--accent-soft)}.c1{background:var(--bit-soft)}.c2{background:var(--good-soft)}.c3{background:var(--bad-soft)}
+@media (max-width:520px){body{font-size:17px}h1{font-size:1.7rem}.bitcell{width:32px;height:32px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.oeisref.pending{background:var(--bit-soft);color:var(--ink);border:1px solid var(--bit)}
+.qg{display:grid;gap:2px;direction:ltr;width:max-content;margin:0 auto;font-family:var(--f-mono);font-size:.85rem}
+.qh{text-align:center;color:var(--muted);font-weight:600}
+.qn{text-align:end;padding-inline-end:8px;font-weight:600}.qn.sq{color:var(--bad)}
+.qc{height:20px;border-radius:3px;background:var(--bg);border:1px solid var(--rule)}.qc.on{background:var(--bit-soft);border-color:var(--bit)}
+.field{margin:6px 0 4px;font-size:.95rem;color:var(--muted)}.field b{color:var(--ink)}
+</style>
+
+<style>.sitebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);font-size:15px;font-weight:600}.sitebar a{color:var(--accent);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 8px}.sitebar .sp{margin-inline-start:auto}</style></head><body><div class="sitebar" dir="rtl"><a href="index.html">ינון ורנר</a>/<a href="index.html">מתמטיקה</a><a href="entries.html">רשומות פורמליות</a><a class="sp" href="explain-en.html" lang="en">English</a></div><div class="wrap" dir="rtl" lang="he">
+<header class="top">
+  <h1>הסדרות שלי ב-OEIS, מאפס</h1>
+  <p class="lede">הסבר מלא, ברמה של מתמטיקה תיכונית, לחמש הסדרות שלי שאושרו ב-OEIS: ארבע סדרות במשפחת הסגירות <span class="mw">(A402240, A402241, A402242, A403076)</span> והסדרה של השלשות הפיתגוריות (A401469). בלשונית השלישית יש סדרה שישית, קבוצות חסרות מכפלה ריבועית, שהוגשה ל-OEIS וממתינה לאישור. כל פרק נשען רק על הפרקים שלפניו.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="בחירת סדרה">
+  <button role="tab" id="t-pythagorean" aria-controls="pythagorean" aria-selected="true">חסרות שלשות פיתגוריות · A401469</button>
+  <button role="tab" id="t-xor" aria-controls="xor" aria-selected="false">משפחת הסגירות · 4 סדרות</button>
+  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">חסרות מכפלה ריבועית · הוגשה</button>
+</nav>
+
+<!-- ===================== SEQUENCE 1 ===================== -->
+<section class="tab" id="pythagorean" role="tabpanel" aria-labelledby="t-pythagorean">
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a> · אושרה באוקטובר 2026</p>
+<p class="field"><b>קבוצות חסרות שלשות פיתגוריות</b> · תחום: תורת מספרים קומבינטורית, בצד של תורת רמזי. השלשות עצמן הן פתרונות של משוואה דיופנטית, נושא קלאסי בתורת המספרים.</p>
+<div class="intro">
+  <p><b>מה צריך לדעת קודם:</b> משפט פיתגורס.</p>
+  <div class="toc"><a href="#p1">שלשות פיתגוריות</a><a href="#p2">מה סופרים</a><a href="#p3">ספירה ביד</a><a href="#p4">משפט ההכפלה</a><a href="#pnew">מה חדש כאן</a><a href="#p5">הטריק של 5</a><a href="#p6">בעיית הצביעה</a><a href="#p7">עוד הבחנות</a></div>
+</div>
+
+<h2 id="p1"><span class="ch">פרק 1</span>שלשות פיתגוריות</h2>
+<div class="figure"><svg viewBox="0 0 260 190" width="260" height="190" role="img" aria-label="משולש ישר-זווית 3, 4, 5">
+  <polygon points="40,160 200,160 40,40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <rect x="40" y="146" width="14" height="14" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="120" y="182" text-anchor="middle">4 (ניצב)</text>
+  <text x="30" y="104" text-anchor="end">3</text>
+  <text x="130" y="92" text-anchor="start">5 (יתר)</text>
+</svg><figcaption><span class="m">3² + 4² = 9 + 16 = 25 = 5²</span></figcaption></div>
+<p>במשולש ישר-זווית, הצלעות שליד הזווית הישרה הן <b>ניצבים</b>, והצלע שמולה היא <b>היתר</b>, תמיד הארוכה ביותר. <b>פיתגורס:</b> <span class="m">x² + y² = z²</span>.</p>
+<p><b>שלשה פיתגורית</b> היא שלושה מספרים שלמים <span class="m">x &lt; y &lt; z</span> עם <span class="m">x² + y² = z²</span>. כל השלשות עד 30:</p>
+<div class="tablewrap"><table id="tripletable"></table></div>
+<p>כל שלשה כפול מספר שלם היא שוב שלשה. למשל <span class="m">6, 8, 10</span> היא <span class="m">3, 4, 5</span> כפול 2.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">האם <span class="m">4, 5, 6</span> שלשה? ו-<span class="m">9, 40, 41</span>?</p><div class="a"><span class="m">16 + 25 = 41 ≠ 36</span>, אז לא. <span class="m">81 + 1600 = 1681 = 41²</span>, אז כן.</div></details>
+
+<h2 id="p2"><span class="ch">פרק 2</span>מה סופרים</h2>
+<div class="thm"><b>הגדרה.</b> תת-קבוצה של 1 עד n היא <b>נקייה</b> אם אין בה שלשה פיתגורית שלמה.<br><span class="m">p(n)</span> הוא מספר תת-הקבוצות הנקיות, כולל הריקה. זו הסדרה. (האות p נבחרה בגלל המילה "פיתגורית". אפשר היה לבחור כל אות.)</div>
+<div class="box"><p><b>איך קוראים את הסימון <span class="m">p(n)</span>.</b> זו <b>לא</b> מכפלה של p ב-n. האות p היא שם של הסדרה, והמספר בסוגריים אומר <b>באיזה לוח</b> מדובר. קוראים "p של n": כמה קבוצות נקיות יש בלוח 1 עד n.</p>
+<ul><li><span class="m">p(5) = 28</span>: בלוח 1 עד 5 יש 28 קבוצות נקיות.</li><li><span class="m">p(4) = 16</span>: בלוח 1 עד 4 יש 16.</li><li><span class="m">p(n−1)</span>: מספר הקבוצות הנקיות בלוח שקטן באחד, כלומר בלוח 1 עד n−1. למשל כש-<span class="m">n = 5</span>, זה <span class="m">p(4) = 16</span>.</li></ul></div>
+<p><span class="m">{1, 3, 4, 5}</span> לא נקייה. <span class="m">{3, 4}</span> נקייה, כי כדי להיפסל צריכים להיות בקבוצה <b>כל שלושת</b> המספרים.</p>
+
+<div class="lab-panel" aria-label="בודק קבוצה נקייה">
+  <div class="lab-title">מעבדה: בנה קבוצה מתוך 1 עד 30</div>
+  <div class="chips" id="pchips"></div>
+  <div id="pstatus" class="status"></div>
+  <div class="small" id="pdetail"></div>
+</div>
+
+<h2 id="p3"><span class="ch">פרק 3</span>ספירה ביד</h2>
+<ul>
+  <li><b>n = 1 עד 4:</b> אין עוד שלשות, אז <span class="m">p(n) = 2<sup>n</sup></span>: <span class="mw">2, 4, 8, 16</span>.</li>
+  <li><b>n = 5:</b> השלשה היחידה <span class="m">3, 4, 5</span>. קבוצות שמכילות אותה: <span class="m">2 · 2 = 4</span> (1 ו-2 חופשיים). <span class="m">p(5) = 32 − 4 = 28</span>.</li>
+  <li><b>n = 6:</b> 6 לא הגדול באף שלשה, אז הוא לא מקלקל: <span class="m">p(6) = 56</span>. כך גם <span class="mw">112, 224, 448</span>.</li>
+</ul>
+<p><b>n = 10</b>, בהכלה והפרדה. השלשות <span class="m">3,4,5</span> ו-<span class="m">6,8,10</span>:</p>
+<div class="tablewrap"><table>
+  <tr><th>מה סופרים</th><th>חשבון</th><th>תוצאה</th></tr>
+  <tr><td>כל הקבוצות</td><td class="m">2<sup>10</sup></td><td class="m">1024</td></tr>
+  <tr><td>עם 3, 4, 5</td><td class="m">2<sup>7</sup></td><td class="m">−128</td></tr>
+  <tr><td>עם 6, 8, 10</td><td class="m">2<sup>7</sup></td><td class="m">−128</td></tr>
+  <tr><td>עם שתיהן (הורדו פעמיים)</td><td class="m">2<sup>4</sup></td><td class="m">+16</td></tr>
+  <tr><th>p(10)</th><th></th><th class="m">784</th></tr>
+</table></div>
+<p><b>תחילת הסדרה:</b> <span class="mw">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, 3136, 5600, …</span></p>
+
+<h2 id="p4"><span class="ch">פרק 4</span>משפט ההכפלה</h2>
+<h3>למה מדברים עליו בכלל</h3>
+<p>בפרק 3 ראינו שהסדרה מתחילה ב-<span class="mw">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784</span>. רוב הזמן כל איבר הוא <b>בדיוק פי 2</b> מהקודם, אבל לפעמים לא: <span class="m">28</span> אינו <span class="m">2 · 16</span>, ו-<span class="m">784</span> אינו <span class="m">2 · 448</span>.</p>
+<p>משפט ההכפלה עונה על השאלה: <b>באילו מקומות ההכפלה נשברת, ולמה?</b> התשובה: בדיוק במספרים שהם יתר של משולש ישר-זווית עם צלעות שלמות. זו התבנית הכי בולטת בסדרה, והמשפט מסביר אותה.</p>
+<div class="thm"><b>משפט 1.</b> <span class="m">p(n) = 2 · p(n−1)</span> בדיוק כאשר n <b>אינו</b> יתר של שלשה פיתגורית. אם n יתר, <span class="m">p(n) &lt; 2 · p(n−1)</span>.</div>
+<p><b>אותו משפט במילים:</b> הסימון <span class="m">2 · p(n−1)</span> פירושו "פי 2 מהאיבר הקודם בסדרה", לא "2 כפול n פחות 1". המשפט אומר: האיבר של n שווה בדיוק לפעמיים האיבר שלפניו, חוץ מכש-n הוא יתר, ואז הוא קטן מזה.</p>
+<div class="tablewrap"><table>
+  <tr><th>n</th><th>האיבר הקודם, <span class="m">p(n−1)</span></th><th>פי 2 ממנו, <span class="m">2 · p(n−1)</span></th><th>האיבר עצמו, <span class="m">p(n)</span></th><th>n יתר?</th></tr>
+  <tr><td>4</td><td>8</td><td>16</td><td>16</td><td>לא, הכפלה מלאה</td></tr>
+  <tr><td>5</td><td>16</td><td>32</td><td><b>28</b></td><td>כן (3, 4, 5)</td></tr>
+  <tr><td>6</td><td>28</td><td>56</td><td>56</td><td>לא, הכפלה מלאה</td></tr>
+  <tr><td>9</td><td>224</td><td>448</td><td>448</td><td>לא, הכפלה מלאה</td></tr>
+  <tr><td>10</td><td>448</td><td>896</td><td><b>784</b></td><td>כן (6, 8, 10)</td></tr>
+  <tr><td>11</td><td>784</td><td>1568</td><td>1568</td><td>לא, הכפלה מלאה</td></tr>
+</table></div>
+<div class="figure"><div id="ratio3" style="width:100%;overflow-x:auto"></div><figcaption>היחס <span class="m">p(n) / p(n−1)</span>, n = 1 עד 37. עמודה בגובה 2 פירושה הכפלה מלאה. אדום: n הוא יתר (5, 10, 13, 15, 17, 20, 25, 26, 29, 30, 34, 35, 37), ושם בדיוק העמודה נמוכה מ-2.</figcaption></div>
+
+<h3>הרעיון: מה קורה כשמוסיפים ללוח מספר אחד חדש</h3>
+<p>נניח שכבר ספרנו את כל הקבוצות הנקיות בלוח 1 עד <span class="m">n−1</span>. עכשיו מוסיפים ללוח את המספר n. כל קבוצה נקייה בלוח החדש היא אחד משני סוגים:</p>
+<ul>
+  <li><b>קבוצה בלי n.</b> אלה בדיוק הקבוצות הנקיות הישנות, כולן, בלי שינוי. יש <span class="m">p(n−1)</span> כאלה.</li>
+  <li><b>קבוצה עם n.</b> כל אחת כזו היא קבוצה ישנה שהוספנו לה את n.</li>
+</ul>
+<p>אז השאלה היחידה היא: <b>לכמה מהקבוצות הישנות מותר להוסיף את n</b>, כך שהיא תישאר נקייה?</p>
+<ul>
+  <li>אם מותר להוסיף את n <b>לכולן</b>, מקבלים <span class="m">p(n−1) + p(n−1) = 2 · p(n−1)</span>. זו הכפלה מלאה.</li>
+  <li>אם יש <b>אפילו אחת</b> שאסור להוסיף לה את n, מקבלים פחות מזה.</li>
+</ul>
+
+<h3>דוגמה: מ-4 ל-5</h3>
+<p>בלוח 1 עד 4 יש 16 קבוצות, וכולן נקיות. מוסיפים את 5:</p>
+<div class="tablewrap"><table>
+  <tr><th>סוג</th><th>כמה</th><th>למה</th></tr>
+  <tr><td>הקבוצות הישנות, בלי 5</td><td>16</td><td>כולן נשארות נקיות</td></tr>
+  <tr><td>קבוצה ישנה ועוד 5</td><td>12</td><td>מותר, חוץ מכשבקבוצה הישנה כבר יש 3 וגם 4. יש 4 כאלה: <span class="mw">{3,4}, {1,3,4}, {2,3,4}, {1,2,3,4}</span></td></tr>
+  <tr><th>סך הכול</th><th class="m">28</th><th>ולא 32, כי 4 קבוצות "הפסידו" את ההרחבה</th></tr>
+</table></div>
+
+<h3>דוגמה: מ-5 ל-6</h3>
+<p>מוסיפים את 6. האם יש קבוצה ישנה שאסור להוסיף לה את 6? כדי ש-6 יקלקל, הוא צריך להשלים שלשה, כלומר להיות בשלשה פיתגורית יחד עם מספרים שכבר בלוח. אין כזו (ההסבר בצעד 1 למטה). אז מותר להוסיף את 6 לכל 28 הקבוצות, ו-<span class="m">p(6) = 28 + 28 = 56</span>.</p>
+
+<h3>ההוכחה, לאט</h3>
+<div class="proof">
+<p><b>צעד 1: המספר החדש n יכול לקלקל רק אם הוא היתר של שלשה.</b></p>
+<p>בשלשה <span class="m">x &lt; y &lt; z</span>, היתר z הוא תמיד הגדול מהשלושה. בלוח 1 עד n, המספר n הוא הגדול ביותר. אז נבדוק את שלוש האפשרויות לתפקיד של n בשלשה:</p>
+<ul>
+  <li><b>n הוא x</b> (הקטן): אז y ו-z גדולים מ-n, כלומר מחוץ ללוח. שלשה כזו לא יכולה להיות בקבוצה שלנו.</li>
+  <li><b>n הוא y</b> (האמצעי): אז z גדול מ-n, שוב מחוץ ללוח.</li>
+  <li><b>n הוא z</b> (היתר): זו האפשרות היחידה שבה שני המספרים האחרים, x ו-y, קטנים מ-n ויכולים להיות בקבוצה.</li>
+</ul>
+<p>דוגמה: 12 מופיע בשלשה <span class="m">5, 12, 13</span>, אבל שם הוא לא היתר. בלוח 1 עד 12 אין את 13, אז השלשה הזו לא מפריעה להוסיף את 12.</p>
+
+<p><b>צעד 2: לכל קבוצה ישנה יש לכל היותר שתי אפשרויות, ולכן <span class="m">p(n) ≤ 2 · p(n−1)</span>.</b></p>
+<p>זה בדיוק מה שראינו ברעיון למעלה, רק בניסוח מסודר. כל קבוצה ישנה T נותנת בלוח החדש:</p>
+<ul>
+  <li>את T עצמה. היא תמיד נקייה, כי לא שינינו בה כלום.</li>
+  <li>אולי את T ועוד n. לפעמים היא נקייה ולפעמים לא.</li>
+</ul>
+<p>ואין קבוצה נקייה חדשה שלא באה כך: אם מוחקים את n מקבוצה נקייה בלוח החדש, נשארת קבוצה נקייה ישנה. (מחיקת מספר לא יכולה ליצור שלשה.)</p>
+<p>לכן <span class="m">p(n) = p(n−1) + </span>(מספר הקבוצות הישנות שמותר להוסיף להן את n), וזה לכל היותר <span class="m">2 · p(n−1)</span>.</p>
+
+<p><b>צעד 3: אם n אינו יתר, ההכפלה מלאה.</b> לפי צעד 1, n לא משלים אף שלשה, אז מותר להוסיף אותו לכל קבוצה ישנה.</p>
+
+<p><b>צעד 4: אם n יתר, ההכפלה נשברת.</b> יש x ו-y עם <span class="m">x² + y² = n²</span>. הקבוצה הישנה <span class="m">{x, y}</span> נקייה, אבל <span class="m">{x, y, n}</span> לא. אז לפחות לקבוצה אחת אסור להוסיף את n, ו-<span class="m">p(n) &lt; 2 · p(n−1)</span>. <span class="qed">■</span></p>
+</div>
+<p class="small">דוגמה לצעד 4 עם מספרים: מ-9 ל-10. 10 הוא יתר (<span class="m">6, 8, 10</span>). מבין 448 הקבוצות הנקיות של 1 עד 9, ל-112 יש כבר 6 וגם 8, ולהן אסור להוסיף את 10. לכן <span class="m">p(10) = 448 + 336 = 784</span>.</p>
+<div class="box"><p><b>איך מזהים יתרים?</b> עובדה מתורת המספרים (בעקבות פרמה): n הוא יתר בדיוק כשיש לו גורם ראשוני שמשאיר שארית 1 בחלוקה ב-4 (<span class="mw">5, 13, 17, 29, 37, …</span>). למשל <span class="m">15 = 3 · 5</span> יתר, ו-<span class="m">21 = 3 · 7</span> לא. ההוכחה מתקדמת, והיא לא נחוצה למשפט 1, שמנוסח במילה "יתר".</p></div>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">האם <span class="m">p(25) = 2 · p(24)</span>? והאם <span class="m">p(21) = 2 · p(20)</span>?</p><div class="a">25 יתר (<span class="m">7,24,25</span> ו-<span class="m">15,20,25</span>), אז לא. 21 לא יתר, אז כן. רואים את זה גם בגרף.</div></details>
+
+<h2 id="pnew"><span class="ch">השורה התחתונה</span>מה חדש כאן</h2>
+<div class="thm">
+<p><b>הספירה עצמה חדשה.</b> את השאלה "כמה קבוצות בלי שלשה פיתגורית יש בלוח 1 עד n?" אף אחד לא רשם לפני כן ב-OEIS. מה שהיה רשום שם הוא רשימת היתרים, וספירת הצביעות של פרק 6. עכשיו היא רשומה: <a href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a>, אושרה באוקטובר 2026.</p>
+<p><b>משפט ההכפלה הוא תיאור, לא גילוי.</b> הוא מסביר את התבנית שרואים במספרים, אבל הוא כמעט מובן מאליו: ההגדרה עצמה מדברת על שלשות, ומספר חדש יכול להשפיע רק כשהוא סוגר שלשה, כלומר כשהוא יתר. לכן לא מפתיע שההכפלה נשברת בדיוק ביתרים. זה שימושי למי שמסתכל במספרים ושואל "למה כאן לא פי 2?", אבל זה לא הפאנץ'.</p>
+<p><b>הפאנץ' האמיתי הוא המספר 5 (פרק 5).</b> בהגדרה של הסדרה אין שום זכר ל-5. ובכל זאת מתברר שבכל שלשה פיתגורית יש כפולה של 5, ומזה נובע שכל קבוצה בלי כפולות של 5 נקייה אוטומטית. כלומר תמיד לפחות ארבע חמישים מהמספרים בלוח "חופשיים", והסדרה לעולם לא מפסיקה לגדול מהר. זה בדיוק מה שמבדיל אותה מבעיית הצביעה המפורסמת (פרק 6), שנעצרת ב-7825.</p>
+<p><b>בכנות: אין כאן גילוי גדול.</b> גם העובדה על 5 קלה וידועה. החדש הוא הסדרה עצמה, והערך שלה הוא כהשלמה טבעית לקטלוג: שאלה פשוטה שלא נספרה קודם, עם מבנה שאפשר להסביר, ועם שאלה פתוחה אחת אמיתית.</p>
+<p><b>שאלה פתוחה.</b> כמה מהר הסדרה גדלה בטווח הארוך? בפרק 5 נראה שהיא גדלה לפחות כמו <span class="m">2<sup>0.8n</sup></span>, ובנתונים הקצב קרוב ל-<span class="m">2<sup>0.93n</sup></span>. את המספר המדויק לא מצאתי בספרות.</p>
+</div>
+<h3>האם יש נוסחה שמחשבת כל איבר?</h3>
+<p>לא. אין נוסחה שמציבים בה n ומקבלים את <span class="m">p(n)</span>, וככל הנראה לא תהיה. השלשות הפיתגוריות מפוזרות בלוח בצורה לא סדירה ומשתלבות זו בזו בצורה מסובכת. את האיברים מחשבים במחשב, בתוכנית שעוברת על המספרים לפי הסדר וזוכרת רק את מה שעוד יכול להשתתף בשלשה עתידית. כך מתקבלים בקלות 60 איברים, ובמאמץ מסוים גם 120.</p>
+<p>משפט ההכפלה והחסם של פרק 5 הם לא נוסחה לאיבר, אלא אמירות <b>על</b> האיברים: איפה הסדרה מכפילה, ומה הערך הקטן ביותר שהיא יכולה לקבל.</p>
+<p class="small">פרקים 5 עד 7 הם הרחבות. אפשר להבין את הסדרה בלעדיהם, אבל כל אחד מהם עונה על שאלה טבעית שקורא סקרן ישאל.</p>
+
+<h2 id="p5"><span class="ch">פרק 5 · הרחבה</span>כמה גדולה הסדרה? הטריק של 5</h2>
+<h3>השאלה</h3>
+<p>אם לא היו שלשות פיתגוריות בכלל, כל הקבוצות היו נקיות, ו-<span class="m">p(n)</span> היה שווה ל-<span class="m">2<sup>n</sup></span>. השלשות פוסלות חלק מהקבוצות. השאלה היא: <b>כמה מהן הן פוסלות?</b> האם רוב הקבוצות נפסלות, או רק מעט?</p>
+<p>בפרק הזה נמצא <b>ערובה</b>: מספר שאנחנו בטוחים ש-<span class="m">p(n)</span> לא קטן ממנו. למספר כזה קוראים <b>חסם תחתון</b>. הדרך למצוא אותו מפתיעה: היא עוברת דרך המספר 5.</p>
+
+<h3>שלב א: שארית בחלוקה ב-5</h3>
+<p>כשמחלקים מספר ב-5, מה שנשאר נקרא <b>השארית</b>. היא תמיד אחד מהמספרים 0, 1, 2, 3, 4.</p>
+<ul>
+  <li>7 חלקי 5 זה 1, ונשארים 2. השארית היא 2.</li>
+  <li>13 חלקי 5 זה 2, ונשארים 3. השארית היא 3.</li>
+  <li>20 חלקי 5 זה 4 בדיוק. השארית היא 0. שארית 0 פירושה "מתחלק ב-5".</li>
+</ul>
+
+<h3>שלב ב: מה השארית של ריבוע?</h3>
+<p>בואו פשוט ננסה. נחשב את הריבועים של 1 עד 10, ואת השארית של כל ריבוע בחלוקה ב-5:</p>
+<div class="tablewrap"><table>
+  <tr><th>המספר</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>הריבוע</th><td>1</td><td>4</td><td>9</td><td>16</td><td>25</td><td>36</td><td>49</td><td>64</td><td>81</td><td>100</td></tr>
+  <tr><th>השארית ב-5</th><td>1</td><td>4</td><td>4</td><td>1</td><td><b>0</b></td><td>1</td><td>4</td><td>4</td><td>1</td><td><b>0</b></td></tr>
+</table></div>
+<p>שני דברים בולטים:</p>
+<ol>
+  <li><b>השארית היא תמיד 0, 1 או 4.</b> אף פעם לא 2 ולא 3.</li>
+  <li><b>שארית 0 מופיעה רק כשהמספר עצמו מתחלק ב-5</b> (5 ו-10).</li>
+</ol>
+<p><b>למה זה ממשיך כך גם אחרי 10?</b> כי התבנית חוזרת כל 5 מספרים. ניקח למשל 7, שגדול מ-2 ב-5:</p>
+<p class="disp">7² = (5 + 2)² = 25 + 20 + 4</p>
+<p>25 ו-20 מתחלקים ב-5, אז הם לא משפיעים על השארית. נשאר רק ה-4, שהוא הריבוע של 2. כלומר ל-<span class="m">7²</span> יש אותה שארית כמו ל-<span class="m">2²</span>. אותו דבר קורה לכל מספר: השארית של הריבוע שלו תלויה רק בשארית שלו עצמו. ולכן חמש העמודות הראשונות בטבלה מכסות את כל המקרים.</p>
+
+<h3>שלב ג: בכל שלשה יש כפולה של 5</h3>
+<div class="thm"><b>משפט 2.</b> בכל שלשה פיתגורית, לפחות אחד משלושת המספרים מתחלק ב-5.</div>
+<p>נבדוק קודם בטבלה של פרק 1: <span class="m">3, 4, <b>5</b></span>; <span class="m">6, 8, <b>10</b></span>; <span class="m"><b>5</b>, 12, 13</span>; <span class="m">8, <b>15</b>, 17</span>; <span class="m">7, 24, <b>25</b></span>. בכל שלשה באמת יש כפולה של 5. עכשיו נראה למה זה תמיד כך.</p>
+<div class="proof">
+<p>נניח, רק לרגע, שיש שלשה שבה <b>אף אחד</b> מ-x, y, z לא מתחלק ב-5. נראה שזה מוביל לסתירה.</p>
+<p>לפי שלב ב, אם x לא מתחלק ב-5, אז ל-<span class="m">x²</span> יש שארית 1 או 4. אותו דבר ל-<span class="m">y²</span> ול-<span class="m">z²</span>.</p>
+<p>מה השארית של <span class="m">x² + y²</span>? יש רק שלוש אפשרויות:</p>
+<div class="tablewrap"><table>
+  <tr><th>שארית של <span class="m">x²</span></th><th>שארית של <span class="m">y²</span></th><th>השארית של הסכום</th></tr>
+  <tr><td>1</td><td>1</td><td>2</td></tr>
+  <tr><td>1</td><td>4</td><td>0 (כי 5 מתחלק ב-5)</td></tr>
+  <tr><td>4</td><td>4</td><td>3 (כי 8 משאיר 3)</td></tr>
+</table></div>
+<p>אז לסכום יש שארית 2, 0 או 3. אבל הסכום שווה ל-<span class="m">z²</span>, ולו יש שארית 1 או 4. אף אחת מ-2, 0, 3 אינה 1 או 4. זו סתירה. לכן ההנחה שלנו לא נכונה: באף שלשה לא ייתכן שאף מספר לא מתחלק ב-5. <span class="qed">■</span></p>
+</div>
+
+<h3>שלב ד: הערובה</h3>
+<p>עכשיו הפאנץ' של הפרק. נניח שבוחרים קבוצה <b>בלי אף כפולה של 5</b>. האם היא יכולה להכיל שלשה שלמה? לא! בכל שלשה יש כפולה של 5, ובקבוצה שלנו אין אף אחת. לכן <b>כל קבוצה בלי כפולות של 5 היא נקייה, אוטומטית</b>.</p>
+<p>כמה קבוצות כאלה יש? בדוגמה של <span class="m">n = 10</span>:</p>
+<ul>
+  <li>המספרים שאינם כפולות של 5 הם <span class="mw">1, 2, 3, 4, 6, 7, 8, 9</span>. יש 8 כאלה.</li>
+  <li>מתוך 8 מספרים אפשר לבנות <span class="m">2<sup>8</sup> = 256</span> קבוצות.</li>
+  <li>כולן נקיות. לכן <span class="m">p(10)</span> הוא לפחות 256. (האמת: 784.)</li>
+</ul>
+<p>באופן כללי, בלוח 1 עד n מוחקים את הכפולות של 5 (בלוח 1 עד 12, למשל, אלה 5 ו-10), ומכל המספרים שנשארו בונים קבוצות. כולן נקיות.</p>
+<div class="thm"><b>משפט 3.</b> <span class="m">p(n)</span> הוא לפחות 2 בחזקת (מספר המספרים מ-1 עד n שאינם כפולות של 5). בכתיב מקוצר: <span class="m">p(n) ≥ 2<sup>n − ⌊n/5⌋</sup></span>, כאשר <span class="m">⌊n/5⌋</span> הוא מספר הכפולות של 5 עד n.</div>
+
+<h3>מה זה אומר במספרים</h3>
+<div class="tablewrap"><table>
+  <tr><th>n</th><th>כל הקבוצות, <span class="m">2<sup>n</sup></span></th><th>הערובה</th><th>האמת, <span class="m">p(n)</span></th></tr>
+  <tr><td>10</td><td>1,024</td><td>256</td><td>784</td></tr>
+  <tr><td>20</td><td>1,048,576</td><td>65,536</td><td>523,136</td></tr>
+  <tr><td>30</td><td>1,073,741,824</td><td>16,777,216</td><td>318,977,024</td></tr>
+</table></div>
+<p>האמת תמיד בין הערובה לבין מספר כל הקבוצות. במילים: מתוך n המספרים בלוח, לפחות ארבע חמישיות "חופשיים לגמרי". ולכן הסדרה ממשיכה לגדול מהר מאוד, ואף פעם לא נעצרת. (את הקצב המדויק אף אחד עוד לא יודע. זו השאלה הפתוחה מהסעיף "מה חדש כאן".)</p>
+
+<h2 id="p6"><span class="ch">פרק 6 · הרחבה</span>הקשר לבעיית הצביעה המפורסמת</h2>
+<h3>מה זו צביעה</h3>
+<p>לוקחים את המספרים 1 עד n וצובעים כל אחד באדום או בכחול. למשל, בלוח 1 עד 5, הנה צביעה אחת:</p>
+<div class="chips" style="margin:8px 0"><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">1</span><span class="chip static" style="display:grid;place-items:center;background:var(--accent-soft);border-color:var(--accent)">2</span><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">3</span><span class="chip static" style="display:grid;place-items:center;background:var(--bad-soft);border-color:var(--bad)">4</span><span class="chip static" style="display:grid;place-items:center;background:var(--accent-soft);border-color:var(--accent)">5</span></div>
+<p class="small">אדום: 1, 3, 4. כחול: 2, 5.</p>
+<p>צביעה נקראת <b>טובה</b> אם אין בה שלשה פיתגורית <b>שכולה באותו צבע</b>. בצביעה שלמעלה, השלשה 3, 4, 5 צבועה בשני צבעים (3 ו-4 אדומים, 5 כחול), אז הצביעה טובה. אם היינו צובעים גם את 5 באדום, השלשה הייתה כולה אדומה, והצביעה הייתה רעה.</p>
+
+<h3>הבעיה המפורסמת</h3>
+<p>שאלו: עד כמה רחוק אפשר להגיע? כלומר, מה ה-n הגדול ביותר שעבורו עוד יש צביעה טובה של 1 עד n? ב-2016 שלושה חוקרים פתרו את זה בעזרת מחשב: אפשר לצבוע צביעה טובה את 1 עד 7824, אבל את 1 עד 7825 <b>כבר אי אפשר</b>. כל צביעה של 1 עד 7825 מכילה שלשה בצבע אחד. ההוכחה הממוחשבת הייתה בגודל 200 טרה-בייט. מספר הצביעות הטובות רשום ב-OEIS כסדרה A272709.</p>
+
+<h3>מה הקשר לסדרה שלנו</h3>
+<p>כל צביעה נקבעת לגמרי על ידי <b>הקבוצה האדומה</b>: אם יודעים מי אדום, כל השאר כחולים. בצביעה טובה, הקבוצה האדומה חייבת להיות נקייה, אחרת הייתה בה שלשה אדומה.</p>
+<p>אז כל צביעה טובה "מצביעה" על קבוצה נקייה אחת, הקבוצה האדומה שלה, וצביעות שונות מצביעות על קבוצות שונות. לכן:</p>
+<div class="thm"><b>משפט 4.</b> מספר הצביעות הטובות של 1 עד n הוא לכל היותר <span class="m">p(n)</span>.</div>
+<p><b>בדוגמה של n = 5:</b></p>
+<ul>
+  <li><b>צביעות טובות:</b> יש 32 צביעות. הרעות הן אלה ש-3, 4, 5 כולם אדומים (ואז ל-1 ול-2 יש 4 אפשרויות) או כולם כחולים (עוד 4). נשארות <span class="m">32 − 8 = 24</span> טובות.</li>
+  <li><b>קבוצות נקיות:</b> <span class="m">p(5) = 28</span>.</li>
+</ul>
+
+<h3>למה הצביעות נגמרות, והסדרה שלנו לא</h3>
+<p>בצביעה טובה צריך ש<b>שתי</b> הקבוצות יהיו נקיות: גם האדומה וגם הכחולה. אצלנו רק קבוצה אחת צריכה להיות נקייה. זה הבדל גדול:</p>
+<ul>
+  <li>לפי פרק 5, אם צובעים באדום את כל מי שאינו כפולה של 5, הקבוצה האדומה נקייה.</li>
+  <li>אבל אז הכחולה היא כל הכפולות של 5: <span class="mw">5, 10, 15, 20, 25, …</span>. ובה יש את <span class="m">15, 20, 25</span>, שלשה כחולה. הצביעה רעה.</li>
+</ul>
+<p>כלומר קל לבנות קבוצה נקייה אחת, וזה לא נגמר לעולם, אבל קשה לחלק את כל הלוח לשתי קבוצות נקיות, ומ-7825 זה כבר בלתי אפשרי.</p>
+
+<h2 id="p7"><span class="ch">פרק 7 · הרחבה</span>עוד שתי הבחנות קטנות</h2>
+<h3>מספרים שאף פעם לא בשלשה</h3>
+<p>המספרים 1 ו-2 לא מופיעים באף שלשה פיתגורית, בשום לוח. למה?</p>
+<ul>
+  <li>הם לא יכולים להיות היתר: היתר גדול משני הניצבים, ויש לפחות שני מספרים חיוביים קטנים ממנו. 1 ו-2 קטנים מדי.</li>
+  <li><b>1 לא יכול להיות ניצב:</b> היינו צריכים <span class="m">z² − y² = 1</span>. אבל ההפרש בין שני ריבועים שונים הוא לפחות 3 (<span class="m">4 − 1 = 3</span>, <span class="m">9 − 4 = 5</span>, וההפרשים רק גדלים).</li>
+  <li><b>2 לא יכול להיות ניצב:</b> היינו צריכים <span class="m">z² − y² = 4</span>, כש-y גדול מ-2. אבל ההפרש בין <span class="m">y²</span> לריבוע הבא כבר לפחות <span class="m">16 − 9 = 7</span>.</li>
+</ul>
+<p>גם 7 לא מופיע באף שלשה, כל עוד n קטן מ-25 (השלשה הראשונה שלו היא <span class="m">7, 24, 25</span>).</p>
+<p><b>מה זה נותן:</b> מספר כזה הוא "חופשי לגמרי". אפשר להכניס אותו או לא, וזה אף פעם לא משנה אם הקבוצה נקייה. לכן הוא מכפיל את הספירה ב-2. שני המספרים 1 ו-2 יחד מכפילים ב-4, ולכן <span class="m">p(n)</span> מתחלק ב-4 לכל n מ-2 ומעלה. (במעבדה של פרק 2, מספר שלא מופיע באף שלשה עד 30 מסומן במסגרת מקווקוות.)</p>
+
+<h3>שלשות שלא נוגעות זו בזו</h3>
+<p>כשלשתי שלשות אין אף מספר משותף, אפשר לספור כל אחת לחוד. נראה את זה על <span class="m">n = 10</span>, בדרך שונה מזו של פרק 3:</p>
+<ul>
+  <li><b>המספרים 3, 4, 5:</b> יש להם <span class="m">2 · 2 · 2 = 8</span> אפשרויות (כל אחד בפנים או בחוץ). אסורה רק אחת: שלושתם בפנים. נשארות 7.</li>
+  <li><b>המספרים 6, 8, 10:</b> באותו אופן, 7 אפשרויות.</li>
+  <li><b>שאר המספרים, 1, 2, 7, 9:</b> חופשיים לגמרי, <span class="m">2<sup>4</sup> = 16</span> אפשרויות.</li>
+  <li>הבחירות לא משפיעות זו על זו, אז כופלים: <span class="m">7 · 7 · 16 = 784</span>. בדיוק כמו בפרק 3.</li>
+</ul>
+
+<h3>שלשות שכן נוגעות זו בזו</h3>
+<p>מה קורה כשלשתי שלשות יש מספר משותף? נסתכל על הלוח 1 עד 13. יש בו שלוש שלשות:</p>
+<ul>
+  <li><span class="m">3, 4, 5</span> ו-<span class="m">5, 12, 13</span>. הן <b>נוגעות</b>: שתיהן מכילות את 5.</li>
+  <li><span class="m">6, 8, 10</span>, שלא נוגעת באף אחת מהן.</li>
+</ul>
+<div class="figure"><svg viewBox="0 0 320 120" width="320" height="120" role="img" aria-label="שתי שלשות שחולקות את המספר 5">
+  <ellipse cx="110" cy="60" rx="95" ry="42" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+  <ellipse cx="210" cy="60" rx="95" ry="42" fill="var(--bit-soft)" stroke="var(--bit)" stroke-width="2" fill-opacity=".7"/>
+  <text x="55" y="66" text-anchor="middle" font-size="18" font-weight="700">3</text>
+  <text x="95" y="66" text-anchor="middle" font-size="18" font-weight="700">4</text>
+  <text x="160" y="66" text-anchor="middle" font-size="22" font-weight="700">5</text>
+  <text x="225" y="66" text-anchor="middle" font-size="18" font-weight="700">12</text>
+  <text x="268" y="66" text-anchor="middle" font-size="18" font-weight="700">13</text>
+</svg><figcaption>המספר 5 נמצא בשתי השלשות, ומחבר ביניהן.</figcaption></div>
+
+<p><b>למה אי אפשר פשוט לכפול 7 · 7?</b> כי הבחירות כבר לא עצמאיות. ההחלטה על 5 משפיעה על שתי השלשות בבת אחת. אז מחלקים לשני מקרים, לפי המספר המשותף:</p>
+<div class="tablewrap"><table>
+  <tr><th>מקרה</th><th>מה קורה ל-3 ו-4</th><th>מה קורה ל-12 ו-13</th><th>כמה אפשרויות</th></tr>
+  <tr><td><b>5 בחוץ</b></td><td>אף שלשה לא יכולה להיסגר, אז חופשיים: 4 אפשרויות</td><td>חופשיים: 4 אפשרויות</td><td class="m">4 · 4 = 16</td></tr>
+  <tr><td><b>5 בפנים</b></td><td>אסור ששניהם יהיו בפנים: 3 אפשרויות</td><td>אסור ששניהם יהיו בפנים: 3 אפשרויות</td><td class="m">3 · 3 = 9</td></tr>
+  <tr><th colspan="3">סך הכול לחמשת המספרים 3, 4, 5, 12, 13</th><th class="m">25</th></tr>
+</table></div>
+<p>אילו השלשות לא היו נוגעות, היו לנו 6 מספרים ו-<span class="m">7 · 7 = 49</span> אפשרויות מתוך 64. כאן יש 5 מספרים ו-25 אפשרויות מתוך 32. זה מספר שלא מתפרק יפה למכפלה של 7.</p>
+<p><b>בדיקה בדרך שנייה, הכלה והפרדה:</b> מ-32 האפשרויות, 4 מכילות את <span class="m">3, 4, 5</span> (12 ו-13 חופשיים), 4 מכילות את <span class="m">5, 12, 13</span>, ואחת מכילה את שתיהן. פסולות: <span class="m">4 + 4 − 1 = 7</span>. נשארות <span class="m">32 − 7 = 25</span>. ✓</p>
+<p><b>עכשיו כל הלוח 1 עד 13:</b></p>
+<ul>
+  <li>החמישייה הנוגעת <span class="m">3, 4, 5, 12, 13</span>: 25 אפשרויות.</li>
+  <li>השלשה הנפרדת <span class="m">6, 8, 10</span>: 7 אפשרויות.</li>
+  <li>המספרים החופשיים <span class="mw">1, 2, 7, 9, 11</span>: <span class="m">2<sup>5</sup> = 32</span> אפשרויות.</li>
+  <li>כופלים: <span class="m">25 · 7 · 32 = 5600</span>, וזה בדיוק <span class="m">p(13)</span> מהסדרה.</li>
+</ul>
+
+<h3>מה קורה כשהלוח גדל</h3>
+<p>השלשות נוגעות זו בזו יותר ויותר, ונוצרת רשת אחת גדולה: קבוצת מספרים שכולם מחוברים זה לזה דרך שרשרת של שלשות נוגעות. בדקתי במחשב:</p>
+<div class="tablewrap"><table>
+  <tr><th>לוח</th><th>הרשת הגדולה ביותר</th><th>שלשות נפרדות</th><th>מספרים חופשיים</th></tr>
+  <tr><td>1 עד 13</td><td>5 מספרים</td><td>1</td><td>5</td></tr>
+  <tr><td>1 עד 20</td><td>13 מספרים</td><td>0</td><td>7</td></tr>
+  <tr><td>1 עד 50</td><td>35 מספרים</td><td>0</td><td>15</td></tr>
+  <tr><td>1 עד 100</td><td>70 מספרים</td><td>1</td><td>27</td></tr>
+</table></div>
+<p>כבר בלוח 1 עד 20 כל השלשות מחוברות לרשת אחת. בתוך רשת כזו אי אפשר לפרק לחלקים קטנים ולכפול. צריך לחלק למקרים שוב ושוב, כמו שעשינו עם 5, ומספר המקרים מתפוצץ. <b>זו בדיוק הסיבה שאין נוסחה פשוטה ל-<span class="m">p(n)</span></b>, ושמחשבים את הסדרה במחשב: התוכנית עושה את אותה חלוקה למקרים, רק בצורה מסודרת ומהירה.</p>
+</section>
+
+<!-- ===================== SEQUENCE 2: THE CLOSURE FAMILY ===================== -->
+<section class="tab" id="xor" role="tabpanel" aria-labelledby="t-xor" hidden>
+<div class="intro">
+  <p class="field"><b>תחום:</b> כל ארבע הסדרות שייכות לקומבינטוריקה ספירתית: ספירה של משפחות קבוצות, דרך הייצוג הבינארי של המספרים. בכל חלק כתוב גם התחום המדויק של הסדרה.</p>
+  <p><b>משפחה אחת, ארבע סדרות.</b> לוקחים את המספרים 1 עד n, בוחרים מתוכם קבוצה, ודורשים שהיא תהיה "סגורה" לפעולה מסוימת על ביטים. יש שלוש פעולות כאלה, OR, AND ו-XOR, וכל אחת נותנת סדרה משלה. הסדרה הרביעית היא גרסה של AND שבה גם 0 נמצא בלוח. כל ארבע הסדרות חולקות את אותם יסודות, ולכן הן מוסברות כאן יחד: קודם היסודות המשותפים, אחר כך כל סדרה בנפרד, ובסוף השוואה ביניהן.</p>
+  <p><b>ב-OEIS:</b> <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a> (OR), <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> (AND), <a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> (XOR), <a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> (AND עם אפס).</p>
+  <p><b>מעבדות:</b> במסגרות הכחולות אפשר ללחוץ על מספרים ולראות מה קורה.</p>
+</div>
+
+<nav class="subtabs" aria-label="חלקי הסדרה">
+  <button data-part="basics" aria-pressed="true">יסודות</button>
+  <button data-part="or" aria-pressed="false">סדרת ה-OR</button>
+  <button data-part="and" aria-pressed="false">סדרת ה-AND</button>
+  <button data-part="andzero" aria-pressed="false">AND עם אפס</button>
+  <button data-part="xorpart" aria-pressed="false">סדרת ה-XOR</button>
+  <button data-part="compare" aria-pressed="false">השוואה ומה חדש</button>
+</nav>
+
+<!-- ============ BASICS ============ -->
+<div class="part" id="basics">
+<div class="toc"><a href="#x1">בינארית וביטים</a><a href="#f2">שלוש הפעולות</a><a href="#f3">מספר כקבוצה של ביטים</a><a href="#f4">מה זו קבוצה סגורה</a><a href="#f5">המהלך המשותף: מ-n−1 ל-n</a></div>
+
+<h2 id="x1"><span class="ch">יסודות · פרק 1</span>כתיבה בינארית</h2>
+<p>אנחנו כותבים מספרים עם עשר ספרות. במספר <span class="m">253</span> הספרה 3 שווה 3 אחדות, הספרה 5 שווה 5 עשרות, והספרה 2 שווה 2 מאות. כל מקום שווה פי 10 מהמקום שמימינו.</p>
+<p><b>כתיבה בינארית</b> עובדת באותה צורה, אבל רק עם שתי ספרות, 0 ו-1, וכל מקום שווה <b>פי 2</b> מהמקום שמימינו. המקומות, מימין לשמאל, שווים <span class="m">1, 2, 4, 8, 16, …</span></p>
+<p>כדי לכתוב מספר, מפרקים אותו לסכום של מספרים מהרשימה הזו, כל אחד לכל היותר פעם אחת. לוקחים את הגדול ביותר שנכנס, מורידים אותו, וממשיכים עם מה שנשאר. למשל 13: הערך 8 נכנס ונשארים 5; הערך 4 נכנס ונשאר 1; הערך 2 לא נכנס; הערך 1 נכנס. לכן <span class="m">13 = 8 + 4 + 1</span>:</p>
+<div class="figure">
+  <div id="bin13"></div>
+  <figcaption>13 = 8 + 4 + 1, ולכן בבינארית <span class="bin">1101</span>. התאים הצבועים הם המקומות "הדולקים".</figcaption>
+</div>
+<div class="tablewrap"><table>
+  <tr><th>מספר</th><th>פירוק</th><th>בינארית</th><th>מספר</th><th>פירוק</th><th>בינארית</th></tr>
+  <tr><td>1</td><td class="mw">1</td><td class="bin">0001</td><td>9</td><td class="mw">8 + 1</td><td class="bin">1001</td></tr>
+  <tr><td>2</td><td class="mw">2</td><td class="bin">0010</td><td>10</td><td class="mw">8 + 2</td><td class="bin">1010</td></tr>
+  <tr><td>3</td><td class="mw">2 + 1</td><td class="bin">0011</td><td>11</td><td class="mw">8 + 2 + 1</td><td class="bin">1011</td></tr>
+  <tr><td>4</td><td class="mw">4</td><td class="bin">0100</td><td>12</td><td class="mw">8 + 4</td><td class="bin">1100</td></tr>
+  <tr><td>5</td><td class="mw">4 + 1</td><td class="bin">0101</td><td>13</td><td class="mw">8 + 4 + 1</td><td class="bin">1101</td></tr>
+  <tr><td>6</td><td class="mw">4 + 2</td><td class="bin">0110</td><td>14</td><td class="mw">8 + 4 + 2</td><td class="bin">1110</td></tr>
+  <tr><td>7</td><td class="mw">4 + 2 + 1</td><td class="bin">0111</td><td>15</td><td class="mw">8 + 4 + 2 + 1</td><td class="bin">1111</td></tr>
+  <tr><td>8</td><td class="mw">8</td><td class="bin">1000</td><td></td><td></td><td></td></tr>
+</table></div>
+<p>שתי תצפיות מהטבלה, שיחזרו שוב ושוב:</p>
+<ul>
+  <li><b>החזקות של 2</b> (1, 2, 4, 8) הן המספרים שיש להם ספרה 1 <b>אחת בלבד</b>.</li>
+  <li><b>המספרים 1, 3, 7, 15</b> הם המספרים שכל הספרות שלהם 1 (<span class="bin">1</span>, <span class="bin">11</span>, <span class="bin">111</span>, <span class="bin">1111</span>). כל אחד מהם קטן באחד מחזקה של 2: <span class="m">2<sup>k</sup> − 1</span>.</li>
+</ul>
+
+<h3>מה זה ביט, ולמה מתחילים לספור מ-0</h3>
+<p>כל ספרה בכתיבה בינארית, 0 או 1, נקראת <b>ביט</b>. כדי שנוכל לדבר על ביט מסוים, נותנים לכל מקום מספר, כמו מספרי בתים ברחוב. סופרים <b>מימין לשמאל</b>, ומתחילים מ-<b>0</b>. כך זה נראה על המספר 13, שנכתב <span class="bin">1101</span>:</p>
+<div class="tablewrap"><table style="direction:ltr">
+  <tr><th>מספר המקום (השם של הביט)</th><td>ביט 3</td><td>ביט 2</td><td>ביט 1</td><td>ביט 0</td></tr>
+  <tr><th>כמה שווה המקום</th><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+  <tr><th>כחזקה של 2</th><td class="m">2<sup>3</sup></td><td class="m">2<sup>2</sup></td><td class="m">2<sup>1</sup></td><td class="m">2<sup>0</sup></td></tr>
+  <tr><th>הספרה של 13</th><td style="background:var(--bit-soft)"><b>1</b></td><td style="background:var(--bit-soft)"><b>1</b></td><td>0</td><td style="background:var(--bit-soft)"><b>1</b></td></tr>
+</table></div>
+<p><b>למה מתחילים מ-0 ולא מ-1?</b> כי כך מספר המקום הוא בדיוק החזקה. ביט 3 שווה <span class="m">2<sup>3</sup> = 8</span>, ביט 2 שווה <span class="m">2<sup>2</sup> = 4</span>, ביט 1 שווה <span class="m">2<sup>1</sup> = 2</span>, וביט 0 שווה <span class="m">2<sup>0</sup> = 1</span> (כל מספר בחזקת 0 שווה 1). באופן כללי: <b>ביט k הוא המקום ששווה <span class="m">2<sup>k</sup></span></b>. זה כל הסימון, אין בו שום דבר נוסף.</p>
+<p>כשאומרים "ביט 3 של 13 דולק", הכוונה שבמקום של 8 יש 1, כלומר ש-8 משתתף בפירוק של 13. כשאומרים "ביט 1 של 13 כבוי", הכוונה ש-2 לא משתתף.</p>
+<p><b>למה צריך את השמות האלה?</b> כי בהמשך נרצה לומר דברים כמו "לאף מספר קטן מ-8 אין ביט 3". וזה נכון: מספר שבפירוק שלו משתתף 8 הוא לפחות 8. באופן כללי, למספר קטן מ-<span class="m">2<sup>k</sup></span> אין ביט k, וגם לא אף ביט גבוה ממנו.</p>
+<p><b>עובדה שנשתמש בה הרבה:</b> עם k ביטים (ביטים 0 עד k−1) כותבים בדיוק את המספרים מ-0 עד <span class="m">2<sup>k</sup> − 1</span>. למשל עם 3 ביטים המספר הגדול ביותר הוא <span class="bin">111</span> = 7, וכדי לכתוב 8 כבר צריך את ביט 3.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">אילו ביטים דולקים ב-10? וב-6?</p><div class="a"><span class="m">10 = 8 + 2</span>, אז ביט 3 וביט 1. <span class="m">6 = 4 + 2</span>, אז ביט 2 וביט 1.</div></details>
+
+<h2 id="f2"><span class="ch">יסודות · פרק 2</span>שלוש פעולות על ביטים</h2>
+<p>שלוש הפעולות עובדות באותה שיטה: כותבים את שני המספרים בבינארית אחד מעל השני (עם אפסים משמאל, כדי שיהיו באותו אורך), ומחליטים על כל <b>עמודה בנפרד</b>. אין "נשא" לעמודה הבאה, כמו שיש בחיבור. ההבדל בין שלוש הפעולות הוא רק בכלל שמחליט מה לכתוב בכל עמודה:</p>
+<div class="tablewrap"><table>
+  <tr><th>ספרה עליונה</th><th>ספרה תחתונה</th><th>OR<br><span class="small">"לפחות אחת"</span></th><th>AND<br><span class="small">"שתיהן"</span></th><th>XOR<br><span class="small">"בדיוק אחת"</span></th></tr>
+  <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+  <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+  <tr><td>1</td><td>1</td><td>1</td><td><b>1</b></td><td><b>0</b></td></tr>
+</table></div>
+<ul>
+  <li><b>OR</b> ("או"): כותבים 1 אם <b>לפחות אחת</b> מהספרות היא 1.</li>
+  <li><b>AND</b> ("וגם"): כותבים 1 רק אם <b>שתי</b> הספרות הן 1.</li>
+  <li><b>XOR</b> ("או, אבל לא שתיהן"; מסמנים <span class="m">⊕</span>): כותבים 1 אם <b>בדיוק אחת</b> מהספרות היא 1. אפשר לחשוב עליו כ"חיבור בלי נשא", שבו <span class="m">1 + 1 = 0</span>.</li>
+</ul>
+<p>שלושתן על אותה דוגמה, 5 ו-3:</p>
+<div class="figure"><div id="ops53"></div><figcaption><span class="m">5 OR 3 = 7</span>, <span class="m">5 AND 3 = 1</span>, <span class="m">5 ⊕ 3 = 6</span>. (בחיבור רגיל <span class="m">5 + 3 = 8</span>, משהו אחר לגמרי.)</figcaption></div>
+
+<div class="lab-panel" aria-label="מחשבון פעולות">
+  <div class="lab-title">מעבדה: מחשבון לשלוש הפעולות</div>
+  <div class="row"><label for="xa">מספר ראשון</label><input id="xa" type="number" min="0" max="63" value="12"><label for="xb">מספר שני</label><input id="xb" type="number" min="0" max="63" value="10"></div>
+  <div id="xcalc"></div>
+</div>
+
+<h3>מה כל פעולה "עושה" למספרים</h3>
+<div class="tablewrap"><table>
+  <tr><th>פעולה</th><th>כלל</th><th>דוגמה</th><th>למה</th></tr>
+  <tr><td>OR</td><td>התוצאה <b>לא קטנה</b> משני המספרים</td><td class="m">6 OR 1 = 7</td><td>OR רק מוסיף ספרות 1, אף פעם לא מוחק</td></tr>
+  <tr><td>AND</td><td>התוצאה <b>לא גדולה</b> משני המספרים</td><td class="m">6 AND 3 = 2</td><td>AND רק מוחק ספרות 1, אף פעם לא מוסיף</td></tr>
+  <tr><td>AND</td><td>התוצאה יכולה להיות <b>0</b></td><td class="m">4 AND 3 = 0</td><td>כשאין לשניהם 1 באותה עמודה</td></tr>
+  <tr><td>XOR</td><td>מספר עם עצמו נותן <b>0</b></td><td class="m">5 ⊕ 5 = 0</td><td>כל העמודות זהות</td></tr>
+  <tr><td>OR, AND</td><td>מספר עם עצמו נותן את עצמו</td><td class="m">5 OR 5 = 5</td><td>אין שום עמודה שמשתנה</td></tr>
+</table></div>
+<p>ועוד כלל של XOR שנצטרך: <b>ביטול</b>. אם <span class="m">x ⊕ y = z</span>, אז גם <span class="m">x ⊕ z = y</span>. הסיבה: <span class="m">z ⊕ x = y ⊕ x ⊕ x = y ⊕ 0 = y</span>. (בשרשרת של XOR אפשר לשים סוגריים איפה שרוצים, כי בכל עמודה בודקים רק אם מספר האחדות זוגי.) טבלת ה-XOR של 0 עד 7, עם אלכסון של אפסים:</p>
+<div class="tablewrap"><table id="xortable"></table></div>
+
+<h3>שתי עובדות על גודל</h3>
+<div class="box">
+<p><b>עובדה א (לשלוש הפעולות):</b> אם x ו-y קטנים מ-<span class="m">2<sup>k</sup></span>, גם התוצאה קטנה מ-<span class="m">2<sup>k</sup></span>. לשניהם אין ביטים מביט k ומעלה, ואף אחת מהפעולות לא "מדליקה" ביט במקום שבו לשניהם יש 0. למשל כל OR, AND או XOR של מספרים קטנים מ-8 הוא לכל היותר 7.</p>
+<p><b>עובדה ב:</b> אם x קטן מ-<span class="m">2<sup>k</sup></span>, אז ל-<span class="m">2<sup>k</sup></span> ול-x אין אף ביט דולק משותף. לכן:</p>
+<ul>
+  <li><span class="m">2<sup>k</sup> OR x = 2<sup>k</sup> + x</span> וגם <span class="m">2<sup>k</sup> ⊕ x = 2<sup>k</sup> + x</span> (כמו חיבור, כי אין נשא).</li>
+  <li><span class="m">2<sup>k</sup> AND x = 0</span>.</li>
+</ul>
+<p>למשל <span class="m">8 OR 5 = 13</span>, <span class="m">8 ⊕ 5 = 13</span>, <span class="m">8 AND 5 = 0</span>.</p>
+</div>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">חשב את <span class="m">9 OR 12</span>, <span class="m">9 AND 12</span>, <span class="m">9 ⊕ 12</span>.</p><div class="a"><span class="m">1001</span> ו-<span class="m">1100</span>: OR נותן <span class="m">1101 = 13</span>, AND נותן <span class="m">1000 = 8</span>, XOR נותן <span class="m">0101 = 5</span>. (אפשר לבדוק במחשבון.)</div></details>
+
+<h2 id="f3"><span class="ch">יסודות · פרק 3</span>מספר הוא קבוצה של ביטים</h2>
+<p>יש דרך נוספת להסתכל על מספר: כ<b>קבוצת הביטים הדולקים</b> שלו.</p>
+<ul>
+  <li><span class="m">5 = <span class="bin">101</span></span>: דולקים ביט 0 וביט 2, אז 5 "הוא" הקבוצה <span class="m">{0, 2}</span>.</li>
+  <li><span class="m">6 = <span class="bin">110</span></span>: הקבוצה <span class="m">{1, 2}</span>.</li>
+  <li><span class="m">7 = <span class="bin">111</span></span>: הקבוצה <span class="m">{0, 1, 2}</span>.</li>
+</ul>
+<p>בשפה הזו, שלוש הפעולות הן פעולות מוכרות על קבוצות:</p>
+<div class="tablewrap"><table>
+  <tr><th>פעולה</th><th>בשפת קבוצות</th><th>פירוש</th><th>על 5 ו-6</th></tr>
+  <tr><td>OR</td><td><b>איחוד</b></td><td>כל מה שנמצא באחת מהן לפחות</td><td class="m">{0,2} ∪ {1,2} = {0,1,2} → 7</td></tr>
+  <tr><td>AND</td><td><b>חיתוך</b></td><td>רק מה שנמצא בשתיהן</td><td class="m">{0,2} ∩ {1,2} = {2} → 4</td></tr>
+  <tr><td>XOR</td><td><b>הפרש סימטרי</b></td><td>מה שנמצא באחת בדיוק</td><td class="m">{0,2} ⊕ {1,2} = {0,1} → 3</td></tr>
+</table></div>
+<div class="figure"><div id="setview"></div><figcaption>אותו חישוב בתמונה: כל שורה היא מספר, וכל עמודה היא ביט.</figcaption></div>
+<p>המבט הזה יהיה חשוב מאוד בהמשך: כשהלוח הוא 1 עד <span class="m">2<sup>k</sup> − 1</span>, המספרים בלוח הם בדיוק <b>כל הקבוצות הלא ריקות</b> של k ביטים. למשל בלוח 1 עד 3: 1 הוא <span class="m">{0}</span>, 2 הוא <span class="m">{1}</span>, ו-3 הוא <span class="m">{0, 1}</span>. ואז שאלות על מספרים הופכות לשאלות על "משפחות של קבוצות", שמתמטיקאים חוקרים כבר עשרות שנים.</p>
+
+<h2 id="f4"><span class="ch">יסודות · פרק 4</span>מה זו קבוצה "סגורה"</h2>
+<p><b>תת-קבוצה</b> של המספרים 1 עד n היא בחירה של חלק מהם. מותר לבחור הכול, ומותר לא לבחור כלום (<b>הקבוצה הריקה</b>). יש <span class="m">2<sup>n</sup></span> תת-קבוצות, כי על כל מספר מחליטים "בפנים" או "בחוץ".</p>
+<p><b>סגירות</b> מוכרת מהחיים: זוגי ועוד זוגי נותן זוגי, ולכן הזוגיים "סגורים לחיבור". אי אפשר לצאת מהם בעזרת חיבור.</p>
+<h3>ההגדרה במילים פשוטות</h3>
+<p>דמיינו שהמספרים 1 עד n הם תושבי עיירה, והקבוצה S היא מועדון. בוחרים פעולה אחת (OR, AND או XOR), ולמועדון יש כלל אחד:</p>
+<p class="box">אם שני חברים שונים מפעילים את הפעולה, והתוצאה היא תושב בעיירה, הוא חייב להיות חבר במועדון. אם התוצאה לא תושבת בעיירה, אין שום דרישה.</p>
+<p>"תושב בעיירה" פירושו מספר בין 1 ל-n. מה יכול להיות לא תושב?</p>
+<ul>
+  <li><b>ב-OR וב-XOR</b> התוצאה יכולה לצאת <b>גדולה מ-n</b>. למשל בלוח 1 עד 5, <span class="m">3 OR 4 = 7</span>. אין תושב כזה, אז אין דרישה.</li>
+  <li><b>ב-AND</b> התוצאה אף פעם לא גדולה משני המספרים, אז היא תמיד עד n. אבל היא יכולה לצאת <b>0</b>, ו-0 לא בלוח. אז שם הכלל הוא: אם התוצאה אינה 0, היא חייבת להיות במועדון.</li>
+</ul>
+<p>ולמה "שני חברים <b>שונים</b>"? כי מספר עם עצמו לא מלמד כלום: ב-OR וב-AND הוא נותן את עצמו (שכבר בפנים), וב-XOR הוא נותן 0 (שלא בלוח).</p>
+
+<h3>איך בודקים אם קבוצה סגורה: שלושה צעדים</h3>
+<ol>
+  <li>רושמים את כל הזוגות של מספרים שונים בקבוצה.</li>
+  <li>לכל זוג מפעילים את הפעולה.</li>
+  <li>אם התוצאה מחוץ ללוח (גדולה מ-n, או 0), מדלגים. אחרת בודקים שהיא בקבוצה. מספיק זוג אחד שנכשל כדי שהקבוצה לא תהיה סגורה.</li>
+</ol>
+<p><b>דוגמה:</b> הלוח 1 עד 5, הקבוצה <span class="m">{1, 4, 5}</span>, בשלוש הפעולות:</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>OR</th><th>AND</th><th>XOR</th></tr>
+  <tr><td class="m">1, 4</td><td class="m">5 ✓</td><td class="m">0 (מדלגים)</td><td class="m">5 ✓</td></tr>
+  <tr><td class="m">1, 5</td><td class="m">5 ✓</td><td class="m">1 ✓</td><td class="m">4 ✓</td></tr>
+  <tr><td class="m">4, 5</td><td class="m">5 ✓</td><td class="m">4 ✓</td><td class="m">1 ✓</td></tr>
+  <tr><th>סגורה?</th><th>כן</th><th>כן</th><th>כן</th></tr>
+</table></div>
+<p>ועכשיו הקבוצה <span class="m">{2, 3}</span> באותו לוח: <span class="m">2 OR 3 = 3</span> ✓, <span class="m">2 AND 3 = 2</span> ✓, אבל <span class="m">2 ⊕ 3 = 1</span>, ו-1 חסר. אז היא סגורה ל-OR ול-AND, ולא ל-XOR. <b>אותה קבוצה יכולה להיות סגורה לפעולה אחת ולא לאחרת.</b></p>
+
+<div class="lab-panel" aria-label="בודק סגירות">
+  <div class="lab-title">מעבדה: האם הקבוצה סגורה?</div>
+  <div class="row"><label for="cop">פעולה</label><select id="cop"><option value="or">OR</option><option value="and">AND</option><option value="xor" selected>XOR</option></select><label for="cn">גודל הלוח n</label><select id="cn"></select></div>
+  <div class="small">לחץ על מספרים כדי להכניס או להוציא אותם.</div>
+  <div class="chips" id="cchips"></div>
+  <div id="cstatus" class="status"></div>
+  <div class="small" id="ccount"></div>
+</div>
+
+<h3>שלוש הסדרות</h3>
+<p>לכל פעולה סופרים כמה קבוצות סגורות יש בלוח 1 עד n (כולל הריקה, שתמיד סגורה כי אין בה זוגות). כך מתקבלות שלוש סדרות. בכל אחת מהן נסמן את המספר ב-<span class="m">a(n)</span>:</p>
+<div class="box"><p><b>איך קוראים את הסימון <span class="m">a(n)</span>.</b> זו <b>לא</b> מכפלה של a ב-n. האות a היא שם של הסדרה, והמספר בסוגריים אומר באיזה לוח מדובר. למשל בסדרת ה-XOR, <span class="m">a(3) = 5</span> פירושו "בלוח 1 עד 3 יש 5 קבוצות סגורות ל-XOR". ו-<span class="m">a(n−1)</span> הוא המספר בלוח שקטן באחד, כלומר האיבר הקודם בסדרה.</p></div>
+<div class="tablewrap"><table>
+  <tr><th>n</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr>
+  <tr><th>OR</th><td>1</td><td>2</td><td>4</td><td>7</td><td>14</td><td>25</td><td>45</td><td>61</td><td>122</td><td>222</td><td>406</td></tr>
+  <tr><th>AND</th><td>1</td><td>2</td><td>4</td><td>8</td><td>16</td><td>28</td><td>45</td><td>90</td><td>180</td><td>296</td><td>450</td></tr>
+  <tr><th>XOR</th><td>1</td><td>2</td><td>4</td><td>5</td><td>10</td><td>13</td><td>15</td><td>16</td><td>32</td><td>43</td><td>51</td></tr>
+  <tr><th>AND עם אפס</th><td>2</td><td>4</td><td>7</td><td>14</td><td>23</td><td>39</td><td>61</td><td>122</td><td>213</td><td>339</td><td>504</td></tr>
+</table></div>
+<p class="small">בשורה האחרונה הלוח הוא 0 עד n ולא 1 עד n. ההסבר בחלק "AND עם אפס".</p>
+<p class="small">כל הערכים בטבלה חושבו מחדש במחשב, בספירה ישירה של הקבוצות הסגורות.</p>
+
+<h2 id="f5"><span class="ch">יסודות · פרק 5</span>המהלך המשותף: מה קורה כשהלוח גדל באחד</h2>
+<p>בשלוש הסדרות נשאל את אותה שאלה: מתי <span class="m">a(n)</span> הוא בדיוק פי 2 מ-<span class="m">a(n−1)</span>? הנה הרעיון המשותף, לפני שנכנסים לכל פעולה.</p>
+<p>נניח שכבר יש לנו את כל הקבוצות הסגורות בלוח 1 עד <span class="m">n−1</span>. מוסיפים ללוח את n. כל קבוצה סגורה בלוח החדש מגיעה מקבוצה ישנה T, באחת משתי צורות:</p>
+<ul>
+  <li><b>T עצמה</b> (בלי n).</li>
+  <li><b>T ועוד n.</b></li>
+</ul>
+<p>למה כל קבוצה סגורה חדשה מגיעה כך? כי אם מוחקים ממנה את n, מה שנשאר סגור בלוח הישן: כל דרישה בין המספרים שנשארו, שהתוצאה שלה בלוח הישן, הייתה מתקיימת כבר קודם, והתוצאה הזו אינה n (כי היא קטנה מ-n), אז היא לא נמחקה.</p>
+<p>לכן לכל T יש <b>לכל היותר שתי</b> אפשרויות, ו-<span class="m">a(n) ≤ 2 · a(n−1)</span>. וההכפלה מלאה בדיוק כששתי האפשרויות עובדות לכל T. שתי שאלות יקבעו הכול:</p>
+<div class="box">
+<p><b>שאלה 1:</b> האם T עדיין סגורה בלוח החדש, בלי n? (היא עלולה להיכשל אם שני מספרים ב-T נותנים <b>בדיוק n</b>, כי עכשיו n בלוח וחסר.)</p>
+<p><b>שאלה 2:</b> האם T עם n סגורה? (היא עלולה להיכשל אם n עם מספר מ-T נותן תוצאה שבלוח וחסרה.)</p>
+</div>
+<p>בכל אחת משלוש הפעולות התשובות שונות, ולכן ההכפלה קורה במקומות שונים. זה מה שנבדוק בכל חלק.</p>
+<div class="pnav"><div class="pnav-title">להמשיך לחלק הבא: <b>סדרת ה-OR</b></div><div class="pnav-btns"><button class="pbtn cur" data-go="basics" aria-current="true">יסודות</button><button class="pbtn next" data-go="or">סדרת ה-OR ←</button><button class="pbtn" data-go="and">סדרת ה-AND</button><button class="pbtn" data-go="andzero">AND עם אפס</button><button class="pbtn" data-go="xorpart">סדרת ה-XOR</button><button class="pbtn" data-go="compare">השוואה ומה חדש</button></div></div>
+</div>
+
+<!-- ============ OR ============ -->
+<div class="part" id="or" hidden>
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a> · אושרה בנובמבר 2026</p>
+<p class="field"><b>קבוצות סגורות ל-OR</b> · תחום: קומבינטוריקה ספירתית ותורת הסדר והסריגים. בנקודות המיוחדות הסדרה סופרת משפחות סגורות לאיחוד (Moore families), מושג מרכזי גם בלוגיקה ובמדעי המחשב.</p>
+<div class="toc"><a href="#o1">ההגדרה ודוגמאות</a><a href="#o2">ספירה ביד</a><a href="#o3">משפט ההכפלה</a><a href="#o4">הקשר למשפחות של קבוצות</a><a href="#o5">משפחות מור</a><a href="#o6">עוד נקודות מפגש</a><a href="#o7">כמה זה קשה</a></div>
+
+<h2 id="o1"><span class="ch">OR · פרק 1</span>ההגדרה ודוגמאות</h2>
+<div class="thm"><b>הגדרה.</b> S סגורה ל-OR אם לכל שני מספרים שונים x ו-y ב-S: אם <span class="m">x OR y ≤ n</span>, אז <span class="m">x OR y</span> נמצא ב-S.</div>
+<p>דוגמאות בלוח 1 עד 5:</p>
+<ul>
+  <li><span class="m">{1, 3}</span>: <span class="m">1 OR 3 = 3</span>, ו-3 בפנים. <b>סגורה.</b></li>
+  <li><span class="m">{1, 2}</span>: <span class="m">1 OR 2 = 3</span>, ו-3 לא בפנים. <b>לא סגורה.</b></li>
+  <li><span class="m">{1, 2, 3}</span>: כל זוג נותן 3, שבפנים. <b>סגורה.</b></li>
+  <li><span class="m">{3, 4}</span>: <span class="m">3 OR 4 = 7</span>, גדול מ-5, אין דרישה. <b>סגורה.</b></li>
+  <li><span class="m">{1, 4}</span>: <span class="m">1 OR 4 = 5</span>, ו-5 לא בפנים. <b>לא סגורה.</b></li>
+  <li><span class="m">{1, 4, 5}</span>: <span class="m">1 OR 4 = 5</span>, <span class="m">1 OR 5 = 5</span>, <span class="m">4 OR 5 = 5</span>. <b>סגורה.</b></li>
+</ul>
+<p><b>למה התנאי "≤ n"?</b> בלעדיו כמעט שום קבוצה לא הייתה עוברת. <span class="m">{3, 4}</span> הייתה נפסלת בגלל 7, שאי אפשר בכלל להכניס ללוח 1 עד 5. כך בדיוק מוגדרות גם סדרות דומות שכבר יש ב-OEIS, למשל A326080, שעושה את אותו דבר עם חיבור במקום OR.</p>
+
+<h2 id="o2"><span class="ch">OR · פרק 2</span>ספירה ביד</h2>
+<ul>
+  <li><b>n = 0:</b> רק הקבוצה הריקה. <span class="m">a(0) = 1</span>.</li>
+  <li><b>n = 1:</b> הריקה ו-<span class="m">{1}</span>. <span class="m">a(1) = 2</span>.</li>
+  <li><b>n = 2:</b> הזוג היחיד, 1 ו-2, נותן <span class="m">1 OR 2 = 3</span>, גדול מ-2. אין דרישות, כל 4 הקבוצות סגורות. <span class="m">a(2) = 4</span>.</li>
+  <li><b>n = 3:</b> עכשיו 3 בלוח, אז קבוצה עם 1 וגם 2 חייבת להכיל את 3. רק <span class="m">{1, 2}</span> נפסלת. <span class="m">a(3) = 7</span>.</li>
+  <li><b>n = 4:</b> <span class="m">4 = <span class="bin">100</span></span>. עם 1, 2, 3 ה-OR שלו הוא 5, 6, 7, כולם מחוץ ללוח. ושני מספרים קטנים מ-4 אף פעם לא נותנים 4 (עובדה א). אז 4 לא משנה כלום: לכל אחת מ-7 הקבוצות אפשר להוסיף את 4 או לא. <span class="m">a(4) = 2 · 7 = 14</span>.</li>
+</ul>
+<p><b>n = 5</b>, לאט. <span class="m">5 = <span class="bin">101</span></span>, ועכשיו <span class="m">1 OR 4 = 5</span> נכנס ללוח. נעבור על 14 הקבוצות של n = 4, ונשאל עבור כל אחת את שתי השאלות מהיסודות:</p>
+<div class="tablewrap"><table>
+  <tr><th>סוג</th><th>כמה</th><th>למה</th></tr>
+  <tr><td>T ועוד 5</td><td>14</td><td>תמיד מותר. <span class="m">1 OR 5 = 5</span> ו-<span class="m">4 OR 5 = 5</span> בפנים; <span class="m">2 OR 5 = 7</span> ו-<span class="m">3 OR 5 = 7</span> בחוץ</td></tr>
+  <tr><td>T בלי 5</td><td>11</td><td>מותר, חוץ מכשב-T יש גם 1 וגם 4. יש 3 כאלה: <span class="mw">{1,4}, {1,3,4}, {1,2,3,4}</span></td></tr>
+  <tr><th>סך הכול</th><th class="m">25</th><th></th></tr>
+</table></div>
+<p class="small">(למה לא <span class="m">{1,2,4}</span>? כי היא בכלל לא הייתה ברשימה: בלוח 1 עד 4 היא לא סגורה, כי <span class="m">1 OR 2 = 3</span> חסר.)</p>
+<p>מכאן ממשיך המחשב: <span class="mw">1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, …</span></p>
+
+<h2 id="o3"><span class="ch">OR · פרק 3</span>משפט ההכפלה</h2>
+<div class="thm"><b>משפט.</b> בסדרת ה-OR, <span class="m">a(n) = 2 · a(n−1)</span> בדיוק כאשר n הוא חזקה של 2. בכל מספר אחר, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratioOr" style="width:100%;overflow-x:auto"></div><figcaption>היחס <span class="m">a(n) / a(n−1)</span> בסדרת ה-OR, n = 1 עד 20. כתום: n חזקה של 2 (1, 2, 4, 8, 16), ושם בדיוק היחס 2.</figcaption></div>
+<p>נענה על שתי השאלות מהיסודות.</p>
+<div class="proof">
+<p><b>שאלה 2: האם T עם n סגורה? ב-OR, תמיד כן.</b></p>
+<ul>
+  <li>זוג של n עם x מ-T: <span class="m">x OR n</span> לא קטן מ-n (OR רק מוסיף ספרות). אם הוא שווה ל-n, n בפנים. אם הוא גדול מ-n, אין דרישה.</li>
+  <li>זוג בתוך T: אם התוצאה בלוח הישן, T כבר סגורה. אם התוצאה בדיוק n, n בפנים.</li>
+</ul>
+<p><b>שאלה 1: האם T בלי n סגורה? כן, חוץ ממקרה אחד:</b> כשיש ב-T שני מספרים שה-OR שלהם הוא <b>בדיוק n</b>. אז n בלוח, והוא חסר.</p>
+<p><b>אם n חזקה של 2</b>, המקרה הזה לא קורה: כל המספרים ב-T קטנים מ-n, ולפי עובדה א ה-OR שלהם קטן מ-n. שתי האפשרויות עובדות לכל T, ולכן <span class="m">a(n) = 2 · a(n−1)</span>.</p>
+<p><b>אם n אינו חזקה של 2</b>, יש ל-n לפחות שתי ספרות 1. ניקח x = הערך של ה-1 הימני ביותר, ו-y = כל השאר, כלומר <span class="m">y = n − x</span>. למשל:</p>
+<ul>
+  <li><span class="m">n = 6 = <span class="bin">110</span></span>: x = 2, y = 4.</li>
+  <li><span class="m">n = 13 = <span class="bin">1101</span></span>: x = 1, y = 12.</li>
+</ul>
+<p>x ו-y שונים, שניהם קטנים מ-n, ואין להם 1 משותף, אז <span class="m">x OR y = x + y = n</span>. הקבוצה <span class="m">{x, y}</span> סגורה בלוח הישן (התוצאה n מחוץ לו), אבל בלוח החדש היא לא סגורה בלי n. אז לפחות קבוצה אחת מאבדת אפשרות, ו-<span class="m">a(n) &lt; 2 · a(n−1)</span>.</p>
+<p><b>ולמה <span class="m">a(n) &gt; a(n−1)</span>?</b> כי לפי שאלה 2, כל T נותנת לפחות את "T ועוד n". זה כבר <span class="m">a(n−1)</span> קבוצות. ובנוסף, הקבוצה הריקה (בלי n) תמיד סגורה, והיא לא ברשימה הזו. <span class="qed">■</span></p>
+</div>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">עבור <span class="m">n = 10</span>, מה הם x ו-y? בדוק ש-<span class="m">{x, y}</span> סגורה בלוח 1 עד 9 ולא בלוח 1 עד 10.</p><div class="a"><span class="m">10 = <span class="bin">1010</span></span>, אז <span class="m">x = 2</span>, <span class="m">y = 8</span>. <span class="m">2 OR 8 = 10</span>: מחוץ ללוח 1 עד 9, אז סגורה שם. בלוח 1 עד 10, 10 בלוח וחסר.</div></details>
+
+<h2 id="o4"><span class="ch">OR · פרק 4</span>הקשר למשפחות של קבוצות</h2>
+<p>עכשיו נשתמש במבט מפרק 3 ביסודות: מספר הוא קבוצה של ביטים, ו-OR הוא איחוד.</p>
+<p>נסתכל על לוח מהצורה <span class="m">1</span> עד <span class="m">2<sup>k</sup> − 1</span>, למשל 1 עד 3 (k = 2) או 1 עד 7 (k = 3). שני דברים קורים בלוח כזה:</p>
+<ol>
+  <li><b>המספרים בלוח הם כל הקבוצות הלא ריקות של k ביטים</b>, כל אחת פעם אחת. למשל בלוח 1 עד 3: <span class="m">1 = {0}</span>, <span class="m">2 = {1}</span>, <span class="m">3 = {0, 1}</span>.</li>
+  <li><b>התנאי "≤ n" תמיד מתקיים</b>, כי לפי עובדה א ה-OR של שני מספרים בלוח הוא לכל היותר <span class="m">2<sup>k</sup> − 1 = n</span>.</li>
+</ol>
+<p>אז בלוח כזה, קבוצה סגורה ל-OR היא בדיוק <b>אוסף של קבוצות לא ריקות של ביטים, שהאיחוד של כל שתיים מהן נמצא באוסף</b>. לאוסף של קבוצות קוראים <b>משפחה</b>, ולמשפחה כזו קוראים "סגורה לאיחוד".</p>
+<p><b>דוגמה, k = 2 (לוח 1 עד 3).</b> שבע הקבוצות הסגורות, ובצד שמאל אותן משפחות בשפת ביטים:</p>
+<div class="tablewrap"><table>
+  <tr><th>קבוצה סגורה של מספרים</th><th>המשפחה של קבוצות ביטים</th></tr>
+  <tr><td>ריקה</td><td>משפחה ריקה</td></tr>
+  <tr><td class="m">{1}</td><td class="m">{ {0} }</td></tr>
+  <tr><td class="m">{2}</td><td class="m">{ {1} }</td></tr>
+  <tr><td class="m">{3}</td><td class="m">{ {0,1} }</td></tr>
+  <tr><td class="m">{1, 3}</td><td class="m">{ {0}, {0,1} }</td></tr>
+  <tr><td class="m">{2, 3}</td><td class="m">{ {1}, {0,1} }</td></tr>
+  <tr><td class="m">{1, 2, 3}</td><td class="m">{ {0}, {1}, {0,1} }</td></tr>
+</table></div>
+<p>את מספר המשפחות האלה מתמטיקאים סופרים כבר שנים, והוא רשום ב-OEIS כסדרה <b>A102896</b>. הנה הערכים שלה לצד הערכים של הסדרה שלנו:</p>
+<div class="tablewrap"><table>
+  <tr><th>k</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+  <tr><th>הלוח</th><td>1 עד 0</td><td>1 עד 1</td><td>1 עד 3</td><td>1 עד 7</td><td>1 עד 15</td><td>1 עד 31</td><td>1 עד 63</td></tr>
+  <tr><th>A102896</th><td>1</td><td>2</td><td>7</td><td>61</td><td>2,480</td><td>1,385,552</td><td>75,973,751,474</td></tr>
+</table></div>
+<p>אותם מספרים בדיוק: <span class="m">a(3) = 7</span>, <span class="m">a(7) = 61</span>, <span class="m">a(15) = 2480</span>. (את שלושת הערכים האלה בדקתי בעצמי במחשב. השאר נובעים מאותה התאמה, שמוכחת למעלה לכל k.)</p>
+
+<h2 id="o5"><span class="ch">OR · פרק 5</span>משפחות מור: למה זו סדרה מפורסמת</h2>
+<p>ב-OEIS הסדרה A102896 מתוארת בכמה דרכים. אחת מהן: מספר <b>משפחות מור</b> (Moore families). משפחת מור היא משפחה של קבוצות שמכילה את הקבוצה המלאה, וסגורה ל<b>חיתוך</b> (במקום איחוד). למה זה אותו מספר? בשלושה צעדים:</p>
+<ol>
+  <li><b>משלים.</b> לכל קבוצה A של ביטים, המשלים שלה הוא "כל הביטים שלא ב-A". למשל עם k = 2, המשלים של <span class="m">{0}</span> הוא <span class="m">{1}</span>, והמשלים של <span class="m">{0, 1}</span> הוא הקבוצה הריקה. בשפת מספרים, זה היפוך כל הספרות.</li>
+  <li><b>משלים הופך איחוד לחיתוך.</b> מה שלא נמצא באף אחת מ-A ו-B, הוא בדיוק מה שנמצא גם במשלים של A וגם במשלים של B. לכן אם מחליפים כל קבוצה במשפחה במשלים שלה, משפחה "סגורה לאיחוד" הופכת למשפחה "סגורה לחיתוך". והתנאי "בלי הקבוצה הריקה" הופך ל"בלי הקבוצה המלאה".</li>
+  <li><b>מוסיפים את הקבוצה המלאה.</b> משפחה סגורה לחיתוך נשארת סגורה לחיתוך אם מוסיפים לה את הקבוצה המלאה, כי חיתוך עם הקבוצה המלאה לא משנה כלום. כך מקבלים משפחת מור. וכל משפחת מור מתקבלת פעם אחת בדיוק: מוחקים ממנה את הקבוצה המלאה וחוזרים אחורה.</li>
+</ol>
+<p><b>למה משפחות מור חשובות?</b> הן שקולות ל"כללי השלמה" (closure operators): כללים שמקבלים קבוצה ומשלימים אותה לקבוצה "סגורה", כמו "קבל כמה עובדות, הוסף את כל מה שנובע מהן". הן מופיעות בלוגיקה, במדעי המחשב, בניתוח מושגים (Formal Concept Analysis) ובבסיסי נתונים. סדרה קרובה, A102897, סופרת גם "פונקציות הורן", סוג של נוסחאות לוגיות שמחשבים יודעים לפתור מהר.</p>
+
+<h2 id="o6"><span class="ch">OR · פרק 6</span>עוד שתי נקודות מפגש</h2>
+<p>הסדרה שלנו פוגשת סדרות מפורסמות גם בשני מקומות נוספים, ממש ליד <span class="m">2<sup>k</sup> − 1</span>:</p>
+<ul>
+  <li><b>בלוח 1 עד <span class="m">2<sup>k</sup></span></b> (n = 1, 2, 4, 8, 16, …): לפי משפט ההכפלה, <span class="m">a(2<sup>k</sup>) = 2 · a(2<sup>k</sup> − 1)</span>. זו בדיוק הסדרה <b>A102897</b>: <span class="mw">2, 4, 14, 122, 4960, 2771104, …</span></li>
+  <li><b>בלוח 1 עד <span class="m">2<sup>k</sup> − 2</span></b> (n = 0, 2, 6, 14, 30, …): המספרים בלוח הם כל הקבוצות הלא ריקות חוץ מהמלאה (המלאה היא <span class="m">2<sup>k</sup> − 1</span>, מחוץ ללוח). מתברר שהספירה כאן שווה לסדרה <b>A102894</b>: <span class="mw">1, 4, 45, 2271, 1373701, …</span>. ב-OEIS כתוב שהיא סופרת משפחות סגורות לאיחוד ש"מכסות" את כל הביטים. הקשר: מוסיפים למשפחה שלנו את הקבוצה המלאה, ומקבלים משפחה כזו.</li>
+</ul>
+<div class="tablewrap"><table>
+  <tr><th>n</th><td>2</td><td>4</td><td>6</td><td>8</td><td>14</td><td>16</td></tr>
+  <tr><th>a(n) בסדרת ה-OR</th><td>4</td><td>14</td><td>45</td><td>122</td><td>2,271</td><td>4,960</td></tr>
+  <tr><th>מתאים ל-</th><td>A102894, A102897</td><td>A102897</td><td>A102894</td><td>A102897</td><td>A102894</td><td>A102897</td></tr>
+</table></div>
+<p><b>במילה אחת:</b> הסדרה שלנו היא "גשר" שממלא את כל ה-n שבין הנקודות המפורסמות האלה.</p>
+
+<h2 id="o7"><span class="ch">OR · פרק 7</span>כמה זה קשה</h2>
+<p>המספרים ב-A102896 קשים מאוד לחישוב. הערך עבור k = 6 (כלומר <span class="m">a(63)</span> אצלנו) חושב רק ב-2005, והערך עבור k = 7 (<span class="m">a(127)</span>) רק ב-2010. את הערך עבור k = 8 אף אחד לא יודע. ב-OEIS הסדרה מסומנת "hard", כלומר קשה להאריך אותה.</p>
+<p>המשמעות לסדרה שלנו: <span class="m">a(255)</span> <b>לא ידוע לאף אחד</b>, וגם לא הרבה ערכים שבדרך אליו. לכן לסדרת ה-OR <b>אין נוסחה</b> שמחשבת כל איבר. מחשבים אותה במחשב, ובשלב מסוים גם המחשב נעצר.</p>
+<p><b>קצב הגידול:</b> ב-OEIS כתוב שעבור A102897, הלוגריתם (לפי בסיס 2) של האיבר ה-k גדל בערך כמו "המקדם הבינומי האמצעי" של k. במילים פשוטות: גידול מהיר מאוד. עבור n כללי, שאינו קרוב לחזקה של 2, לא מצאתי תשובה. זו שאלה פתוחה.</p>
+<div class="pnav"><div class="pnav-title">להמשיך לחלק הבא: <b>סדרת ה-AND</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">יסודות</button><button class="pbtn cur" data-go="or" aria-current="true">סדרת ה-OR</button><button class="pbtn next" data-go="and">סדרת ה-AND ←</button><button class="pbtn" data-go="andzero">AND עם אפס</button><button class="pbtn" data-go="xorpart">סדרת ה-XOR</button><button class="pbtn" data-go="compare">השוואה ומה חדש</button></div></div>
+</div>
+
+<!-- ============ AND ============ -->
+<div class="part" id="and" hidden>
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> · אושרה בנובמבר 2026</p>
+<p class="field"><b>קבוצות סגורות ל-AND</b> · תחום: קומבינטוריקה ספירתית ותורת הסדר והסריגים. בנקודות המיוחדות הסדרה סופרת משפחות סגורות לחיתוך.</p>
+<div class="toc"><a href="#a1">ההגדרה</a><a href="#a2">דוגמאות</a><a href="#a3">משפט ההכפלה</a><a href="#a4">הקשר למשפחות של קבוצות</a><a href="#a5">ההפתעה: AND שווה ל-OR</a></div>
+
+<h2 id="a1"><span class="ch">AND · פרק 1</span>ההגדרה</h2>
+<div class="thm"><b>הגדרה.</b> S סגורה ל-AND אם לכל שני מספרים שונים x ו-y ב-S: אם <span class="m">x AND y</span> אינו 0, אז הוא נמצא ב-S.</div>
+<p><b>למה כאן אין תנאי "≤ n"?</b> כי AND רק <b>מוחק</b> ספרות 1, ואף פעם לא מוסיף. לכן <span class="m">x AND y</span> אף פעם לא גדול מ-x או מ-y, והוא תמיד בלוח. הדבר היחיד שיכול לצאת מחוץ ללוח הוא 0, ולכן אותו מוציאים.</p>
+
+<h2 id="a2"><span class="ch">AND · פרק 2</span>דוגמאות</h2>
+<p><b>n = 3.</b> נבדוק את כל הזוגות:</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>בבינארית</th><th>AND</th><th>דרישה?</th></tr>
+  <tr><td class="m">1, 2</td><td class="mw">01, 10</td><td class="m">00 = 0</td><td>אין (0)</td></tr>
+  <tr><td class="m">1, 3</td><td class="mw">01, 11</td><td class="m">01 = 1</td><td>1, שכבר חלק מהזוג</td></tr>
+  <tr><td class="m">2, 3</td><td class="mw">10, 11</td><td class="m">10 = 2</td><td>2, שכבר חלק מהזוג</td></tr>
+</table></div>
+<p>אף זוג לא דורש מספר שלישי, אז כל 8 תת-הקבוצות סגורות: <span class="m">a(3) = 8</span>.</p>
+<p><b>n = 5.</b> הזוג היחיד שדורש מספר חדש הוא 3 ו-5: <span class="m">3 = <span class="bin">011</span></span>, <span class="m">5 = <span class="bin">101</span></span>, ו-<span class="m">3 AND 5 = <span class="bin">001</span></span> = 1. כלומר כל קבוצה שמכילה את 3 ואת 5 חייבת להכיל גם את 1. הקבוצות שמכילות את 3 ואת 5 בלי 1: המספרים 2 ו-4 חופשיים, אז יש <span class="m">2 · 2 = 4</span> כאלה. לכן <span class="m">a(5) = 32 − 4 = 28</span>.</p>
+<p>תחילת הסדרה: <span class="mw">1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, …</span></p>
+
+<h2 id="a3"><span class="ch">AND · פרק 3</span>משפט ההכפלה, עם הפתעה</h2>
+<div class="thm"><b>משפט.</b> בסדרת ה-AND, <span class="m">a(n) = 2 · a(n−1)</span> בדיוק כאשר n הוא חזקה של 2 <b>או</b> חזקה של 2 פחות 1 (n = 1, 2, 3, 4, 7, 8, 15, 16, 31, 32, …). בכל מספר אחר, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratioAnd" style="width:100%;overflow-x:auto"></div><figcaption>היחס <span class="m">a(n) / a(n−1)</span> בסדרת ה-AND, n = 1 עד 20. כתום: n חזקה של 2 או חזקה של 2 פחות 1, ושם בדיוק היחס 2.</figcaption></div>
+<p>שוב שתי השאלות, אבל הפעם התפקידים מתהפכים לעומת OR.</p>
+<div class="proof">
+<p><b>שאלה 1: האם T בלי n סגורה? ב-AND, תמיד כן.</b> כדי ש-T תיכשל, שני מספרים בה צריכים לתת בדיוק n. אבל AND של שני מספרים קטנים מ-n קטן מ-n.</p>
+<p><b>שאלה 2: האם T עם n סגורה?</b> זוגות בתוך T בסדר. זוג של n עם x מ-T נותן <span class="m">x AND n</span>. לכן T עם n סגורה בדיוק כאשר <b>לכל x ב-T, המספר <span class="m">x AND n</span> הוא 0 או נמצא ב-T</b>.</p>
+<p><b>מקרה 1: n חזקה של 2</b>, למשל <span class="m">8 = <span class="bin">1000</span></span>. לכל x קטן מ-8, <span class="m">x AND 8 = 0</span> (עובדה ב). תמיד בסדר. <b>פי 2.</b></p>
+<p><b>מקרה 2: n חזקה של 2 פחות 1</b>, למשל <span class="m">7 = <span class="bin">111</span></span>. כל הספרות של n הן 1, אז AND עם n לא מוחק כלום: <span class="m">x AND 7 = x</span>, שכבר ב-T. תמיד בסדר. <b>פי 2.</b></p>
+<p><b>מקרה 3: כל n אחר.</b> מתחת לספרה העליונה של n יש <b>גם 0 וגם 1</b>. (אילו היו רק אפסים, n היה חזקה של 2; אילו היו רק אחדות, n היה חזקה של 2 פחות 1.) נבנה x משני ביטים: אחד שבו ל-n יש 0, ואחד שבו ל-n יש 1, שניהם מתחת לספרה העליונה. למשל:</p>
+<ul>
+  <li><span class="m">n = 5 = <span class="bin">101</span></span>: ל-n יש 0 בביט 1 ו-1 בביט 0, אז <span class="m">x = 2 + 1 = 3</span>, ו-<span class="m">3 AND 5 = 1</span>.</li>
+  <li><span class="m">n = 6 = <span class="bin">110</span></span>: 0 בביט 0, 1 בביט 1, אז <span class="m">x = 1 + 2 = 3</span>, ו-<span class="m">3 AND 6 = 2</span>.</li>
+</ul>
+<p>x קטן מ-n (אין לו את הספרה העליונה). התוצאה <span class="m">x AND n</span> אינה 0 (הביט שבו ל-n יש 1 שורד), ואינה x (הביט שבו ל-n יש 0 נמחק). לכן הקבוצה <span class="m">{x}</span> סגורה בלוח הישן, אבל <span class="m">{x, n}</span> לא סגורה: התוצאה בלוח וחסרה. <b>פחות מפי 2.</b></p>
+<p><b>ולמה <span class="m">a(n) &gt; a(n−1)</span>?</b> כי כל T נותנת לפחות את עצמה (שאלה 1), ובנוסף <span class="m">{n}</span> לבדה תמיד סגורה ולא נספרה. <span class="qed">■</span></p>
+</div>
+<p><b>למה ההבדל מ-OR?</b> ב-OR, n חדש לא מפריע לאף אחד, אבל הוא יכול להיות "חסר" כתוצאה של שני מספרים ישנים. ב-AND זה הפוך: n אף פעם לא חסר, אבל כשמכניסים אותו הוא יכול לדרוש מספרים קטנים. ולכן גם המספרים המיוחדים שונים.</p>
+
+<h2 id="a4"><span class="ch">AND · פרק 4</span>הקשר למשפחות של קבוצות</h2>
+<p>כמו ב-OR: בלוח 1 עד <span class="m">2<sup>k</sup> − 1</span> המספרים הם כל הקבוצות הלא ריקות של k ביטים, ו-AND הוא <b>חיתוך</b>. קבוצה סגורה ל-AND היא משפחה שבה החיתוך של כל שתיים הוא ריק או נמצא במשפחה. אם מוסיפים לה את הקבוצה הריקה, היא נהיית "סגורה לחיתוך ומכילה את הריקה". את המשפחות האלה סופרת הסדרה <b>A102895</b>:</p>
+<div class="tablewrap"><table>
+  <tr><th>הלוח</th><td>1 עד 0</td><td>1 עד 1</td><td>1 עד 3</td><td>1 עד 7</td><td>1 עד 15</td><td>1 עד 31</td></tr>
+  <tr><th>A102895</th><td>1</td><td>2</td><td>8</td><td>90</td><td>4,542</td><td>2,747,402</td></tr>
+</table></div>
+<p>ואצלנו: <span class="m">a(3) = 8</span>, <span class="m">a(7) = 90</span>, <span class="m">a(15) = 4542</span>, בדיוק אותו דבר.</p>
+
+<h2 id="a5"><span class="ch">AND · פרק 5</span>ההפתעה: ב-n = 2<sup>k</sup> − 2, AND ו-OR נותנים אותו מספר</h2>
+<p>תסתכלו בטבלה ביסודות: ב-<span class="m">n = 6</span> שתי הסדרות נותנות 45. ב-<span class="m">n = 14</span> שתיהן נותנות 2,271. זה לא מקרה.</p>
+<p><b>הכלי: היפוך ספרות.</b> נקבע k (למשל k = 3), ולכל מספר x נהפוך את כל k הספרות שלו: 0 הופך ל-1 ו-1 הופך ל-0. בחשבון, זה <span class="m">2<sup>k</sup> − 1 − x</span>. עם k = 3:</p>
+<div class="tablewrap"><table>
+  <tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+  <tr><th>בבינארית</th><td class="bin">001</td><td class="bin">010</td><td class="bin">011</td><td class="bin">100</td><td class="bin">101</td><td class="bin">110</td></tr>
+  <tr><th>אחרי היפוך</th><td class="bin">110</td><td class="bin">101</td><td class="bin">100</td><td class="bin">011</td><td class="bin">010</td><td class="bin">001</td></tr>
+  <tr><th>המספר שמתקבל</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td></tr>
+</table></div>
+<p>שלוש עובדות על ההיפוך:</p>
+<ol>
+  <li><b>הוא מעביר את הלוח 1 עד 6 לעצמו.</b> (0 הופך ל-7 ו-7 הופך ל-0, ושניהם מחוץ ללוח.)</li>
+  <li><b>הוא הופך AND ל-OR.</b> "שתי הספרות 1" אחרי היפוך הופך ל"שתי הספרות 0", כלומר "אף אחת לא 1". לכן ההיפוך של <span class="m">x AND y</span> הוא <span class="m">(היפוך x) OR (היפוך y)</span>. דוגמה: <span class="m">3 AND 5 = 1</span>; ההיפוכים הם 4 ו-2, ו-<span class="m">4 OR 2 = 6</span>, שהוא ההיפוך של 1. ✓</li>
+  <li><b>"AND שווה 0" הופך ל-"OR שווה 7".</b> ושני המקרים האלה הם בדיוק "התוצאה מחוץ ללוח": ב-AND מדלגים על 0, וב-OR מדלגים על 7 (גדול מ-6).</li>
+</ol>
+<p>לכן אם הופכים את כל המספרים בקבוצה סגורה ל-AND, מקבלים קבוצה סגורה ל-OR, ולהפך. למשל <span class="m">{1, 3, 5}</span> סגורה ל-AND (<span class="m">3 AND 5 = 1</span>), וההיפוך שלה <span class="m">{6, 4, 2}</span> סגור ל-OR (<span class="m">4 OR 2 = 6</span>). זה זיווג מושלם, ולכן שתי הספירות שוות. ושתיהן שוות ל-A102894.</p>
+<p class="small">למה זה עובד רק ב-<span class="m">2<sup>k</sup> − 2</span>? כי רק שם ההיפוך מעביר את הלוח בדיוק לעצמו. בלוח 1 עד 5, למשל, ההיפוך של 1 הוא 6, שלא בלוח.</p>
+<div class="pnav"><div class="pnav-title">להמשיך לחלק הבא: <b>AND עם אפס</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">יסודות</button><button class="pbtn" data-go="or">סדרת ה-OR</button><button class="pbtn cur" data-go="and" aria-current="true">סדרת ה-AND</button><button class="pbtn next" data-go="andzero">AND עם אפס ←</button><button class="pbtn" data-go="xorpart">סדרת ה-XOR</button><button class="pbtn" data-go="compare">השוואה ומה חדש</button></div></div>
+</div>
+
+<!-- ============ AND WITH ZERO ============ -->
+<div class="part" id="andzero" hidden>
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> · אושרה בדצמבר 2026</p>
+<p class="field"><b>קבוצות סגורות ל-AND, כולל אפס</b> · תחום: קומבינטוריקה ספירתית ותורת הסדר והסריגים. דרך היפוך הספרות היא קשורה גם למשפחות סגורות לאיחוד.</p>
+<div class="toc"><a href="#z1">מה משתנה כשמכניסים את 0</a><a href="#z2">חלוקה לפי 0</a><a href="#z3">משפט ההכפלה</a><a href="#z4">נקודות המפגש</a></div>
+
+<h2 id="z1"><span class="ch">AND עם אפס · פרק 1</span>מה משתנה כשמכניסים את 0</h2>
+<p>בסדרת ה-AND (A402241) הלוח היה 1 עד n, ולכן כשה-AND של שני מספרים יצא 0, פשוט דילגנו עליו: 0 לא היה תושב בעיירה. בסדרה הזו עושים שינוי אחד קטן: <b>מכניסים את 0 ללוח</b>. הלוח הוא עכשיו 0 עד n.</p>
+<div class="thm"><b>הגדרה.</b> תת-קבוצה S של <span class="m">{0, 1, …, n}</span> נספרת אם לכל שני מספרים שונים x ו-y ב-S, גם <span class="m">x AND y</span> נמצא ב-S. <b>בלי שום יוצא מן הכלל</b>, גם כשהתוצאה היא 0.</div>
+<p><b>למה אין כאן יוצא מן הכלל?</b> כי התוצאה של AND אף פעם לא גדולה משני המספרים, אז היא תמיד בין 0 ל-n, כלומר תמיד בלוח. עכשיו כשגם 0 בלוח, אין שום תוצאה שיכולה "לברוח".</p>
+<p><b>דוגמה: n = 2.</b> ללוח <span class="m">{0, 1, 2}</span> יש 8 תת-קבוצות. נבדוק את הזוגות:</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>AND</th><th>מה זה דורש</th></tr>
+  <tr><td class="m">0, 1</td><td class="m">0</td><td>0, שכבר חלק מהזוג</td></tr>
+  <tr><td class="m">0, 2</td><td class="m">0</td><td>0, שכבר חלק מהזוג</td></tr>
+  <tr><td class="m">1, 2</td><td class="m">0</td><td><b>0 חייב להיות בקבוצה</b></td></tr>
+</table></div>
+<p>רק הקבוצה <span class="m">{1, 2}</span> נפסלת: <span class="m">1 AND 2 = 0</span>, ו-0 חסר. לכן <span class="m">a(2) = 7</span>. בסדרת ה-AND הרגילה, באותו n, היו רק 4, כי שם הלוח היה <span class="m">{1, 2}</span> בלבד.</p>
+<p>תחילת הסדרה (מ-<span class="m">n = 0</span>): <span class="mw">2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, …</span></p>
+<p class="small">ב-n = 0 הלוח הוא <span class="m">{0}</span> בלבד, ויש לו שתי תת-קבוצות: הריקה ו-<span class="m">{0}</span>. לכן הסדרה מתחילה ב-2 ולא ב-1.</p>
+
+<h2 id="z2"><span class="ch">AND עם אפס · פרק 2</span>חלוקה לפי 0</h2>
+<p>הדרך הכי טובה להבין את הסדרה היא לשאול על כל קבוצה: <b>האם 0 בפנים?</b></p>
+<p><b>קבוצות עם 0.</b> המספר 0 "מסדר" לבד את כל הדרישות שיוצאות 0: הוא כבר בפנים. וגם הוא עצמו לא יוצר דרישות חדשות, כי <span class="m">0 AND x = 0</span>. לכן קבוצה עם 0 נספרת בדיוק כאשר שאר המספרים שלה, בלי 0, סגורים לפי הכלל של סדרת ה-AND הרגילה (שבה מדלגים על 0). כלומר, מספר הקבוצות עם 0 הוא בדיוק <span class="m">A402241(n)</span>.</p>
+<p><b>קבוצות בלי 0.</b> כאן אסור שאף זוג ייתן 0, כי 0 חסר. כלומר כל שני מספרים בקבוצה חייבים לחלוק לפחות ביט דולק אחד, ובנוסף הקבוצה צריכה להיות סגורה ל-AND.</p>
+<p><b>דוגמה מלאה: n = 4.</b> נחלק לפי השאלה אם 4 בפנים (זה המהלך המשותף מהיסודות):</p>
+<ul>
+  <li><b>קבוצות בלי 4:</b> אלה בדיוק הקבוצות הנספרות של <span class="m">{0, 1, 2, 3}</span>, כלומר <span class="m">a(3) = 14</span>.</li>
+  <li><b>קבוצות עם 4:</b> <span class="m">4 = <span class="bin">100</span></span>, ולכל מספר קטן ממנו <span class="m">x AND 4 = 0</span>. אז כל מספר נוסף בקבוצה "דורש" את 0. יש שתי אפשרויות:
+    <ul>
+      <li>4 לבדו: <span class="m">{4}</span>. זו קבוצה אחת.</li>
+      <li>4 יחד עם 0, ועוד מספרים מ-1 עד 3 שסגורים לפי הכלל הרגיל. לפי מה שראינו למעלה, יש <span class="m">A402241(3) = 8</span> כאלה.</li>
+    </ul>
+  </li>
+</ul>
+<p>סך הכול <span class="m">14 + 1 + 8 = 23</span>, וזה <span class="m">a(4)</span>.</p>
+
+<h2 id="z3"><span class="ch">AND עם אפס · פרק 3</span>משפט ההכפלה: רק בחזקות של 2 פחות 1</h2>
+<div class="thm"><b>משפט.</b> עבור <span class="m">n ≥ 1</span>, <span class="m">a(n) = 2 · a(n−1)</span> בדיוק כאשר n הוא חזקה של 2 פחות 1 (<span class="mw">n = 1, 3, 7, 15, 31, …</span>). בכל מספר אחר, <span class="m">a(n−1) &lt; a(n) &lt; 2 · a(n−1)</span>.</div>
+<p>זה שונה מסדרת ה-AND הרגילה, שהכפילה גם בחזקות של 2. נראה למה בדיוק החזקות של 2 "נופלות" כשמכניסים את 0. שוב שתי השאלות מהיסודות:</p>
+<div class="proof">
+<p><b>שאלה 1: האם T בלי n עדיין בסדר? תמיד כן.</b> AND של שני מספרים קטנים מ-n קטן מ-n, אז אף זוג לא דורש את n.</p>
+<p><b>שאלה 2: האם T עם n בסדר?</b> צריך שלכל x ב-T, המספר <span class="m">x AND n</span> יהיה ב-T. <b>הפעם גם כשהוא 0.</b></p>
+<p><b>מקרה 1: n חזקה של 2 פחות 1</b>, למשל <span class="m">7 = <span class="bin">111</span></span>. כל הספרות של n הן 1, אז <span class="m">x AND n = x</span>, שכבר ב-T. תמיד בסדר. <b>פי 2.</b> ואכן <span class="m">a(3) = 14 = 2 · 7</span> ו-<span class="m">a(7) = 122 = 2 · 61</span>.</p>
+<p><b>מקרה 2: n חזקה של 2</b>, למשל <span class="m">4 = <span class="bin">100</span></span>. לכל x קטן ממנו, <span class="m">x AND n = 0</span>. בסדרת ה-AND הרגילה דילגנו על 0, אז זה היה בסדר תמיד. <b>כאן 0 הוא דרישה.</b> לכן T עם n בסדר רק אם 0 כבר ב-T, או ש-T ריקה. למשל <span class="m">T = {1}</span> סגורה, אבל <span class="m">{1, 4}</span> לא, כי <span class="m">1 AND 4 = 0</span> חסר. <b>פחות מפי 2.</b></p>
+<p><b>מקרה 3: כל n אחר.</b> בדיוק כמו בסדרת ה-AND: מתחת לספרה העליונה של n יש גם 0 וגם 1. בונים x מביט אחד שבו ל-n יש 0 ומביט אחד שבו ל-n יש 1. אז <span class="m">x AND n</span> אינו 0 ואינו x, ולכן <span class="m">{x}</span> סגורה אבל <span class="m">{x, n}</span> לא. <b>פחות מפי 2.</b></p>
+<p><b>ולמה <span class="m">a(n) &gt; a(n−1)</span>?</b> כל T נותנת לפחות את עצמה (שאלה 1), ובנוסף <span class="m">{n}</span> לבדה סגורה ולא נספרה. <span class="qed">■</span></p>
+</div>
+<p><b>במילה אחת:</b> בסדרת ה-AND הרגילה, החזקה של 2 הייתה "ידידותית" כי AND איתה נותן 0, ועל 0 דילגנו. כשמכניסים את 0 ללוח, ה-0 הזה הופך לדרישה, והחזקות של 2 מפסיקות להכפיל.</p>
+
+<h2 id="z4"><span class="ch">AND עם אפס · פרק 4</span>נקודות המפגש</h2>
+<p><b>בלוח 0 עד <span class="m">2<sup>k</sup> − 1</span></b> (<span class="mw">n = 1, 3, 7, 15, …</span>) המספרים הם <b>כל</b> הקבוצות של k ביטים, כולל הקבוצה הריקה (שהיא 0). AND הוא חיתוך, ולכן סופרים <b>משפחות של קבוצות שסגורות לחיתוך</b>, בלי שום הגבלה. זו בדיוק הסדרה A102897:</p>
+<div class="tablewrap"><table>
+  <tr><th>n</th><td>1</td><td>3</td><td>7</td><td>15</td></tr>
+  <tr><th>a(n)</th><td>4</td><td>14</td><td>122</td><td>4,960</td></tr>
+  <tr><th>A102897(k)</th><td>4</td><td>14</td><td>122</td><td>4,960</td></tr>
+</table></div>
+<p>ושימו לב: אלה בדיוק הערכים של סדרת ה-OR ב-<span class="m">n = 2<sup>k</sup></span>. היפוך הספרות (מסדרת ה-AND, פרק 5) הופך חיתוך לאיחוד, ולכן משפחות סגורות לחיתוך ומשפחות סגורות לאיחוד הן באותו מספר.</p>
+<p><b>בלוח 0 עד <span class="m">2<sup>k</sup> − 2</span></b> (<span class="mw">n = 2, 6, 14, …</span>) עובד שוב היפוך הספרות: הוא מעביר את <span class="m">{0, …, 2<sup>k</sup> − 2}</span> בדיוק ל-<span class="m">{1, …, 2<sup>k</sup> − 1}</span>, והופך AND ל-OR. לכן הספירה כאן שווה לסדרת ה-OR בלוח 1 עד <span class="m">2<sup>k</sup> − 1</span>, כלומר ל-A102896 (משפחות מור):</p>
+<div class="tablewrap"><table>
+  <tr><th>n</th><td>2</td><td>6</td><td>14</td></tr>
+  <tr><th>a(n)</th><td>7</td><td>61</td><td>2,480</td></tr>
+  <tr><th>סדרת ה-OR ב-<span class="m">2<sup>k</sup> − 1</span></th><td>7</td><td>61</td><td>2,480</td></tr>
+</table></div>
+<p><b>בלוח 0 עד <span class="m">2<sup>k</sup></span></b> עובד אותו פירוק כמו בדוגמה של n = 4: קבוצות בלי <span class="m">2<sup>k</sup></span> (זה A102897), ועוד <span class="m">{2<sup>k</sup>}</span> לבדה, ועוד קבוצות עם 0 ועם <span class="m">2<sup>k</sup></span> (זה A102895). לכן <span class="m">a(2<sup>k</sup>) = A102897(k) + A102895(k) + 1</span>. למשל <span class="m">a(4) = 14 + 8 + 1 = 23</span>.</p>
+<p><b>מה המשמעות:</b> הסדרה הזו קושרת את כל האחיות יחד. היא נשענת על A402241 (הקבוצות עם 0), ובנקודות המיוחדות היא פוגשת את הערכים של A402240. היא סוגרת את המשפחה: OR, AND, ו-AND עם אפס מכסות ביחד את כל הגרסאות הטבעיות של סגירות לאיחוד ולחיתוך.</p>
+<div class="pnav"><div class="pnav-title">להמשיך לחלק הבא: <b>סדרת ה-XOR</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">יסודות</button><button class="pbtn" data-go="or">סדרת ה-OR</button><button class="pbtn" data-go="and">סדרת ה-AND</button><button class="pbtn cur" data-go="andzero" aria-current="true">AND עם אפס</button><button class="pbtn next" data-go="xorpart">סדרת ה-XOR ←</button><button class="pbtn" data-go="compare">השוואה ומה חדש</button></div></div>
+</div>
+
+<!-- ============ XOR ============ -->
+<div class="part" id="xorpart" hidden>
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> · אושרה בנובמבר 2026</p>
+<p class="field"><b>קבוצות סגורות ל-XOR</b> · תחום: קומבינטוריקה ואלגברה לינארית מעל שדה סופי. בנקודות המיוחדות הסדרה סופרת תת-מרחבים וקטוריים של <span class="m">GF(2)<sup>k</sup></span>.</p>
+<div class="toc"><a href="#x3">ההגדרה ודוגמאות</a><a href="#x4">משפט ההכפלה</a><a href="#x5"><span class="m">n = 2<sup>k</sup> − 1</span></a><a href="#x6">הזזות</a><a href="#x7">הנוסחה הכללית</a></div>
+
+<h2 id="x3"><span class="ch">XOR · פרק 1</span>ההגדרה ודוגמאות</h2>
+<div class="thm"><b>הגדרה.</b> S סגורה ל-XOR אם לכל שני מספרים שונים x ו-y ב-S: אם <span class="m">x ⊕ y ≤ n</span>, אז <span class="m">x ⊕ y</span> נמצא ב-S.</div>
+<p><b>דוגמה 1:</b> הלוח 1 עד 5, הקבוצה <span class="m">{1, 4, 5}</span>.</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>XOR</th><th>בלוח (עד 5)?</th><th>בקבוצה?</th></tr>
+  <tr><td class="m">1, 4</td><td class="m">1 ⊕ 4 = 5</td><td>כן</td><td>כן ✓</td></tr>
+  <tr><td class="m">1, 5</td><td class="m">1 ⊕ 5 = 4</td><td>כן</td><td>כן ✓</td></tr>
+  <tr><td class="m">4, 5</td><td class="m">4 ⊕ 5 = 1</td><td>כן</td><td>כן ✓</td></tr>
+</table></div>
+<p>כל הזוגות עברו, אז <span class="m">{1, 4, 5}</span> <b>סגורה</b>.</p>
+<p><b>דוגמה 2:</b> אותו לוח, הקבוצה <span class="m">{2, 3}</span>.</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>XOR</th><th>בלוח (עד 5)?</th><th>בקבוצה?</th></tr>
+  <tr><td class="m">2, 3</td><td class="m">2 ⊕ 3 = 1</td><td>כן</td><td>לא ✗</td></tr>
+</table></div>
+<p>התוצאה 1 בלוח אבל חסרה, אז <span class="m">{2, 3}</span> <b>לא סגורה</b>. אם נוסיף לה את 1, נקבל את <span class="m">{1, 2, 3}</span>, שכן סגורה.</p>
+<p><b>דוגמה 3:</b> אותו לוח, הקבוצה <span class="m">{2, 4}</span>.</p>
+<div class="tablewrap"><table>
+  <tr><th>זוג</th><th>XOR</th><th>בלוח (עד 5)?</th><th>בקבוצה?</th></tr>
+  <tr><td class="m">2, 4</td><td class="m">2 ⊕ 4 = 6</td><td>לא</td><td>לא צריך לבדוק</td></tr>
+</table></div>
+<p>6 גדול מ-5, כלומר מחוץ ללוח. אין דרישה, אז <span class="m">{2, 4}</span> <b>סגורה</b>.</p>
+<p><b>שים לב:</b> אותה קבוצה בלוח גדול יותר כבר לא סגורה. בלוח 1 עד 6 התוצאה 6 כן בלוח, והיא חסרה ב-<span class="m">{2, 4}</span>. כלומר השאלה "האם סגורה?" תלויה גם בקבוצה וגם בגודל הלוח. זו בדיוק הסיבה שהסדרה מעניינת: כשהלוח גדל, יותר תוצאות נופלות בתוכו ומתחילות "לחייב".</p>
+<p>מבין 8 תת-הקבוצות של <span class="m">{1, 2, 3}</span>, שלוש לא סגורות ל-XOR: <span class="m">{1,2}</span>, <span class="m">{1,3}</span>, <span class="m">{2,3}</span>. לכן <span class="m">a(3) = 5</span>. בלוח 1 עד 5 יש 13 קבוצות סגורות:</p>
+<p class="mw">ריקה, {1}, {2}, {3}, {4}, {5}, {2,4}, {2,5}, {3,4}, {3,5}, {1,2,3}, {1,4,5}, {1,2,3,4,5}</p>
+<p><b>תחילת הסדרה</b> (מ-<span class="m">n = 0</span>): <span class="mw">1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, …</span></p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">בלוח 1 עד 6: האם <span class="m">{2, 4, 6}</span> סגורה ל-XOR? והאם <span class="m">{1, 6}</span>?</p><div class="a">שתיהן סגורות. ב-<span class="m">{2,4,6}</span> כל XOR נותן את המספר השלישי. ב-<span class="m">{1,6}</span> התוצאה <span class="m">1 ⊕ 6 = 7</span> מחוץ ללוח. (אפשר לבדוק במעבדה ביסודות.)</div></details>
+
+<h2 id="x4"><span class="ch">XOR · פרק 2</span>משפט ההכפלה</h2>
+<div class="thm"><b>משפט 1.</b> בסדרת ה-XOR, <span class="m">a(n) = 2 · a(n−1)</span> בדיוק כאשר n הוא חזקה של 2. בכל מספר אחר <span class="m">a(n) &lt; 2 · a(n−1)</span>.</div>
+<div class="figure"><div id="ratio1" style="width:100%;overflow-x:auto"></div><figcaption>היחס בין כל איבר לקודמו, n = 1 עד 32. כתום: n חזקה של 2.</figcaption></div>
+<div class="proof">
+<p>לפי המהלך המשותף ביסודות, <span class="m">a(n) ≤ 2 · a(n−1)</span>, וההכפלה מלאה בדיוק כששתי השאלות עונות "כן" לכל T.</p>
+<p><b>אם <span class="m">n = 2<sup>k</sup></span>, שתיהן "כן":</b></p>
+<ul>
+  <li><b>T בלי n סגורה:</b> כל המספרים ב-T קטנים מ-<span class="m">2<sup>k</sup></span>, אז לפי עובדה א ה-XOR שלהם <span class="m">≤ n−1</span>, ושם T כבר סגורה.</li>
+  <li><b>T עם n סגורה:</b> זוג עם n נותן <span class="m">n ⊕ x = n + x &gt; n</span> (עובדה ב), כלומר לא מחייב כלום.</li>
+</ul>
+<p><b>אם n אינו חזקה של 2, יש T שנכשלת.</b> נכתוב <span class="m">n = 2<sup>k</sup> + r</span>, כאשר <span class="m">2<sup>k</sup></span> היא החזקה הגדולה ביותר של 2 שלא עוברת את n, ו-<span class="m">1 ≤ r ≤ 2<sup>k</sup> − 1</span>. ניקח <span class="m">T = {2<sup>k</sup>, r}</span>:</p>
+<ul>
+  <li>עד n−1 היא סגורה: ה-XOR היחיד שלה הוא <span class="m">2<sup>k</sup> ⊕ r = n</span>, מחוץ ללוח.</li>
+  <li>עד n היא <b>לא</b> סגורה בלי n: התוצאה n כבר בלוח, וחסרה.</li>
+</ul>
+<p>לכן <span class="m">a(n) &lt; 2 · a(n−1)</span>. <span class="qed">■</span></p>
+</div>
+<p class="small"><b>מה לא הוכחנו:</b> ב-OR וב-AND הראינו גם ש-<span class="m">a(n) &gt; a(n−1)</span>. ב-XOR ההוכחה הזו לא עובדת, כי הוספת n יכולה לדרוש מספרים קטנים. בכל הנתונים שבדקנו (עד n = 255) הסדרה אכן עולה, אבל זו רק תצפית.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">עבור <span class="m">n = 6</span>, מהי הקבוצה T שנכשלת?</p><div class="a"><span class="m">6 = 4 + 2</span>, אז <span class="m">T = {4, 2}</span>. עד 5 היא סגורה (<span class="m">4 ⊕ 2 = 6</span> בחוץ). עד 6 היא לא סגורה, כי 6 בלוח וחסר.</div></details>
+
+<h2 id="x5"><span class="ch">XOR · פרק 3</span>מה קורה כש-<span class="m">n = 2<sup>k</sup> − 1</span></h2>
+<p>כאן נוסיף את 0. נקרא <b>קבוצה סגורה מלאה</b> (בספרים: "תת-מרחב") לקבוצה V של מספרים מ-0 עד <span class="m">2<sup>k</sup> − 1</span> שמכילה את 0, וסגורה ל-XOR בלי הסתייגות: לכל x ו-y ב-V, גם <span class="m">x ⊕ y</span> ב-V.</p>
+<p>כש-<span class="m">n = 2<sup>k</sup> − 1</span>, לפי עובדה א ה-XOR של שני מספרים בלוח הוא תמיד <span class="m">≤ n</span>. ההסתייגות לא חלה אף פעם, ולכן:</p>
+<div class="thm"><b>טענה.</b> S סגורה בלוח 1 עד <span class="m">2<sup>k</sup> − 1</span> בדיוק כאשר <span class="m">S ∪ {0}</span> היא קבוצה סגורה מלאה. לכן <span class="m">a(2<sup>k</sup> − 1)</span> שווה למספר הקבוצות הסגורות המלאות של k ביטים. ב-OEIS זו סדרה A006116: <span class="mw">1, 2, 5, 16, 67, 374, 2825, 29212, 417199</span>.</div>
+<p>הסיבה: ב-<span class="m">S ∪ {0}</span>, זוג עם 0 נותן <span class="m">x ⊕ 0 = x</span>, שכבר בפנים. <span class="m">x ⊕ x = 0</span> כבר בפנים. וזוגות שונים מ-S נותנים תוצאות ב-S.</p>
+<p>זו הגרסה של XOR לסיפור מ-OR ומ-AND: שם הנקודות המיוחדות היו משפחות סגורות לאיחוד או לחיתוך, וכאן הן תת-מרחבים. בדקתי את כל תשעת הערכים, עד <span class="m">a(255) = 417199</span>.</p>
+<h3>נספור בעצמנו עבור k = 3 (המספרים 0 עד 7)</h3>
+<ul>
+  <li>אם V מכילה, חוץ מ-0, שני מספרים a ו-b, היא מכילה גם את <span class="m">a ⊕ b</span>, כלומר לפחות 4 איברים.</li>
+  <li>אם יש בה ארבעה כאלה ועוד c, היא מכילה גם את <span class="m">c⊕a</span>, <span class="m">c⊕b</span>, <span class="m">c⊕a⊕b</span>, כלומר את כל 8.</li>
+</ul>
+<p>אז הגודל הוא 1, 2, 4 או 8:</p>
+<div class="tablewrap"><table>
+  <tr><th>גודל</th><th>איך סופרים</th><th>כמה</th></tr>
+  <tr><td>1</td><td>רק <span class="m">{0}</span></td><td>1</td></tr>
+  <tr><td>2</td><td><span class="m">{0, a}</span> לכל a מ-1 עד 7</td><td>7</td></tr>
+  <tr><td>4</td><td><span class="m">{0, a, b, a⊕b}</span>: <span class="m">7 · 6 = 42</span> בחירות של a, b בסדר. כל קבוצה נספרת 6 פעמים</td><td>7</td></tr>
+  <tr><td>8</td><td>כל המספרים</td><td>1</td></tr>
+</table></div>
+<p>סך הכול <span class="m">1 + 7 + 7 + 1 = 16</span>, וזה בדיוק <span class="m">a(7) = 16</span>. ✓</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">רשום את שבע הקבוצות הסגורות המלאות בגודל 4 עבור k = 3.</p><div class="a mw">{0,1,2,3}, {0,1,4,5}, {0,1,6,7}, {0,2,4,6}, {0,2,5,7}, {0,3,4,7}, {0,3,5,6}</div></details>
+
+<h2 id="x6"><span class="ch">XOR · פרק 4</span>הזזות של קבוצה סגורה מלאה</h2>
+<p>זה הכלי שמאפשר לחשב את <span class="m">a(n)</span> לכל n, ולא רק בנקודות המיוחדות. (ל-OR ול-AND אין כלי כזה, ולכן רק ל-XOR יש נוסחה.)</p>
+<div class="thm"><b>הגדרה.</b> ההזזה של V על ידי c (בספרים: "מחלקה") היא הקבוצה <span class="m">c ⊕ V</span>: כל המספרים <span class="m">c ⊕ v</span> עבור v ב-V.</div>
+<p>דוגמה עם <span class="m">V = {0, 2}</span>: <span class="m">0⊕V = {0,2}</span>, <span class="m">1⊕V = {1,3}</span>, <span class="m">2⊕V = {2,0}</span>, <span class="m">3⊕V = {3,1}</span>. יש בדיוק שתי הזזות שונות, והן מחלקות את 0 עד 3 לשני חלקים זרים. כך זה נראה לכל אחת מחמש הקבוצות הסגורות המלאות של 2 ביטים:</p>
+<div id="cosetpics" class="box"></div>
+<h3>העובדה המרכזית: ההזזות מחלקות את כל המספרים לחלקים זרים</h3>
+<ol>
+  <li><b>כל מספר c נמצא בהזזה שלו,</b> כי 0 ב-V ו-<span class="m">c ⊕ 0 = c</span>.</li>
+  <li><b>שתי הזזות זהות לגמרי או זרות לגמרי.</b> נוכיח: אם x ב-<span class="m">c ⊕ V</span>, אז <span class="m">c ⊕ V = x ⊕ V</span>. נכתוב <span class="m">x = c ⊕ w</span> עם w ב-V. אז <span class="m">x ⊕ V = c ⊕ (w ⊕ V)</span>. ו-<span class="m">w ⊕ V = V</span>: XOR עם w משאיר כל איבר בתוך V (סגירות), ומספרים שונים נותנים תוצאות שונות (ביטול), אז מקבלים את V בסדר אחר.</li>
+  <li><b>מה שנצטרך:</b> אם j ו-j' באותה הזזה, אז <span class="m">j ⊕ j'</span> ב-V, כי <span class="m">(c⊕v) ⊕ (c⊕v') = v ⊕ v'</span>. ואם j בהזזה ו-v ב-V, אז <span class="m">j ⊕ v</span> באותה הזזה.</li>
+</ol>
+
+<h2 id="x7"><span class="ch">XOR · פרק 5</span>הנוסחה הכללית</h2>
+<div class="thm"><b>משפט 2.</b> נכתוב <span class="m">n = 2<sup>k</sup> + m</span>, כאשר <span class="m">0 ≤ m ≤ 2<sup>k</sup> − 1</span>. אז <span class="m">a(n)</span> הוא הסכום, על כל הקבוצות הסגורות המלאות V של k ביטים, של: 1 ועוד מספר ההזזות של V שמכילות לפחות אחד מהמספרים <span class="m">0, 1, …, m</span>.</div>
+<p><b>הרעיון:</b> מחלקים כל קבוצה סגורה S לשני חלקים:</p>
+<ul>
+  <li><b>החלק הנמוך:</b> המספרים ב-S שקטנים מ-<span class="m">2<sup>k</sup></span>.</li>
+  <li><b>החלק הגבוה:</b> המספרים מ-<span class="m">2<sup>k</sup></span> ומעלה. כל אחד הוא <span class="m">2<sup>k</sup> + j</span> עם <span class="m">0 ≤ j ≤ m</span>, ונקרא ל-j "השארית" שלו.</li>
+</ul>
+<div class="proof">
+<p><b>שלב 1: החלק הנמוך עם 0 הוא קבוצה סגורה מלאה V.</b> שני מספרים נמוכים נותנים XOR נמוך (עובדה א), כלומר בלוח, ולכן ב-S.</p>
+<p><b>שלב 2: כל השאריות בהזזה אחת של V.</b> <span class="m">(2<sup>k</sup> + j) ⊕ (2<sup>k</sup> + j') = j ⊕ j'</span>, כי ביט k מתבטל. זה מספר נמוך ושונה מ-0, ולכן ב-V. אז כל השאריות באותה הזזה.</p>
+<p><b>שלב 3: אם יש מספר גבוה, השאריות הן כל ההזזה עד m.</b> אם <span class="m">2<sup>k</sup> + j</span> ב-S ו-v ב-V, ה-XOR הוא <span class="m">2<sup>k</sup> + (j ⊕ v)</span>. כש-<span class="m">j ⊕ v ≤ m</span> הוא בלוח, ולכן ב-S. כש-v עובר על V, <span class="m">j ⊕ v</span> עובר על כל ההזזה.</p>
+<p><b>שלב 4: הכיוון ההפוך.</b> כל בחירה של V, ואז "בלי חלק גבוה" או הזזה אחת שפוגשת את <span class="m">0…m</span>, נותנת קבוצה סגורה. נמוך עם נמוך: ב-V. גבוה עם גבוה: <span class="m">j ⊕ j'</span> ב-V. נמוך עם גבוה: השארית <span class="m">j ⊕ v</span> באותה הזזה, ואם היא <span class="m">≤ m</span> לקחנו אותה.</p>
+<p><b>שלב 5: ספירה.</b> החלק הנמוך קובע את V, והחלק הגבוה קובע את ההזזה (הזזות שונות זרות). לכל V: אפשרות אחת בלי חלק גבוה, ועוד אחת לכל הזזה שפוגשת את <span class="m">0…m</span>. <span class="qed">■</span></p>
+</div>
+<h3>דוגמה מלאה: n = 5</h3>
+<p><span class="m">5 = 4 + 1</span>, כלומר <span class="m">k = 2</span>, <span class="m">m = 1</span>. השאריות האפשריות 0 ו-1 הן המספרים הגבוהים 4 ו-5. מסגרת ירוקה מסמנת הזזה שמכילה 0 או 1.</p>
+<div id="n5table"></div>
+<p>הסכום <span class="m">3 + 2 + 3 + 3 + 2 = 13</span> הוא בדיוק <span class="m">a(5)</span>, והקבוצות בעמודה האחרונה הן בדיוק 13 הקבוצות מפרק 1.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">חשב בעזרת הנוסחה את <span class="m">a(4)</span> (כאן <span class="m">k = 2</span>, <span class="m">m = 0</span>).</p><div class="a">לכל V יש בדיוק הזזה אחת שמכילה את 0 (V עצמה), אז כל V תורם <span class="m">1 + 1 = 2</span>. יש 5 קבוצות V, ולכן <span class="m">a(4) = 10</span>. ✓</div></details>
+<p class="small">השמטתי נוסחה נוספת מהדף של גרוק ("משפט ד"), שדורשת צורה מדורגת של מטריצה ולא נחוצה להבנת הסדרה.</p>
+<div class="pnav"><div class="pnav-title">להמשיך לחלק הבא: <b>השוואה ומה חדש</b></div><div class="pnav-btns"><button class="pbtn" data-go="basics">יסודות</button><button class="pbtn" data-go="or">סדרת ה-OR</button><button class="pbtn" data-go="and">סדרת ה-AND</button><button class="pbtn" data-go="andzero">AND עם אפס</button><button class="pbtn cur" data-go="xorpart" aria-current="true">סדרת ה-XOR</button><button class="pbtn next" data-go="compare">השוואה ומה חדש ←</button></div></div>
+</div>
+
+<!-- ============ COMPARE ============ -->
+<div class="part" id="compare" hidden>
+<div class="toc"><a href="#c1">ארבע האחיות ביחד</a><a href="#x8">מה חדש כאן</a><a href="#c3">נוסחאות ושאלות פתוחות</a></div>
+
+<h2 id="c1"><span class="ch">השוואה · פרק 1</span>ארבע האחיות ביחד</h2>
+<div class="tablewrap"><table>
+  <tr><th></th><th>OR<br><span class="small">A402240</span></th><th>AND<br><span class="small">A402241</span></th><th>AND עם אפס<br><span class="small">A403076</span></th><th>XOR<br><span class="small">A402242</span></th></tr>
+  <tr><th>בשפת קבוצות של ביטים</th><td>איחוד</td><td>חיתוך</td><td>חיתוך</td><td>הפרש סימטרי</td></tr>
+  <tr><th>מתי "התוצאה מחוץ ללוח"</th><td>גדולה מ-n</td><td>שווה 0</td><td>אף פעם (0 בלוח)</td><td>גדולה מ-n</td></tr>
+  <tr><th><span class="m">a(3)</span></th><td>7</td><td>8</td><td>14</td><td>5</td></tr>
+  <tr><th><span class="m">a(7)</span></th><td>61</td><td>90</td><td>122</td><td>16</td></tr>
+  <tr><th><span class="m">a(15)</span></th><td>2,480</td><td>4,542</td><td>4,960</td><td>67</td></tr>
+  <tr><th>מתי בדיוק פי 2</th><td>חזקות של 2</td><td>חזקות של 2, וחזקות של 2 פחות 1</td><td>חזקות של 2 פחות 1</td><td>חזקות של 2</td></tr>
+  <tr><th>ב-<span class="m">n = 2<sup>k</sup> − 1</span></th><td>A102896 (משפחות מור)</td><td>A102895</td><td>A102897</td><td>A006116 (תת-מרחבים)</td></tr>
+  <tr><th>ב-<span class="m">n = 2<sup>k</sup> − 2</span></th><td>A102894</td><td>A102894 (שווה ל-OR)</td><td>A102896</td><td>אין</td></tr>
+  <tr><th>ב-<span class="m">n = 2<sup>k</sup></span></th><td>A102897</td><td>פי 2 מ-A102895</td><td>A102897 + A102895 + 1</td><td>פי 2 מ-A006116</td></tr>
+  <tr><th>נוסחה לכל n</th><td>אין</td><td>אין</td><td>אין</td><td>יש (נוסחת ההזזות)</td></tr>
+  <tr><th>קצב גידול</th><td>מהיר</td><td>מהיר</td><td>מהיר</td><td>איטי מאוד</td></tr>
+</table></div>
+<h3>למה XOR גדלה לאט כל כך?</h3>
+<p>ב-<span class="m">n = 100</span> יש רק 28,090 קבוצות סגורות ל-XOR, ובלוח 1 עד 15 רק 67, לעומת 2,480 ב-OR. הסיבה היא שב-XOR דרישה אחת גוררת עוד דרישות. ב-OR, התוצאה תמיד גדולה משני המספרים, ולכן הרבה תוצאות "בורחות" מעל n ולא דורשות כלום. ב-XOR התוצאה יכולה להיות גם קטנה, כמו <span class="m">4 ⊕ 5 = 1</span>, והיא כמעט תמיד בלוח. כל זוג חדש מוסיף מספר, שיוצר זוגות חדשים, וכן הלאה. בסוף, כמעט כל קבוצה סגורה ל-XOR היא "כמעט תת-מרחב", ותת-מרחבים הם נדירים.</p>
+<h3>מה משותף לכולן</h3>
+<ul>
+  <li><b>אותו מהלך:</b> בכולן מוסיפים את n ושואלים את אותן שתי שאלות. שלוש מהן מכפילות בחזקות של 2; AND עם אפס מכפילה רק בחזקות של 2 פחות 1.</li>
+  <li><b>אותו מבנה:</b> בנקודות <span class="m">n = 2<sup>k</sup> − 1</span> כולן פוגשות סדרה קלאסית, כי שם המספרים בלוח הם בדיוק כל הקבוצות הלא ריקות של k ביטים.</li>
+  <li><b>גשר:</b> כל אחת מהן ממלאת את ה-n שבין הנקודות המפורסמות.</li>
+</ul>
+
+<h2 id="x8"><span class="ch">השוואה · פרק 2</span>מה חדש כאן</h2>
+<h3>מה היה ידוע קודם</h3>
+<p>הנקודות המיוחדות ידועות מזמן: A102896, A102895, A102894, A102897 ו-A006116 נמצאות ב-OEIS כבר שנים, וחלקן חושבו במאמרים מחקריים.</p>
+<h3>מה עשינו</h3>
+<p>שאלנו את אותה שאלה <b>לכל גודל של לוח</b>, גם ללוחות "שבורים" כמו 1 עד 5 או 1 עד 10, שבהם תוצאה יכולה "לקפוץ החוצה" מהלוח. כך מתקבלות סדרות חדשות. ארבע מהן אושרו ונכנסו ל-OEIS: <a href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a>, <a href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a> ו-<a href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a> בנובמבר 2026, ו-<a href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a> בדצמבר 2026.</p>
+<h3>הפאנץ'</h3>
+<ul>
+  <li><b>שלוש פעולות פשוטות, שלושה עולמות מוכרים.</b> OR מוביל למשפחות מור, שחשובות בלוגיקה ובמדעי המחשב. AND מוביל למשפחות סגורות לחיתוך. XOR מוביל לתת-מרחבים מאלגברה לינארית. ההגדרה שלנו מחברת את שלושתם במסגרת אחת, עם אותו מהלך הוכחה.</li>
+  <li><b>הפתעה קטנה:</b> ב-<span class="m">n = 2<sup>k</sup> − 2</span>, סדרות ה-AND וה-OR שוות בדיוק, בגלל היפוך הספרות. ואותו היפוך מחבר גם את AND עם אפס לסדרת ה-OR.</li>
+  <li><b>הבדל אמיתי:</b> ל-XOR יש נוסחה לכל n, ול-OR אפילו הנקודות המיוחדות קשות כל כך שאחרי <span class="m">a(127)</span> אף אחד לא יודע להמשיך.</li>
+</ul>
+<h3>בכנות</h3>
+<p>אין כאן גילוי מתמטי גדול. המבנים (משפחות סגורות לאיחוד, תת-מרחבים) מוכרים מזמן, וההוכחות קצרות. החידוש הוא "המספור" שלהם דרך מספרים רגילים, ומה שיוצא באמצע. הערך הוא בהשלמת הקטלוג ובחיבור בין סדרות קיימות, ועורכי OEIS אישרו את כל ארבע הסדרות.</p>
+<p><b>למה התנאי "התוצאה בלוח" (≤ n)?</b> זה אותו תנאי כמו בסדרות קיימות, למשל A326080 (אותו רעיון עם חיבור). בלי התנאי, כמעט שום קבוצה לא עוברת, והספירה הופכת לשאלה אחרת. ברשומה של A402240 כתוב גם מה יוצא בלי התנאי: הספירה עוברת דרך A326875.</p>
+
+<h2 id="c3"><span class="ch">השוואה · פרק 3</span>נוסחאות ושאלות פתוחות</h2>
+<h3>האם יש נוסחה שמחשבת כל איבר?</h3>
+<ul>
+  <li><b>XOR: כן, במובן מסוים.</b> נוסחת ההזזות מחשבת את <span class="m">a(n)</span> לכל n, בלי לבדוק את כל תת-הקבוצות. במקום לעבור על <span class="m">2<sup>255</sup></span> קבוצות (מספר עם 77 ספרות) כדי לחשב את <span class="m">a(255)</span>, עוברים רק על 29,212 הקבוצות הסגורות המלאות של 7 ביטים, וזה לוקח שניות. זו לא נוסחה שמציבים בה מספר ומקבלים תשובה ביד, אבל במחשב היא מהירה.</li>
+  <li><b>OR, AND ו-AND עם אפס: לא.</b> מחשבים במחשב, ובלוחות גדולים זה נהיה בלתי אפשרי. ב-OR, כבר <span class="m">a(255)</span> לא ידוע לאף אחד.</li>
+</ul>
+<h3>שאלות פתוחות</h3>
+<ul>
+  <li><b>קצב הגידול</b> של OR ושל AND עבור n כללי. בנקודות המיוחדות ידוע שהוא מהיר מאוד; בין הנקודות לא מצאתי תשובה.</li>
+  <li><b>נוסחה לקפיצות:</b> יש לנו נוסחה מדויקת רק להכפלה. כמה בדיוק גדל <span class="m">a(n)</span> ב-n אחרים? לא ידוע.</li>
+  <li><b>האם סדרת ה-XOR תמיד עולה?</b> בנתונים כן, אבל אין הוכחה.</li>
+</ul>
+<div class="pnav"><div class="pnav-title">זה החלק האחרון. לחזרה לחלק אחר:</div><div class="pnav-btns"><button class="pbtn" data-go="basics">יסודות</button><button class="pbtn" data-go="or">סדרת ה-OR</button><button class="pbtn" data-go="and">סדרת ה-AND</button><button class="pbtn" data-go="andzero">AND עם אפס</button><button class="pbtn" data-go="xorpart">סדרת ה-XOR</button><button class="pbtn cur" data-go="compare" aria-current="true">השוואה ומה חדש</button></div></div>
+</div>
+</section>
+
+<!-- ===================== SEQUENCE 3: NO SQUARE PRODUCT ===================== -->
+<section class="tab" id="squares" role="tabpanel" aria-labelledby="t-squares" hidden>
+<p class="oeisref pending">הוגשה ל-OEIS בדצמבר 2026 · ממתינה לאישור</p>
+<p class="field"><b>קבוצות חסרות מכפלה ריבועית</b> · תחום: תורת המספרים (תורת מספרים קומבינטורית), יחד עם אלגברה לינארית מעל GF(2) ותורת המטרואידים, וקשר לתורת מספרים חישובית דרך פירוק לגורמים (פרק 10).</p>
+<div class="intro">
+  <p><b>מה צריך לדעת קודם:</b> כפל, ומה זה מספר ראשוני. בפרק 4 יש קשר ל-XOR מהלשונית "משפחת הסגירות", אבל אפשר להבין הכול גם בלעדיו.</p>
+  <div class="toc"><a href="#q1">ריבועים וראשוניים</a><a href="#q2">מה סופרים</a><a href="#q3">ספירה ביד</a><a href="#q4">התווית</a><a href="#q5">מספר חדש על הלוח</a><a href="#q6">שלושת החוקים</a><a href="#q7">כמה אפשר לבחור</a><a href="#q8">מה חדש כאן</a><a href="#q9">אלגברה לינארית</a><a href="#q10">פירוק לגורמים</a><a href="#q11">איך מחשבים</a></div>
+</div>
+
+<h2 id="q1"><span class="ch">פרק 1</span>ריבועים ופירוק לראשוניים</h2>
+<p><b>ריבוע שלם</b> הוא מספר שלם כפול עצמו: <span class="mw">1, 4, 9, 16, 25, 36, 49, …</span>. בלוח 1 עד n יש <span class="m">⌊√n⌋</span> ריבועים, כלומר השורש של n מעוגל למטה. למשל בלוח 1 עד 10 יש שלושה: 1, 4, 9.</p>
+<p><b>מספר ראשוני</b> הוא מספר גדול מ-1 שמתחלק רק ב-1 ובעצמו: <span class="mw">2, 3, 5, 7, 11, 13, …</span>. את מספר הראשוניים עד n מסמנים <span class="m">π(n)</span> (זה לא המספר פאי, רק אותה אות). למשל <span class="m">π(10) = 4</span>.</p>
+<p><b>פירוק לראשוניים:</b> כל מספר גדול מ-1 הוא מכפלה של ראשוניים, ויש רק דרך אחת לכתוב אותו כך (עד כדי סדר):</p>
+<ul>
+  <li><span class="m">12 = 2 · 2 · 3</span>: ה-2 מופיע פעמיים, ה-3 פעם אחת.</li>
+  <li><span class="m">36 = 2 · 2 · 3 · 3</span>: כל אחד פעמיים.</li>
+  <li><span class="m">8 = 2 · 2 · 2</span>: ה-2 מופיע שלוש פעמים.</li>
+</ul>
+<div class="thm"><b>עובדת המפתח.</b> מספר הוא ריבוע <b>בדיוק כאשר</b> כל ראשוני מופיע בפירוק שלו מספר <b>זוגי</b> של פעמים.</div>
+<div class="proof"><p>אם כל ראשוני מופיע מספר זוגי של פעמים, מחלקים כל זוג לשני צדדים: חצי מהראשוניים הולך ל-m וחצי ל-m השני, ומקבלים <span class="m">m · m</span>. למשל <span class="m">36 = (2·3) · (2·3)</span>.</p>
+<p>בכיוון השני: אם המספר הוא <span class="m">m · m</span>, וראשוני מופיע ב-m בדיוק t פעמים, אז במכפלה הוא מופיע <span class="m">2t</span> פעמים, וזה זוגי. <span class="qed">■</span></p></div>
+<p>לכן 36 ריבוע (<span class="m">6 · 6</span>), ו-12 לא, כי ה-3 מופיע בו פעם אחת.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">האם <span class="m">2·2·2·3·3·3</span> ריבוע? ו-<span class="m">2·2·5·5·7·7</span>?</p><div class="a">הראשון לא: ה-2 מופיע שלוש פעמים (זה 216). השני כן: כל ראשוני פעמיים, וזה <span class="m">70²</span>.</div></details>
+
+<h2 id="q2"><span class="ch">פרק 2</span>מה סופרים</h2>
+<div class="thm"><b>הגדרה.</b> קבוצה של מספרים נקראת <b>טובה</b> אם אין בה אף תת-קבוצה לא ריקה שמכפלת האיברים שלה היא ריבוע. אחרת היא <b>רעה</b>.<br><span class="m">s(n)</span> הוא מספר תת-הקבוצות הטובות של 1 עד n, כולל הקבוצה הריקה. זו הסדרה. (בחרנו באות s בשביל "square", ריבוע.)</div>
+<div class="box"><p><b>איך קוראים את הסימון.</b> <span class="m">s(n)</span> הוא <b>לא</b> כפל. האות s היא שם הסדרה, והמספר בסוגריים אומר באיזה לוח מדובר: <span class="m">s(6) = 14</span> פירושו "בלוח 1 עד 6 יש 14 קבוצות טובות". ו-<span class="m">s(n−1)</span> הוא האיבר הקודם.</p></div>
+<ul>
+  <li><b><span class="m">{1}</span> רעה</b>, כי <span class="m">1 = 1 · 1</span>. מאותה סיבה כל ריבוע (4, 9, 16, …) פוסל לבדו כל קבוצה שהוא נמצא בה.</li>
+  <li><b><span class="m">{2, 8}</span> רעה</b>, כי <span class="m">2 · 8 = 16 = 4²</span>.</li>
+  <li><b><span class="m">{2, 3, 6}</span> רעה</b>, כי <span class="m">2 · 3 · 6 = 36 = 6²</span>. שימו לב: אף זוג מתוכה לא נותן ריבוע (<span class="mw">6, 12, 18</span>). רק שלושתם יחד.</li>
+  <li><b><span class="m">{2, 3, 5}</span> טובה:</b> המכפלות של כל תת-הקבוצות הן <span class="mw">2, 3, 5, 6, 10, 15, 30</span>, ואף אחת אינה ריבוע.</li>
+  <li><b>הקבוצה הריקה טובה</b>, כי אין בה תת-קבוצה לא ריקה בכלל.</li>
+</ul>
+<p>הדוגמה <span class="m">{2, 3, 6}</span> מראה שלא מספיק לבדוק זוגות. צריך לבדוק כל תת-קבוצה, בכל גודל. בקבוצה של 10 מספרים יש 1023 תת-קבוצות כאלה. בהמשך נראה דרך הרבה יותר חכמה.</p>
+
+<div class="lab-panel" aria-label="בודק קבוצה טובה">
+  <div class="lab-title">מעבדה: בנה קבוצה מתוך 1 עד 30</div>
+  <div class="chips" id="qchips"></div>
+  <div id="qstatus" class="status"></div>
+  <div class="small" id="qdetail"></div>
+</div>
+
+<h2 id="q3"><span class="ch">פרק 3</span>ספירה ביד</h2>
+<ul>
+  <li><b>n = 0:</b> אין מספרים, רק הקבוצה הריקה. <span class="m">s(0) = 1</span>.</li>
+  <li><b>n = 1:</b> המספר היחיד הוא 1, והוא ריבוע. <span class="m">s(1) = 1</span>.</li>
+  <li><b>n = 2:</b> רק 2 שימושי: <span class="m">{}</span>, <span class="m">{2}</span>. <span class="m">s(2) = 2</span>.</li>
+  <li><b>n = 3:</b> 2 ו-3, וכל ארבע הקבוצות טובות (המכפלות 2, 3, 6). <span class="m">s(3) = 4</span>.</li>
+  <li><b>n = 4:</b> 4 ריבוע, ולא מוסיף כלום. <span class="m">s(4) = 4</span>.</li>
+  <li><b>n = 5:</b> 5 ראשוני, ואף מספר קודם לא מתחלק בו, אז הוא לא יכול להשתתף בשום ריבוע. מוסיפים אותו לכל קבוצה או לא: <span class="m">s(5) = 8</span>.</li>
+  <li><b>n = 6:</b> משתמשים ב-<span class="mw">2, 3, 5, 6</span>, ויש <span class="m">2<sup>4</sup> = 16</span> קבוצות. רעות רק <span class="m">{2,3,6}</span> ו-<span class="m">{2,3,5,6}</span>. <span class="m">s(6) = 14</span>.</li>
+  <li><b>n = 7:</b> 7 ראשוני, כמו 5. <span class="m">s(7) = 28</span>.</li>
+  <li><b>n = 8:</b> <span class="m">8 = 2·2·2</span>. זה הצעד המעניין, ונחזור אליו בפרק 5. <span class="m">s(8) = 40</span>.</li>
+  <li><b>n = 9:</b> 9 ריבוע. <span class="m">s(9) = 40</span>.</li>
+</ul>
+<p><b>הסדרה מתחילה כך</b> (מ-<span class="m">n = 0</span>): <span class="mw">1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, 184, 368, 600, 912, 912, …</span></p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">בלי לחשב: למה <span class="m">s(16) = s(15)</span>, ולמה <span class="m">s(17) = 2 · s(16)</span>?</p><div class="a">16 ריבוע, ולכן אסור תמיד. 17 ראשוני, ואף מספר קטן ממנו לא מתחלק ב-17, ולכן אפשר להוסיף אותו לכל קבוצה טובה. בפרק 6 נוכיח את זה באופן כללי.</div></details>
+
+<h2 id="q4"><span class="ch">פרק 4</span>הרעיון המרכזי: התווית</h2>
+<p>כדי לדעת אם מכפלה היא ריבוע, לא צריך את המכפלה עצמה. מספיק לדעת אילו ראשוניים מופיעים בה מספר <b>אי-זוגי</b> של פעמים.</p>
+<div class="thm"><b>הגדרה.</b> <b>התווית</b> של מספר היא רשימת הראשוניים שמופיעים בפירוק שלו מספר אי-זוגי של פעמים.</div>
+<div class="tablewrap"><table>
+  <tr><th>מספר</th><th>פירוק</th><th>תווית</th></tr>
+  <tr><td>2</td><td class="mw">2</td><td class="mw">{2}</td></tr>
+  <tr><td>6</td><td class="mw">2 · 3</td><td class="mw">{2, 3}</td></tr>
+  <tr><td>8</td><td class="mw">2 · 2 · 2</td><td class="mw">{2}</td></tr>
+  <tr><td>12</td><td class="mw">2 · 2 · 3</td><td class="mw">{3}</td></tr>
+  <tr><td>18</td><td class="mw">2 · 3 · 3</td><td class="mw">{2}</td></tr>
+  <tr><td>4</td><td class="mw">2 · 2</td><td>ריקה</td></tr>
+</table></div>
+<p>לפי פרק 1: <b>מספר הוא ריבוע בדיוק כאשר התווית שלו ריקה.</b> בתמונה: כל שורה היא מספר, כל עמודה ראשוני, ומשבצת צבועה אומרת שהראשוני מופיע במספר מספר אי-זוגי של פעמים. השורות הריקות הן בדיוק הריבועים.</p>
+<div class="figure"><div id="qgrid" style="width:100%;overflow-x:auto"></div><figcaption>התוויות של 1 עד 30. שורה ריקה = ריבוע (1, 4, 9, 16, 25). שורות זהות, כמו 2, 8 ו-18, הן מספרים "מאותו סוג".</figcaption></div>
+<h3>מה קורה בכפל: קיזוז</h3>
+<p>כשכופלים מספרים, מחברים את מספר הפעמים שכל ראשוני מופיע. אם הסכום זוגי או אי-זוגי תלוי רק בזוגיות של כל מחובר. לכן:</p>
+<div class="thm"><b>חוק הקיזוז.</b> התווית של מכפלה מתקבלת מהתוויות של הגורמים כך: ראשוני שמופיע במספר <b>זוגי</b> של תוויות נעלם, וראשוני שמופיע במספר <b>אי-זוגי</b> של תוויות נשאר.</div>
+<ul>
+  <li><span class="m">2 · 8</span>: התוויות <span class="m">{2}</span> ו-<span class="m">{2}</span>. ה-2 מופיע פעמיים ונעלם. התווית ריקה, ו-16 ריבוע.</li>
+  <li><span class="m">2 · 3 · 6</span>: התוויות <span class="m">{2}</span>, <span class="m">{3}</span>, <span class="m">{2, 3}</span>. כל ראשוני פעמיים, הכול מתקזז, ו-36 ריבוע.</li>
+</ul>
+<div class="box"><p><b>אותו דבר כמו XOR.</b> אם כותבים כל תווית כשורה של 0 ו-1, כמו בתמונה, הקיזוז הוא בדיוק ה-XOR מהלשונית "משפחת הסגירות": בכל עמודה סופרים אחדות, זוגי נותן 0 ואי-זוגי נותן 1. ההבדל היחיד הוא שכאן העמודות הן ראשוניים, ושם הן ביטים.</p></div>
+<div class="thm"><b>ניסוח מחדש.</b> קבוצה היא טובה בדיוק כאשר אי אפשר לבחור ממנה תת-קבוצה לא ריקה שהתוויות שלה מתקזזות לגמרי.</div>
+<p>עוד מילה אחת לפרקים הבאים: תווית X <b>ניתנת לבנייה</b> מקבוצה G אם יש תת-קבוצה של G (גם ריקה, שנותנת תווית ריקה) שהתוויות שלה מתקזזות ל-X.</p>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">מה התווית של <span class="m">2 · 6 · 10 · 15</span>? האם המכפלה ריבוע?</p><div class="a">התוויות <span class="m">{2}, {2,3}, {2,5}, {3,5}</span>. ה-2 מופיע שלוש פעמים ונשאר, ה-3 וה-5 פעמיים ונעלמים. התווית <span class="m">{2}</span>, ולכן לא ריבוע. ואכן <span class="m">1800 = 2 · 30²</span>.</div></details>
+
+<h2 id="q5"><span class="ch">פרק 5</span>מה קורה כשמוסיפים מספר חדש</h2>
+<div class="thm"><b>למה 1.</b> תהי G קבוצה טובה של מספרים קטנים מ-n. אז G עם n טובה <b>בדיוק כאשר</b> התווית של n <b>לא</b> ניתנת לבנייה מ-G.</div>
+<div class="proof"><p><b>אם התווית של n ניתנת לבנייה:</b> יש תת-קבוצה T של G שהתוויות שלה מתקזזות לתווית של n. אז ב-T עם n התווית של n מופיעה פעמיים ומתקזזת לגמרי. המכפלה היא ריבוע, והקבוצה רעה.</p>
+<p><b>אם G עם n רעה:</b> יש בה תת-קבוצה לא ריקה R שמכפלתה ריבוע. R חייבת להכיל את n, אחרת היא כולה בתוך G, ו-G טובה. מוציאים את n מ-R ומקבלים חלק של G שהתוויות שלו מתקזזות בדיוק לתווית של n. <span class="qed">■</span></p></div>
+<p><b>מסקנה: נוסחת הספירה.</b> כל קבוצה טובה של 1 עד n היא קבוצה טובה של 1 עד n−1, עם n או בלי. בלי n: <span class="m">s(n−1)</span> קבוצות. עם n: רק הקבוצות ש"מקבלות" את n. לכן</p>
+<div class="disp">s(n) = s(n−1) + E(n)</div>
+<p>כש-<span class="m">E(n)</span> הוא מספר הקבוצות הטובות של 1 עד n−1 שאפשר להוסיף להן את n. תמיד <span class="m">0 ≤ E(n) ≤ s(n−1)</span>.</p>
+<h3>הדוגמה של n = 8</h3>
+<p>התווית של 8 היא <span class="m">{2}</span>. נעבור על 14 הקבוצות הטובות של <span class="m">{2, 3, 5, 6}</span> (ה-7 חופשי, נחזור אליו בסוף):</p>
+<div class="tablewrap"><table>
+  <tr><th>הקבוצות</th><th>כמה</th><th>אפשר להוסיף 8?</th></tr>
+  <tr><td class="mw">{2}, {2,3}, {2,5}, {2,6}, {2,3,5}, {2,5,6}</td><td>6</td><td>לא: בונים <span class="m">{2}</span> מה-2 עצמו (<span class="m">2 · 8 = 16</span>)</td></tr>
+  <tr><td class="mw">{3,6}, {3,5,6}</td><td>2</td><td>לא: <span class="m">3 · 6 = 18</span> נותן <span class="m">{2}</span> (<span class="m">3 · 6 · 8 = 144 = 12²</span>)</td></tr>
+  <tr><td class="mw">{}, {3}, {5}, {6}, {3,5}, {5,6}</td><td>6</td><td>כן</td></tr>
+</table></div>
+<p>6 קבוצות מקבלות את 8, וכל אחת עם 7 או בלי: <span class="m">E(8) = 12</span>, ולכן <span class="m">s(8) = 28 + 12 = 40</span>.</p>
+
+<h2 id="q6"><span class="ch">פרק 6</span>שלושת החוקים</h2>
+<div class="thm"><b>משפט 1.</b> לכל <span class="m">n ≥ 1</span> קורה בדיוק אחד מאלה:
+<ul><li>n ריבוע: <span class="m">s(n) = s(n−1)</span>. הסדרה <b>עומדת</b>.</li>
+<li>n ראשוני: <span class="m">s(n) = 2 · s(n−1)</span>. הסדרה <b>מכפילה</b>.</li>
+<li>כל מספר אחר: <span class="m">s(n−1) &lt; s(n) &lt; 2 · s(n−1)</span>. משהו <b>באמצע</b>.</li></ul></div>
+<div class="figure"><div id="qratio" style="width:100%;overflow-x:auto"></div><figcaption>היחס <span class="m">s(n) / s(n−1)</span>, n = 1 עד 40. ירוק: ראשוני, ושם העמודה מגיעה בדיוק ל-2. אדום: ריבוע, ושם היחס הוא בדיוק 1 (העמודה "ריקה"). כחול: כל השאר, תמיד בין 1 ל-2.</figcaption></div>
+<p><b>ריבוע.</b> התווית שלו ריקה, וריקה תמיד ניתנת לבנייה (מהבחירה הריקה). לכן אף קבוצה לא מקבלת אותו: <span class="m">E(n) = 0</span>.</p>
+<p><b>לא ריבוע.</b> לפחות הקבוצה הריקה מקבלת אותו, כי ממנה בונים רק את התווית הריקה. לכן <span class="m">s(n) &gt; s(n−1)</span>.</p>
+<p><b>ראשוני p.</b> אף מספר קטן מ-p לא מתחלק ב-p, ולכן p לא מופיע באף תווית קודמת, וגם לא בשום קיזוז שלהן. התווית <span class="m">{p}</span> לעולם לא נבנית, וכל קבוצה מקבלת את p: <span class="m">E(p) = s(p−1)</span>.</p>
+<p><b>מורכב שאינו ריבוע.</b> כאן צריך להראות שיש <b>לפחות קבוצה אחת</b> שלא מקבלת את n. שני צעדים:</p>
+<div class="proof">
+<p><b>צעד א: התווית של n נבנית ממספרים קטנים ממנו.</b> מוציאים מ-n את כל הזוגות של ראשוניים: <span class="m">n = s · m²</span>, כש-s בלי ראשוני כפול. אם <span class="m">m &gt; 1</span>, ל-s יש אותה תווית, ו-s קטן מ-n (למשל ל-18 ול-2 יש אותה תווית). אם <span class="m">m = 1</span>, n הוא מכפלה של ראשוניים שונים, לפחות שניים, וכל אחד מהם קטן מ-n. התווית של n היא הקיזוז של התוויות שלהם (למשל <span class="m">{2,3}</span> של 6 נבנית מ-2 ומ-3).</p>
+<p><b>צעד ב: קבוצה "מלאה" בונה הכול.</b> ניקח קבוצה טובה G של 1 עד n−1 שאי אפשר להוסיף לה אף מספר (קיימת תמיד: מתחילים מהריקה ומוסיפים כל עוד אפשר). לכל מספר k קטן מ-n, אם k ב-G, התווית שלו נבנית מ-<span class="m">{k}</span>. אם k לא ב-G, אז לפי למה 1 התווית שלו נבנית מ-G (אחרת היינו יכולים להוסיף אותו). ואם כל התוויות של המספרים הקטנים נבנות מ-G, גם כל קיזוז שלהן נבנה מ-G.</p>
+<p>משני הצעדים: התווית של n נבנית מ-G, ולכן G לא מקבלת את n. <span class="m">E(n) &lt; s(n−1)</span>. <span class="qed">■</span></p></div>
+<div class="box"><p><b>השוואה לשלשות הפיתגוריות.</b> שם היו שני מצבים: הכפלה מלאה, או פחות. כאן יש שלושה, וכל מספר "מודיע" מראש לאיזה מהם הוא שייך: ראשוני מכפיל, ריבוע עוצר, ושאר המספרים באמצע.</p></div>
+<details class="ex"><summary>בדוק את עצמך</summary><p class="q">בלי מחשב: מה היחס בין <span class="m">s(25)</span> ל-<span class="m">s(24)</span>? ובין <span class="m">s(29)</span> ל-<span class="m">s(28)</span>?</p><div class="a">25 ריבוע, אז הם שווים (שניהם 35552). 29 ראשוני, אז <span class="m">s(29) = 2 · 87552 = 175104</span>.</div></details>
+
+<h2 id="q7"><span class="ch">פרק 7</span>כמה מספרים אפשר לבחור, וכמה גדולה הסדרה</h2>
+<div class="thm"><b>משפט 2.</b> בקבוצה טובה של 1 עד n יש לכל היותר <span class="m">π(n)</span> מספרים, כמספר הראשוניים עד n. וכל קבוצה טובה שאי אפשר להגדיל מכילה <b>בדיוק</b> <span class="m">π(n)</span>.</div>
+<div class="proof"><p>כל תווית היא רשימה של ראשוניים עד n. כל ראשוני בפנים או בחוץ, ולכן יש <span class="m">2<sup>π(n)</sup></span> תוויות אפשריות.</p>
+<p>בקבוצה טובה G עם g מספרים יש <span class="m">2<sup>g</sup></span> תת-קבוצות, וכל אחת נותנת תווית. <b>שתי תת-קבוצות שונות נותנות תוויות שונות:</b> אם שתיים נותנות אותה תווית, ניקח את המספרים שנמצאים בדיוק באחת מהן. המספרים המשותפים מופיעים פעמיים ומתקזזים, וכך גם שתי התוויות השוות. נשארת תת-קבוצה לא ריקה שהתוויות שלה מתקזזות לגמרי, בסתירה לכך ש-G טובה.</p>
+<p>לכן <span class="m">2<sup>g</sup> ≤ 2<sup>π(n)</sup></span>, כלומר <span class="m">g ≤ π(n)</span> (עיקרון שובך היונים). ואם אי אפשר להגדיל את G, לפי צעד ב בפרק 6 בונים ממנה את התווית של כל ראשוני, ולכן את כל <span class="m">2<sup>π(n)</sup></span> התוויות. אז <span class="m">g = π(n)</span>. <span class="qed">■</span></p></div>
+<p><b>דוגמה:</b> בלוח 1 עד 10 יש ארבעה ראשוניים, ולכן הקבוצות הטובות הגדולות ביותר הן בנות 4 מספרים. לפי גודל: 1 ריקה, 7 בודדים, 20 זוגות, 26 שלשות ו-12 רביעיות. יחד 66.</p>
+<h3>חסמים</h3>
+<ul>
+  <li><b>מלמטה:</b> כל קבוצה של ראשוניים טובה, כי התוויות שלהם <span class="m">{2}, {3}, {5}, …</span> לא יכולות להתקזז. לכן <span class="m">s(n) ≥ 2<sup>π(n)</sup></span>.</li>
+  <li><b>מלמעלה:</b> קבוצה טובה לא מכילה ריבועים, ולכן <span class="m">s(n) ≤ 2<sup>n − ⌊√n⌋</sup></span>.</li>
+</ul>
+<div class="tablewrap"><table>
+  <tr><th>n</th><th>החסם התחתון, <span class="m">2<sup>π(n)</sup></span></th><th>האמת, <span class="m">s(n)</span></th><th>החסם העליון</th></tr>
+  <tr><td>10</td><td>16</td><td><b>66</b></td><td>128</td></tr>
+  <tr><td>20</td><td>256</td><td><b>5,936</b></td><td>65,536</td></tr>
+  <tr><td>30</td><td>1,024</td><td><b>230,400</b></td><td>33,554,432</td></tr>
+  <tr><td>40</td><td>4,096</td><td><b>8,477,760</b></td><td>17,179,869,184</td></tr>
+</table></div>
+<p>האמת רחוקה משני החסמים. איך בדיוק היא גדלה זו שאלה פתוחה.</p>
+<h3>הראשוניים הגדולים חופשיים</h3>
+<p>ראשוני p שגדול מ-<span class="m">n/2</span> הוא המספר היחיד בלוח שמתחלק ב-p (הכפולה הבאה, 2p, כבר מחוץ ללוח). לכן, כמו בפרק 6, אפשר תמיד להוסיף אותו או לא, וכל ראשוני כזה מכפיל את הספירה. מכאן ש-<span class="m">s(n)</span> מתחלק ב-<span class="m">2</span> בחזקת מספר הראשוניים בין <span class="m">n/2</span> ל-n. למשל <span class="m">s(7) = 28 = 4 · 7</span>, בגלל 5 ו-7.</p>
+
+<h2 id="q8"><span class="ch">השורה התחתונה</span>מה חדש כאן</h2>
+<h3>מה היה ידוע</h3>
+<p>ב-OEIS יש סדרות קרובות: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> סופרת תת-קבוצות בלי ריבועים (החסם העליון שלנו), ו-<a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> ו-<a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> סופרות קבוצות "בלתי תלויות כפלית", שאלה דומה עם כללים אחרים (פרק 9). הספירה עצמה, כמה קבוצות בלי מכפלה ריבועית יש בלוח 1 עד n, לא נמצאה שם, גם לא בווריאציות.</p>
+<h3>הפואנטה</h3>
+<ul>
+  <li><b>הסדרה "מקשיבה" לראשוניים ולריבועים.</b> ראשוני מכפיל, ריבוע עוצר, וכל השאר באמצע. אפשר לקרוא את הראשוניים ואת הריבועים ישר מהגרף בפרק 6.</li>
+  <li><b>π(n) מופיע מעצמו.</b> השאלה מדברת רק על ריבועים, ובכל זאת הגודל של כל קבוצה טובה מלאה הוא בדיוק מספר הראשוניים עד n.</li>
+  <li><b>קשר אמיתי לפירוק לגורמים.</b> האלגוריתמים המהירים לפירוק מספרים גדולים מחפשים בדיוק קבוצה "רעה" (פרק 10). הסדרה סופרת את הקבוצות שבהן אין מה למצוא.</li>
+</ul>
+<h3>בכנות</h3>
+<p>אין כאן תגלית מתמטית גדולה. המבנה (קבוצות בלתי תלויות מעל GF(2), פרק 9) מוכר, וההוכחות קצרות. מה שחדש הוא הספירה, וחוקים פשוטים ויפים שמסבירים אותה.</p>
+<h3>יש נוסחה לכל איבר?</h3>
+<p>לא. אין נוסחה שמציבים בה n. משפט 1 והחסמים מתארים את הסדרה, והאיברים עצמם מחושבים בתוכנית (פרק 11).</p>
+<h3>שאלות פתוחות</h3>
+<ul>
+  <li><b>קצב הגדילה:</b> בין <span class="m">2<sup>π(n)</sup></span> ל-<span class="m">2<sup>n − ⌊√n⌋</sup></span> יש פער עצום. איפה בדיוק נמצאת <span class="m">s(n)</span>?</li>
+  <li><b>מספר הקבוצות המלאות</b> (הבסיסים, פרק 9): <span class="mw">1, 1, 1, 1, 1, 1, 3, 3, 5, 5, 12, 12, 19, …</span>. לפי החיפוש שנעשה לפני ההגשה, גם היא לא נמצאת ב-OEIS.</li>
+</ul>
+<div class="box"><p>פרקים 9 עד 11 הם הרחבות. אפשר להבין את הסדרה בלעדיהם, אבל כל אחד עונה על שאלה טבעית.</p></div>
+
+<h2 id="q9"><span class="ch">פרק 9 · הרחבה</span>השפה של אלגברה לינארית</h2>
+<p><b>GF(2)</b> הוא עולם עם שני מספרים בלבד, 0 ו-1, שבו <span class="m">1 + 1 = 0</span>. <b>וקטור</b> מעל GF(2) הוא שורה של 0 ו-1, וחיבור וקטורים נעשה מקום-מקום. זה בדיוק XOR.</p>
+<p>התווית של מספר היא וקטור כזה: שורה בתמונה של פרק 4. וחוק הקיזוז אומר: <b>כפל של מספרים הוא חיבור של הווקטורים שלהם.</b></p>
+<ul>
+  <li>קבוצת וקטורים <b>תלויה לינארית</b> אם יש תת-קבוצה לא ריקה שסכומה אפס. זה בדיוק "רעה".</li>
+  <li>"ניתנת לבנייה" היא ה-<b>span</b>, הפרישה.</li>
+  <li>קבוצה טובה שאי אפשר להגדיל היא <b>בסיס</b>, ומשפט 2 הוא העובדה שלכל בסיס של מרחב ממימד d יש בדיוק d איברים. כאן <span class="m">d = π(n)</span>.</li>
+</ul>
+<p>במילים של מתמטיקאים: <span class="m">s(n)</span> הוא מספר הקבוצות הבלתי תלויות של <b>מטרואיד בינארי</b>, זה שמוגדר על ידי הווקטורים של 1 עד n.</p>
+<h3>ההבדל מ-A307998</h3>
+<p>שם שואלים על תלות "כפלית", מעל המספרים הרציונליים: הווקטור של מספר הוא <b>כל</b> החזקות, לא רק הזוגיות שלהן. למשל <span class="m">12 = 2² · 3</span> הוא <span class="m">(2, 1)</span>, ולא <span class="m">(0, 1)</span>. ההבדלים:</p>
+<ul>
+  <li>שם 4 מותר (<span class="m">(2)</span> אינו אפס), וכאן הוא ריבוע ואסור.</li>
+  <li><span class="m">{2, 18}</span> בלתי תלויה שם, אבל רעה כאן, כי <span class="m">2 · 18 = 36</span>.</li>
+</ul>
+<p>לכן הסדרות נפרדות כבר ב-<span class="m">n = 4</span>: כאן 4, ושם 6.</p>
+
+<h2 id="q10"><span class="ch">פרק 10 · הרחבה</span>איך ריבועים עוזרים לפרק מספרים</h2>
+<p>הרעיון הזה עומד מאחורי האלגוריתמים המהירים ביותר לפירוק מספרים גדולים לגורמים (Dixon, נפת הריבועים של Pomerance, ונפת שדה המספרים). נראה אותו על דוגמה קטנה ומפורסמת: לפרק את <span class="m">N = 1649</span>.</p>
+<p>הסימון <span class="m">a ≡ b</span> פירושו "אותה שארית בחלוקה ב-1649".</p>
+<ol>
+  <li>מעלים בריבוע מספרים קצת מעל <span class="m">√1649 ≈ 40.6</span>, ומסתכלים על השארית:<br><span class="m">41² = 1681 ≡ 32 = 2<sup>5</sup></span>, תווית <span class="m">{2}</span>.<br><span class="m">43² = 1849 ≡ 200 = 2<sup>3</sup> · 5<sup>2</sup></span>, תווית <span class="m">{2}</span>.</li>
+  <li><b>מחפשים קבוצה "רעה"</b> של שאריות, כזו שהתוויות שלה מתקזזות. כאן <span class="m">{2}</span> ו-<span class="m">{2}</span> מתקזזות, ולכן <span class="m">32 · 200 = 6400 = 80²</span>.</li>
+  <li>מכאן <span class="m">(41 · 43)² ≡ 80²</span>. ו-<span class="m">41 · 43 = 1763 ≡ 114</span>, כלומר <span class="m">114² ≡ 80²</span>.</li>
+  <li>לכן 1649 מחלק את <span class="m">114² − 80²</span> = <span class="m">(114 − 80)(114 + 80)</span> = <span class="m">34 · 194</span>. המחלק המשותף הגדול ביותר של 34 ו-1649 הוא 17, וקיבלנו <span class="m">1649 = 17 · 97</span>.</li>
+</ol>
+<p>במספרים אמיתיים יש אלפי שאריות, ומוצאים את הקבוצה הרעה באלגברה לינארית מעל GF(2), כמו בפרק 9. <b>הסדרה שלנו סופרת את הצד ההפוך:</b> כמה קבוצות יש שבהן אין שום צירוף כזה.</p>
+<p>שאלה קרובה, שנחקרה לעומק: אם בוחרים מספרים אקראיים, כמה צריך לבחור עד שבטוח יש ביניהם תת-קבוצה עם מכפלה ריבועית? Pomerance שאל אותה ב-1994, ו-Croot, Granville, Pemantle ו-Tetali ענו עליה ב-2012. הם לא סופרים במדויק את הקבוצות הטובות, וזה מה שהסדרה עושה.</p>
+
+<h2 id="q11"><span class="ch">פרק 11 · הרחבה</span>איך מחשבים את האיברים</h2>
+<p><b>הדרך הנאיבית:</b> לעבור על כל <span class="m">2<sup>n</sup></span> תת-הקבוצות. ב-<span class="m">n = 40</span> זה כבר טריליון, וזה לא אפשרי.</p>
+<p><b>רעיון ראשון:</b> עוברים על המספרים אחד אחד. לפי למה 1, כדי לדעת אם אפשר להוסיף מספר, צריך לדעת רק <b>מה אפשר לבנות</b> מהקבוצה, לא מה בדיוק יש בה. לכן שומרים טבלה: "מה אפשר לבנות" ← "כמה קבוצות". קבוצות עם אותה שורה בטבלה מתנהגות אותו דבר מכאן והלאה.</p>
+<p><b>רעיון שני, ששומר את הטבלה קטנה:</b> מעבדים את המספרים לפי הראשוני הגדול ביותר בתווית, מהגדול לקטן. כשמסיימים ראשוני, אף מספר שנשאר לא מכיל אותו, ולכן אפשר "לשכוח" אותו מהטבלה. ככה הטבלה תלויה רק בראשוניים הקטנים.</p>
+<p>התוצאה: אפילו <span class="m">s(300)</span> מחושב בפחות משנייה. בנוסף, האיברים נבדקו בספירה ישירה של כל תת-הקבוצות עבור n קטנים, והחוקים של פרקים 6 ו-7 נבדקו על כל האיברים.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const pad=(x,w)=>x.toString(2).padStart(w,'0');
+
+  /* ---------- tabs ---------- */
+  const tabs=[...document.querySelectorAll('nav.tabs button')];
+  function show(id,push){
+    tabs.forEach(b=>b.setAttribute('aria-selected',b.getAttribute('aria-controls')===id?'true':'false'));
+    document.querySelectorAll('section.tab').forEach(s=>s.hidden=(s.id!==id));
+    if(push){try{history.replaceState(null,'','#'+id);}catch(e){}}
+    window.scrollTo({top:0});
+  }
+  tabs.forEach(b=>b.addEventListener('click',()=>show(b.getAttribute('aria-controls'),true)));
+  const sectionOf=h=>{const el=document.getElementById(h);if(!el)return null;const s=el.closest('section.tab');return s?s.id:null;};
+  const h0=(location.hash||'').slice(1);
+  if(h0){const s=sectionOf(h0);if(s){show(s,false);const el=document.getElementById(h0);if(el&&el.tagName!=='SECTION')setTimeout(()=>el.scrollIntoView(),0);}}
+  const partBtns=[...document.querySelectorAll('nav.subtabs button')];
+  function showPart(id){partBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===id?'true':'false'));document.querySelectorAll('.part').forEach(p=>p.hidden=(p.id!==id));}
+  function setH(){const t=document.querySelector('nav.tabs'),u=document.querySelector('nav.subtabs');if(t)document.documentElement.style.setProperty('--tabsH',t.offsetHeight+'px');if(u)document.documentElement.style.setProperty('--subH',u.offsetHeight+'px');}
+  setH();window.addEventListener('resize',setH);
+  function goPart(id){showPart(id);try{history.replaceState(null,'','#'+id);}catch(e){}const pt=document.getElementById(id);if(!pt)return;setH();
+    const t=document.querySelector('nav.tabs'),u=document.querySelector('nav.subtabs');const off=(t?t.offsetHeight:0)+(u?u.offsetHeight:0)+8;
+    window.scrollTo({top:Math.max(0,pt.getBoundingClientRect().top+window.scrollY-off)});}
+  partBtns.forEach(b=>b.addEventListener('click',()=>goPart(b.dataset.part)));
+  document.querySelectorAll('.pbtn').forEach(b=>b.addEventListener('click',()=>{if(!b.classList.contains('cur'))goPart(b.dataset.go);}));
+  if(h0){const el=document.getElementById(h0);const pt=el&&el.closest('.part');if(pt){showPart(pt.id);if(el!==pt)setTimeout(()=>el.scrollIntoView(),0);}}
+  document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const el=document.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({behavior:'smooth'});}));
+
+  /* ---------- bit diagrams ---------- */
+  function bitsRow(x,w,label){
+    let h='<div class="xorgrid" style="grid-template-columns:auto repeat('+w+',38px)">';
+    h+='<div class="lab">'+label+'</div>';
+    for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  function placeValues(x,w){
+    let h='<div class="xorgrid" style="grid-template-columns:repeat('+w+',38px)">';
+    for(let i=w-1;i>=0;i--) h+='<div class="bitlabel">'+(1<<i)+'</div>';
+    for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  function xorStack(nums,w){
+    const cols='grid-template-columns:auto repeat('+w+',38px)';
+    let h='<div class="xorgrid" style="'+cols+'">';
+    nums.forEach((x,i)=>{h+='<div class="lab">'+(i? '⊕ ':'')+x+'</div>';for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';});
+    h+='<div class="sep"></div>';
+    const r=nums.reduce((a,b)=>a^b,0);
+    h+='<div class="lab">= '+r+'</div>';for(const c of pad(r,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';
+    return h+'</div>';
+  }
+  $('#bin13').innerHTML=placeValues(13,4);
+  const OPS={or:{f:(a,b)=>a|b,sym:'OR',name:'OR'},and:{f:(a,b)=>a&b,sym:'AND',name:'AND'},xor:{f:(a,b)=>a^b,sym:'⊕',name:'XOR'}};
+  function opStack(a,b,w,op){
+    const o=OPS[op];let h='<div class="xorgrid" style="grid-template-columns:auto repeat('+w+',34px)">';
+    [[a,''],[b,o.sym+' ']].forEach(([x,pre])=>{h+='<div class="lab">'+pre+x+'</div>';for(const c of pad(x,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'" style="width:34px;height:34px">'+c+'</div>';});
+    h+='<div class="sep"></div>';const r=o.f(a,b);
+    h+='<div class="lab">= '+r+'</div>';for(const c of pad(r,w)) h+='<div class="bitcell'+(c==='1'?' on':'')+'" style="width:34px;height:34px">'+c+'</div>';
+    return h+'</div>';
+  }
+  function opsRow(a,b){const w=Math.max(1,Math.max(a,b,a|b).toString(2).length);return '<div class="opsrow">'+['or','and','xor'].map(op=>'<div class="opbox"><div class="optitle">'+OPS[op].name+'</div>'+opStack(a,b,w,op)+'</div>').join('')+'</div>';}
+  $('#ops53').innerHTML=opsRow(5,3);
+  (function(){const w=3;let h='<div class="xorgrid" style="grid-template-columns:auto repeat(3,38px)"><div class="lab"></div>';
+    for(let i=w-1;i>=0;i--)h+='<div class="bitlabel">ביט '+i+'</div>';
+    [['5',5],['6',6],['OR → 7',7],['AND → 4',4],['XOR → 3',3]].forEach(([lab,x],k)=>{if(k===2)h+='<div class="sep"></div>';h+='<div class="lab">'+lab+'</div>';for(const c of pad(x,w))h+='<div class="bitcell'+(c==='1'?' on':'')+'">'+c+'</div>';});
+    $('#setview').innerHTML=h+'</div>';})();
+  
+  function calc(){
+    let a=Math.max(0,Math.min(63,parseInt($('#xa').value)||0)), b=Math.max(0,Math.min(63,parseInt($('#xb').value)||0));
+    $('#xcalc').innerHTML=opsRow(a,b)+'<div class="small">בחיבור רגיל, לשם השוואה: <span class="m">'+a+' + '+b+' = '+(a+b)+'</span></div>';
+  }
+  $('#xa').addEventListener('input',calc);$('#xb').addEventListener('input',calc);calc();
+  (function(){let h='<tr><th>⊕</th>';for(let j=0;j<8;j++)h+='<th>'+j+'</th>';h+='</tr>';
+    for(let i=0;i<8;i++){h+='<tr><th>'+i+'</th>';for(let j=0;j<8;j++){const v=i^j;h+='<td'+(v===0?' style="background:var(--bit-soft);font-weight:700"':'')+'>'+v+'</td>';}h+='</tr>';}
+    $('#xortable').innerHTML=h;})();
+
+  /* ---------- closure lab (seq 1) ---------- */
+  const A1=[1,2,4,5,10,13,15,16,32,43,51,56,61,64,66,67,134,185,225,254,281,300,314,323,339,350,358,363,368,371,373,374,748];
+  const AOR=[1,2,4,7,14,25,45,61,122,222,406,573,1054,1530,2271,2480,4960,9187,17066,25116,46762];
+  const AAND=[1,2,4,8,16,28,45,90,180,296,450,739,1068,1596,2271,4542,9084,15384,23900,36581,53861];
+  const SEQ={or:AOR,and:AAND,xor:A1};
+  const cn=$('#cn');for(let n=3;n<=10;n++){const o=document.createElement('option');o.value=n;o.textContent=n;if(n===5)o.selected=true;cn.appendChild(o);}
+  let cS=new Set([1,4]);
+  function cRender(){
+    const n=+cn.value;[...cS].forEach(x=>{if(x>n)cS.delete(x);});
+    const box=$('#cchips');box.innerHTML='';
+    for(let x=1;x<=n;x++){const b=document.createElement('button');b.className='chip';b.textContent=x;b.setAttribute('aria-pressed',cS.has(x)?'true':'false');
+      b.addEventListener('click',()=>{cS.has(x)?cS.delete(x):cS.add(x);cRender();});box.appendChild(b);}
+    const op=$('#cop').value,o=OPS[op];
+    const S=[...cS].sort((a,b)=>a-b);let bad=null;
+    outer:for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const z=o.f(S[i],S[j]);if(z>=1&&z<=n&&!cS.has(z)){bad=[S[i],S[j],z];break outer;}}
+    const st=$('#cstatus');
+    const setTxt=S.length?'{'+S.join(', ')+'}':'הקבוצה הריקה';
+    if(bad){st.className='status no';st.innerHTML='<span class="mw">'+setTxt+'</span> לא סגורה ל-'+o.name+': <span class="m">'+bad[0]+' '+o.sym+' '+bad[1]+' = '+bad[2]+'</span>, וזה בלוח אבל לא בקבוצה.';}
+    else{st.className='status ok';st.innerHTML='<span class="mw">'+setTxt+'</span> סגורה ל-'+o.name+'.';}
+    $('#ccount').innerHTML='בלוח 1 עד '+n+' יש בסך הכול <span class="m">'+SEQ[op][n]+'</span> קבוצות סגורות ל-'+o.name+'.';
+  }
+  cn.addEventListener('change',cRender);$('#cop').addEventListener('change',cRender);cRender();
+
+  /* ---------- ratio charts ---------- */
+  function ratioChart(el,data,hl,hlColor,nmax){
+    const W=Math.max(560,nmax*17+60),H=200,L=40,B=30,T=12,R=10;
+    const y=v=>H-B-(v-1)*(H-B-T); // range 1..2
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img">';
+    [1,1.5,2].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11">'+v+'</text>';});
+    const bw=(W-L-R)/nmax;
+    for(let n=1;n<=nmax;n++){const r=data[n]/data[n-1];const x=L+(n-1)*bw+2;const hh=y(1)-y(r);
+      const isH=hl(n);
+      s+='<rect x="'+x+'" y="'+y(r)+'" width="'+(bw-4)+'" height="'+Math.max(0,hh)+'" fill="'+(isH?hlColor:'var(--accent)')+'" opacity="'+(isH?1:.55)+'"><title>n='+n+': '+r.toFixed(3)+'</title></rect>';
+      if(n%2===1||nmax<=20) s+='<text x="'+(x+(bw-4)/2)+'" y="'+(H-B+14)+'" text-anchor="middle" font-size="10">'+n+'</text>';}
+    s+='<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end" font-size="11">n</text></svg>';
+    el.innerHTML=s;
+  }
+  ratioChart($('#ratio1'),A1,n=>(n&(n-1))===0,'var(--bit)',32);
+  ratioChart($('#ratioOr'),AOR,n=>(n&(n-1))===0,'var(--bit)',20);
+  ratioChart($('#ratioAnd'),AAND,n=>(n&(n-1))===0||(n&(n+1))===0,'var(--bit)',20);
+  const P3=[1,2,4,8,16,28,56,112,224,448,784,1568,3136,5600,11200,19936,39872,72256,144512,289024,523136,1046272,2092544,4185088,8370176,13515776,24449024,48898048,97796096,176023552,318977024,637954048,1275908096,2551816192,4579262464,8143237120,16286474240,30140555264];
+  const hyp=new Set();for(let z=1;z<=40;z++)for(let x=1;x<z;x++){const y2=z*z-x*x,y=Math.round(Math.sqrt(y2));if(y*y===y2&&x<y)hyp.add(z);}
+  ratioChart($('#ratio3'),P3,n=>hyp.has(n),'var(--bad)',37);
+
+  /* ---------- coset pictures (seq 1) ---------- */
+  const Vs=[[0],[0,1],[0,2],[0,3],[0,1,2,3]];
+  function cosets(V){const seen=new Set(),out=[];for(let c=0;c<4;c++){if(seen.has(c))continue;const C=V.map(v=>c^v).sort((a,b)=>a-b);C.forEach(x=>seen.add(x));out.push(C);}return out;}
+  (function(){let h='';Vs.forEach(V=>{h+='<div class="cosetrow"><span class="mw" style="min-width:7.5em">V = {'+V.join(',')+'}</span>';
+    cosets(V).forEach((C,i)=>{h+='<span class="cset">'+C.map(x=>'<span class="chip static c'+i+'" style="display:grid;place-items:center">'+x+'</span>').join('')+'</span>';});h+='</div>';});
+    $('#cosetpics').innerHTML=h+'<div class="small">כל צבע הוא הזזה אחת. בכל שורה, ההזזות מכסות את 0 עד 3 בלי חפיפה.</div>';})();
+  (function(){
+    let h='<div class="tablewrap"><table><tr><th>V</th><th>ההזזות</th><th>1 + מספר המסומנות</th><th>הקבוצות הסגורות שמתקבלות</th></tr>';
+    let total=0;
+    Vs.forEach(V=>{const Cs=cosets(V);const low=V.filter(v=>v>0);
+      const hits=Cs.filter(C=>C.some(x=>x<=1));const cnt=1+hits.length;total+=cnt;
+      const sets=['{'+low.join(',')+'}'];
+      hits.forEach(C=>{const hi=C.filter(x=>x<=1).map(x=>4+x);sets.push('{'+low.concat(hi).join(',')+'}');});
+      h+='<tr><td class="mw">{'+V.join(',')+'}</td><td><div class="row" style="justify-content:center;gap:6px">'+Cs.map((C,i)=>'<span class="cset '+(C.some(x=>x<=1)?'hit':'miss')+'">'+C.map(x=>'<span class="chip static c'+i+'" style="display:grid;place-items:center">'+x+'</span>').join('')+'</span>').join('')+'</div></td><td>'+cnt+'</td><td class="mw">'+sets.map(s=>s==='{}'?'ריקה':s).join(', ')+'</td></tr>';});
+    h+='<tr><th colspan="2">סך הכול</th><th>'+total+'</th><th></th></tr></table></div>';
+    $('#n5table').innerHTML=h;})();
+
+  /* ---------- no-square-product sequence ---------- */
+  (function(){
+    const QP=[2,3,5,7,11,13,17,19,23,29];
+    const lab=k=>{let v=0,m=k;QP.forEach((p,i)=>{let e=0;while(m%p===0){m/=p;e++;}if(e&1)v|=1<<i;});return v;};
+    const labTxt=v=>{const a=QP.filter((p,i)=>v>>i&1);return a.length?'{'+a.join(', ')+'}':'ריקה';};
+    const Q=[1,1,2,4,4,8,14,28,40,40,66,132,184,368,600,912,912,1824,2256,4512,5936,8864,14112,28224,35552,35552,56256,67440,87552,175104,230400,460800,526464,752448,1175328,1586784,1586784,3173568,4948128,7037952,8477760];
+    const isSq=n=>Math.round(Math.sqrt(n))**2===n;
+    const isPr=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};
+    /* label grid */
+    const g=$('#qgrid');
+    if(g){const P=QP.slice(0,8);let h='<div class="qg" style="grid-template-columns:3em repeat('+P.length+',minmax(26px,34px))"><div></div>';
+      P.forEach(p=>h+='<div class="qh">'+p+'</div>');
+      for(let k=1;k<=20;k++){const v=lab(k);h+='<div class="qn'+(v?'':' sq')+'">'+k+'</div>';P.forEach((p,i)=>h+='<div class="qc'+(v>>i&1?' on':'')+'"></div>');}
+      g.innerHTML=h+'</div>';}
+    /* ratio chart */
+    const r=$('#qratio');
+    if(r){const nmax=40,W=nmax*17+60,H=200,L=40,B=30,T=12,R=10,y=v=>H-B-(v-1)*(H-B-T),bw=(W-L-R)/nmax;
+      let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="היחס s(n)/s(n−1) עבור n מ-1 עד 40">';
+      [1,1.5,2].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11">'+v+'</text>';});
+      for(let n=1;n<=nmax;n++){const q=Q[n]/Q[n-1],x=L+(n-1)*bw+2,c=isSq(n)?'var(--bad)':isPr(n)?'var(--good)':'var(--accent)';
+        const hh=Math.max(isSq(n)?4:0,y(1)-y(q));
+        s+='<rect x="'+x+'" y="'+(y(1)-hh)+'" width="'+(bw-4)+'" height="'+hh+'" fill="'+c+'" opacity="'+(isSq(n)||isPr(n)?1:.55)+'"><title>n='+n+': '+q.toFixed(3)+'</title></rect>';
+        if(n%2===1)s+='<text x="'+(x+(bw-4)/2)+'" y="'+(H-B+14)+'" text-anchor="middle" font-size="10">'+n+'</text>';}
+      r.innerHTML=s+'<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end" font-size="11">n</text></svg>';}
+    /* lab */
+    if(!$('#qchips'))return;
+    let S=new Set([2,3,5]);
+    function dep(T){ /* returns a nonempty sub-list whose labels cancel, or null; also the span basis */
+      const basis=[];
+      for(const t of T){let v=lab(t),m=new Set([t]);
+        for(const b of basis){if(v&b.top){v^=b.v;b.m.forEach(x=>m.has(x)?m.delete(x):m.add(x));}}
+        if(v===0)return {d:[...m].sort((a,b)=>a-b),basis};
+        basis.push({v,top:v&-v,m});}
+      return {d:null,basis};}
+    function inSpan(basis,v){for(const b of basis)if(v&b.top)v^=b.v;return v===0;}
+    function render(){
+      const T=[...S].sort((a,b)=>a-b),res=dep(T),forb=new Set();
+      if(!res.d)for(let k=1;k<=30;k++)if(!S.has(k)&&inSpan(res.basis,lab(k)))forb.add(k);
+      const box=$('#qchips');box.innerHTML='';
+      for(let k=1;k<=30;k++){const b=document.createElement('button');b.className='chip';b.textContent=k;b.setAttribute('aria-pressed',S.has(k)?'true':'false');
+        if(res.d&&res.d.includes(k)){b.style.background='var(--bad)';b.style.borderColor='var(--bad)';b.style.color='#fff';}
+        if(forb.has(k)){b.style.borderColor='var(--bad)';b.style.borderStyle='dashed';}
+        b.addEventListener('click',()=>{S.has(k)?S.delete(k):S.add(k);render();});box.appendChild(b);}
+      const st=$('#qstatus'),dt=$('#qdetail');
+      if(res.d){let pr=1n,root=1n;const ex={};res.d.forEach(x=>{pr*=BigInt(x);let m=x;for(let p=2;p<=x;p++)while(m%p===0){m/=p;ex[p]=(ex[p]||0)+1;}});
+        Object.keys(ex).forEach(p=>{for(let i=0;i<ex[p]/2;i++)root*=BigInt(p);});
+        st.className='status no';st.innerHTML='רעה: <span class="m">'+res.d.join(' · ')+' = '+pr+' = '+root+'²</span>.';
+        dt.innerHTML='התוויות '+res.d.map(x=>'<span class="m">'+x+' → '+labTxt(lab(x))+'</span>').join(', ')+' מתקזזות לגמרי.';}
+      else{st.className='status ok';st.innerHTML='טובה: '+T.length+' מספרים, ואף תת-קבוצה לא נותנת ריבוע.';
+        dt.innerHTML=forb.size?'אסור להוסיף עכשיו (מסגרת אדומה מקווקוות), כי התווית שלהם נבנית מהקבוצה: '+[...forb].join(', ')+'.':'';}
+    }
+    render();
+  })();
+
+  /* ---------- triples table + lab (seq 3) ---------- */
+  const TR=[];for(let z=1;z<=30;z++)for(let x=1;x<z;x++){const y2=z*z-x*x,y=Math.round(Math.sqrt(y2));if(y*y===y2&&x<y)TR.push([x,y,z]);}
+  (function(){let h='<tr><th>שלשה</th><th>בדיקה</th></tr>';TR.forEach(t=>{h+='<tr><td class="mw">'+t.join(', ')+'</td><td class="mw">'+t[0]*t[0]+' + '+t[1]*t[1]+' = '+t[2]*t[2]+'</td></tr>';});$('#tripletable').innerHTML=h;})();
+  const inTriple=new Set();TR.forEach(t=>t.forEach(v=>inTriple.add(v)));
+  let pS=new Set([3,4,6,8]);
+  function pRender(){
+    const box=$('#pchips');box.innerHTML='';
+    const full=TR.filter(t=>t.every(v=>pS.has(v)));
+    const badNums=new Set();full.forEach(t=>t.forEach(v=>badNums.add(v)));
+    for(let x=1;x<=30;x++){const b=document.createElement('button');b.className='chip';b.textContent=x;b.setAttribute('aria-pressed',pS.has(x)?'true':'false');
+      if(badNums.has(x)){b.style.background='var(--bad)';b.style.borderColor='var(--bad)';}
+      if(!inTriple.has(x)&&!pS.has(x))b.style.borderStyle='dashed';
+      b.addEventListener('click',()=>{pS.has(x)?pS.delete(x):pS.add(x);pRender();});box.appendChild(b);}
+    const st=$('#pstatus');
+    if(full.length){st.className='status no';st.innerHTML='לא נקייה: יש בה '+full.map(t=>'<span class="m">'+t.join(', ')+'</span>').join(' ו-')+'.';}
+    else{st.className='status ok';st.textContent='נקייה: אין בה אף שלשה שלמה.';}
+    const near=TR.filter(t=>t.filter(v=>pS.has(v)).length===2).map(t=>{const miss=t.find(v=>!pS.has(v));return '<span class="m">'+miss+'</span> (משלים את <span class="m">'+t.join(', ')+'</span>)';});
+    $('#pdetail').innerHTML=near.length?'מספרים שאסור להוסיף, כי הם ישלימו שלשה: '+near.join('; ')+'. מסגרת מקווקוות: מספר שלא מופיע באף שלשה עד 30.':'מסגרת מקווקוות: מספר שלא מופיע באף שלשה עד 30.';
+  }
+  pRender();
+})();
+</script>
+
