@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>My OEIS sequences, explained</title>
 <meta name="claude:search" content="A long, step-by-step explanation at high-school level of six integer sequences: sets with no Pythagorean triple, sets of numbers closed under OR, AND and XOR, and sets with no square product. Readers move through tabs and chapters with proofs, exercises, interactive labs and charts.">
-<meta name="description" content="A step-by-step, high-school-level explanation of five integer sequences approved in the OEIS: OR-, AND- and XOR-closed sets, the AND-with-zero variant, and sets with no Pythagorean triple. Proofs, exercises, interactive labs and charts.">
+<meta name="description" content="A step-by-step, high-school-level explanation of six integer sequences approved in the OEIS: OR-, AND- and XOR-closed sets, the AND-with-zero variant, sets with no Pythagorean triple, and sets with no square product. Proofs, exercises, interactive labs and charts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -146,13 +146,13 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <style>.sitebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);font-size:15px;font-weight:600}.sitebar a{color:var(--accent);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 8px}.sitebar .sp{margin-inline-start:auto}</style><style>.sitebar .backbtn{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 16px}.fab-back{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));inset-inline-start:16px;z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}.fab-back.show{opacity:1;transform:none;pointer-events:auto}.fab-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.fab-back{display:none}}</style></head><body><div class="sitebar" dir="ltr"><a class="backbtn" href="/math">← Back to Math</a><a href="/math/entries">Formal entries</a><a class="sp" href="/math/explain-he" lang="he">עברית</a></div><div class="wrap" dir="ltr" lang="en">
 <header class="top">
   <h1>My OEIS sequences, from scratch</h1>
-  <p class="lede">A complete explanation, at high-school level, of my five sequences approved in the OEIS: four sequences in the closure family (A402240, A402241, A402242, A403076) and the Pythagorean-triple sequence (A401469). The third tab holds a sixth sequence, square-product-free subsets, which has been submitted to the OEIS and is awaiting review. Each chapter relies only on the chapters before it.</p>
+  <p class="lede">A complete explanation, at high-school level, of my six sequences approved in the OEIS: the Pythagorean-triple sequence (A401469), four sequences in the closure family (A402240, A402241, A402242, A403076), and square-product-free subsets (A403715). Each chapter relies only on the chapters before it.</p>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Choose a sequence">
   <button role="tab" id="t-pythagorean" aria-controls="pythagorean" aria-selected="true">Pythagorean-free · A401469</button>
   <button role="tab" id="t-xor" aria-controls="xor" aria-selected="false">The closure family · 4 sequences</button>
-  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">Square-product-free · submitted</button>
+  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">Square-product-free · A403715</button>
 </nav>
 
 <!-- ===================== SEQUENCE 1 ===================== -->
@@ -1066,7 +1066,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 <!-- ===================== SEQUENCE 3: NO SQUARE PRODUCT ===================== -->
 <section class="tab" id="squares" role="tabpanel" aria-labelledby="t-squares" hidden>
-<p class="oeisref pending">Submitted to the OEIS in December 2026 · awaiting review</p>
+<p class="oeisref">In the OEIS: <a href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715</a> · approved December 2026</p>
 <p class="field"><b>Square-product-free subsets</b> · Field: number theory (combinatorial number theory), together with linear algebra over GF(2) and matroid theory, and a link to computational number theory through factoring (Chapter 10).</p>
 <div class="intro">
   <p><b>What you need first:</b> multiplication, and what a prime number is. Chapter 4 links to XOR from the "Closure family" tab, but everything can be understood without it.</p>
@@ -1207,7 +1207,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 <h2 id="q8"><span class="ch">The bottom line</span>What's new here</h2>
 <h3>What was known</h3>
-<p>The OEIS has related sequences: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> counts subsets with no squares (our upper bound), and <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> and <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> count "multiplicatively independent" sets, a similar question with different rules (Chapter 9). The count itself, how many sets with no square product the board 1 to n has, was not found there, not even in variants.</p>
+<p>The OEIS has related sequences: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> counts subsets with no squares (our upper bound), and <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> and <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> count "multiplicatively independent" sets, a similar question with different rules (Chapter 9). The count itself, how many sets with no square product the board 1 to n has, was not there before, not even in variants. Now it is entered: <a href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715</a>, approved in December 2026.</p>
 <h3>The punchline</h3>
 <ul>
   <li><b>The sequence "listens" to primes and squares.</b> A prime doubles, a square stops, and everything else is in between. You can read the primes and the squares straight off the chart in Chapter 6.</li>

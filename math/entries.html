@@ -2,11 +2,11 @@
 <html lang="en" data-lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Formal entries · Yinon Werner</title>
-<meta name="claude:search" content="Formal, OEIS-style entries for integer sequences by Yinon Werner: A401469, A402240, A402241, A403076 and A402242, plus a submitted sequence on subsets with no square product. Each lists the data, offset, comments, formulas, examples, Python and PARI programs and cross-references, with links to the OEIS and its b-files.">
+<meta name="claude:search" content="Formal, OEIS-style entries for integer sequences by Yinon Werner: A401469, A402240, A402241, A403076, A402242 and A403715. Each lists the data, offset, comments, formulas, examples, Python and PARI programs and cross-references, with links to the OEIS and its b-files.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css">
-<style>.sitebar .backbtn{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 16px}.fab-back{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));inset-inline-start:16px;z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}.fab-back.show{opacity:1;transform:none;pointer-events:auto}.fab-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.fab-back{display:none}}</style></head><body>
+<style>.sitebar .backbtn{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 16px}.fab-back{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));inset-inline-start:16px;z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}.fab-back.show{opacity:1;transform:none;pointer-events:auto}.fab-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.fab-back{display:none}}</style><style>.oeislink{margin:12px 0 6px}.entry h2 a.mono{text-decoration:none}.entry h2 a.mono:hover{text-decoration:underline}#squares{scroll-margin-top:80px}</style></head><body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/math"><span lang="en">Yinon Werner</span><span lang="he">ינון ורנר</span></a>
 <nav>
@@ -39,22 +39,20 @@ pre{margin:0;padding:12px;font-size:13px;line-height:1.5;background:var(--paper)
 .entry h2 .nm{font:700 22px var(--f-display);color:var(--ink)}
 .toc a{display:inline-flex;gap:8px;align-items:baseline;font:600 15px var(--f-body)!important}
 .toc a b{font-weight:600;color:var(--accent)}
-.entry.draft{border-style:dashed;border-color:var(--bit)}.entry.draft h2 .mono{color:var(--bit)}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;margin-bottom:6px}
 .efoot{display:flex;gap:18px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid var(--rule);background:var(--bg);font-size:15px;font-weight:600}
 .efoot a{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
-.pend{margin:.6em 0 0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bit) 14%,transparent);font-size:15px}
 </style>
 <main class="wrap" dir="ltr">
 <section class="lead" id="top">
 <a class="back" href="/math"><span lang="en">← Back to Math</span><span lang="he" dir="rtl">→ חזרה למתמטיקה</span></a>
 <h1>Formal entries</h1>
-<p>The sequences as they stand in the OEIS, field by field, in the standard OEIS layout: name, data, offset, comments, links, formulas, examples, programs and cross-references. The programs were checked against the listed terms. The text of the five approved entries is from the OEIS and is reproduced under CC BY-SA 4.0; the OEIS entry is always the authoritative version. The last entry is a submission that is still under review.</p>
+<p>The sequences as they stand in the OEIS, field by field, in the standard OEIS layout: name, data, offset, comments, links, formulas, examples, programs and cross-references. The programs were checked against the listed terms. The text of the six entries is from the OEIS and is reproduced under CC BY-SA 4.0; the OEIS entry is always the authoritative version.</p>
 <p lang="he" dir="rtl" style="display:block!important">הרשומות מוצגות באנגלית בלבד, כמו ב-OEIS. ההסברים המלאים זמינים גם בעברית.</p>
-<nav class="toc" aria-label="Entries"><a href="#A401469"><b class="mono">A401469</b> Pythagorean-free subsets</a><a href="#A402240"><b class="mono">A402240</b> OR-closed subsets</a><a href="#A402241"><b class="mono">A402241</b> AND-closed subsets</a><a href="#A403076"><b class="mono">A403076</b> AND-closed subsets, with zero</a><a href="#A402242"><b class="mono">A402242</b> XOR-closed subsets</a><a href="#squares"><b class="mono">Submitted</b> Square-product-free subsets</a></nav>
+<nav class="toc" aria-label="Entries"><a href="#A401469"><b class="mono">A401469</b> Pythagorean-free subsets</a><a href="#A402240"><b class="mono">A402240</b> OR-closed subsets</a><a href="#A402241"><b class="mono">A402241</b> AND-closed subsets</a><a href="#A403076"><b class="mono">A403076</b> AND-closed subsets, with zero</a><a href="#A402242"><b class="mono">A402242</b> XOR-closed subsets</a><a href="#A403715"><b class="mono">A403715</b> Square-product-free subsets</a></nav>
 </section>
 <article class="entry" id="A401469">
-<header><h2><span class="mono">A401469</span><span class="nm">Pythagorean-free subsets</span></h2><p class="name">Number of subsets of {1..n}, including the empty set, that contain no Pythagorean triple x &lt; y &lt; z with x^2 + y^2 = z^2.</p></header>
+<header><h2><a class="mono" href="https://oeis.org/A401469" target="_blank" rel="noopener">A401469</a><span class="nm">Pythagorean-free subsets</span></h2><p class="name">Number of subsets of {1..n}, including the empty set, that contain no Pythagorean triple x &lt; y &lt; z with x^2 + y^2 = z^2.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A401469" target="_blank" rel="noopener"><span lang="en">View A401469 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A401469 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">1, 2, 4, 8, 16, 28, 56, 112, 224, 448, 784, 1568, 3136, 5600, 11200, 19936, 39872, 72256, 144512, 289024, 523136, 1046272, 2092544, 4185088, 8370176, 13515776, 24449024, 48898048, 97796096, 176023552, 318977024, 637954048, 1275908096, 2551816192, 4579262464, 8143237120, 16286474240, 30140555264</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
@@ -97,7 +95,7 @@ a(n) = f(1, n, []);</code></pre></div></td></tr>
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>
 <article class="entry" id="A402240">
-<header><h2><span class="mono">A402240</span><span class="nm">OR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise OR of any two of their elements whenever this OR is &lt;= n.</p></header>
+<header><h2><a class="mono" href="https://oeis.org/A402240" target="_blank" rel="noopener">A402240</a><span class="nm">OR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise OR of any two of their elements whenever this OR is &lt;= n.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A402240" target="_blank" rel="noopener"><span lang="en">View A402240 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A402240 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">1, 2, 4, 7, 14, 25, 45, 61, 122, 222, 406, 573, 1054, 1530, 2271, 2480, 4960, 9187, 17066, 25116, 46762, 70603, 108500, 121338, 226917, 351169, 552024, 628939, 1008673, 1167613, 1373701, 1385552, 2771104, 5216241, 9834199, 15055556, 28398970, 44557610, 70964248, 82052149, 154811878, 248229989</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
@@ -136,7 +134,7 @@ def a(n):
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>
 <article class="entry" id="A402241">
-<header><h2><span class="mono">A402241</span><span class="nm">AND-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise AND of any two of their elements whenever this AND is not 0.</p></header>
+<header><h2><a class="mono" href="https://oeis.org/A402241" target="_blank" rel="noopener">A402241</a><span class="nm">AND-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise AND of any two of their elements whenever this AND is not 0.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A402241" target="_blank" rel="noopener"><span lang="en">View A402241 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A402241 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">1, 2, 4, 8, 16, 28, 45, 90, 180, 296, 450, 739, 1068, 1596, 2271, 4542, 9084, 15384, 23900, 36581, 53861, 75938, 102974, 162675, 243780, 328858, 430955, 611515, 780583, 1050545, 1373701, 2747402, 5494804, 10174340, 16877432, 26874481, 42302977, 61418942, 85257219, 124353697, 203386953, 282279430</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
@@ -182,7 +180,7 @@ def a(n):
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>
 <article class="entry" id="A403076">
-<header><h2><span class="mono">A403076</span><span class="nm">AND-closed subsets, with zero</span></h2><p class="name">Number of subsets of {0..n} that contain the bitwise AND of any two of their elements.</p></header>
+<header><h2><a class="mono" href="https://oeis.org/A403076" target="_blank" rel="noopener">A403076</a><span class="nm">AND-closed subsets, with zero</span></h2><p class="name">Number of subsets of {0..n} that contain the bitwise AND of any two of their elements.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A403076" target="_blank" rel="noopener"><span lang="en">View A403076 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A403076 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">2, 4, 7, 14, 23, 39, 61, 122, 213, 339, 504, 826, 1172, 1747, 2480, 4960, 9503, 15895, 24504, 37432, 54811, 77182, 104556, 165223, 246509, 332166, 434919, 617189, 787269, 1059585, 1385552, 2771104, 5518507, 10202587, 16910224, 26919970, 42353017, 61483904, 85339325, 124474263, 203512152</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,1</p></td></tr>
@@ -228,7 +226,7 @@ def a(n):
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>
 <article class="entry" id="A402242">
-<header><h2><span class="mono">A402242</span><span class="nm">XOR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise XOR of any two distinct elements whenever this XOR is &lt;= n.</p></header>
+<header><h2><a class="mono" href="https://oeis.org/A402242" target="_blank" rel="noopener">A402242</a><span class="nm">XOR-closed subsets</span></h2><p class="name">Number of subsets of {1..n} that contain the bitwise XOR of any two distinct elements whenever this XOR is &lt;= n.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A402242" target="_blank" rel="noopener"><span lang="en">View A402242 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A402242 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">1, 2, 4, 5, 10, 13, 15, 16, 32, 43, 51, 56, 61, 64, 66, 67, 134, 185, 225, 254, 281, 300, 314, 323, 339, 350, 358, 363, 368, 371, 373, 374, 748, 1055, 1311, 1516, 1703, 1850, 1968, 2057, 2175, 2266, 2338, 2391, 2440, 2475, 2501, 2518, 2585, 2636, 2676, 2705, 2732, 2751, 2765, 2774, 2790</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,2</p></td></tr>
@@ -256,13 +254,13 @@ def a(n):
 </tbody></table>
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>
-<article class="entry draft" id="squares">
-<header><h2><span class="mono">Submitted</span><span class="nm">Square-product-free subsets</span></h2><p class="name">Number of subsets of {1..n} such that no nonempty subset has a product that is a perfect square.</p><p class="pend">Submitted to the OEIS in December 2026 and awaiting review. This is the submitted draft; it gets an A-number and the final wording once an editor approves it.</p></header>
+<span id="squares"></span><article class="entry" id="A403715">
+<header><h2><a class="mono" href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715</a><span class="nm">Square-product-free subsets</span></h2><p class="name">Number of subsets of {1..n} such that no nonempty subset has a product that is a perfect square.</p><p class="oeislink"><a class="btn ghost" href="https://oeis.org/A403715" target="_blank" rel="noopener"><span lang="en">View A403715 in the OEIS ↗</span><span lang="he" dir="rtl">לסדרה A403715 ב-OEIS ↗</span></a></p></header>
 <table class="f"><tbody>
 <tr><th>Data</th><td><p class="data mono">1, 1, 2, 4, 4, 8, 14, 28, 40, 40, 66, 132, 184, 368, 600, 912, 912, 1824, 2256, 4512, 5936, 8864, 14112, 28224, 35552, 35552, 56256, 67440, 87552, 175104, 230400, 460800, 526464, 752448, 1175328, 1586784, 1586784, 3173568, 4948128, 7037952, 8477760, 16955520, 21362304, 42724608, 54931584, 64013952</p></td></tr>
 <tr><th>Offset</th><td><p class="mono">0,3</p></td></tr>
-<tr><th>Comments</th><td><p>The empty set is counted, so a(0) = 1. The numbers 1 and all squares can never belong to such a subset, because a single square is already a product that is a square.</p><p>Write each number k as a 0-1 vector whose i-th entry says if the i-th prime divides k an odd number of times. The product of some numbers is a square if and only if the sum of their vectors over GF(2) is the zero vector. So a(n) is the number of subsets of {1..n} whose vectors are linearly independent over GF(2), that is, the number of independent sets of the binary matroid defined by these vectors.</p><p>Every maximal subset of this kind has exactly <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) elements, the number of primes &lt;= n.</p><p>If &quot;independent over GF(2)&quot; is replaced by &quot;multiplicatively independent&quot; (independent over Q), and squares are allowed, then the counts by number of elements are in the triangle <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a>, and the number of maximal subsets is <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a>.</p></td></tr>
-<tr><th>Links</th><td><p>The b-file (n = 0..300) will be linked here once the OEIS assigns an A-number.</p><p><a href="/math/explain-en#squares">Step-by-step explanation</a> · <a href="/math/explain-he#squares" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
+<tr><th>Comments</th><td><p>The empty set is counted, so a(0) = 1. The numbers 1 and all squares can never belong to such a subset, because a single square is already a product that is a square.</p><p>Write each number k as a 0-1 vector whose i-th entry says if the i-th prime divides k an odd number of times. The product of some numbers is a square if and only if the sum of their vectors over GF(2) is the zero vector. So a(n) is the number of subsets of {1..n} whose vectors are linearly independent over GF(2), that is, the number of independent sets of the binary matroid defined by these vectors.</p><p>Every maximal subset of this kind has exactly <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) elements, the number of primes &lt;= n.</p></td></tr>
+<tr><th>Links</th><td><p><a href="https://oeis.org/A403715/b403715.txt" target="_blank" rel="noopener">Table of n, a(n) for n = 0..300</a> (b-file at the OEIS)</p><p><a href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715 in the OEIS</a> · <a href="/math/explain-en#squares">Step-by-step explanation</a> · <a href="/math/explain-he#squares" lang="he" dir="rtl" style="display:inline!important">הסבר בעברית</a></p></td></tr>
 <tr><th>Formula</th><td><p>For n &gt;= 1: a(n) = a(n-1) if n is a square; a(n) = 2*a(n-1) if n is a prime; otherwise a(n-1) &lt; a(n) &lt; 2*a(n-1).</p><p>2^<a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) &lt;= a(n) &lt;= 2^(n - floor(sqrt(n))) = <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a>(n).</p><p>a(n) is divisible by 2^(<a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(n) - <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>(floor(n/2))).</p></td></tr>
 <tr><th>Example</th><td><p>a(2) = 2: the subsets of {1,2} with no square product are {} and {2}. The subsets containing 1 are not counted, because 1 = 1^2.</p><p>a(4) = 4: the numbers 1 and 4 are squares, so only 2 and 3 can be used. The subsets are {}, {2}, {3} and {2,3}.</p><p>a(6) = 14: only 2, 3, 5 and 6 can be used, which gives 16 subsets. Two of them are not counted: {2,3,6} and {2,3,5,6}, because 2*3*6 = 36 = 6^2.</p><p>a(7) = 28 = 2*a(6): 7 is a prime, so it can be added to every counted subset of {1..6}, or left out.</p></td></tr>
 <tr><th>Program</th><td><div class="prog"><div class="ph"><b>(Python)</b><button type="button" class="copy">Copy</button></div><pre><code>def a(n):
@@ -301,7 +299,7 @@ def a(n):
     return sum(states.values())</code></pre></div></td></tr>
 <tr><th>Crossrefs</th><td><p>Cf. <a href="https://oeis.org/A000720" target="_blank" rel="noopener">A000720</a>, <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a>, <a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a>, <a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a>, <a href="https://oeis.org/A370582" target="_blank" rel="noopener">A370582</a>, <a href="https://oeis.org/A370583" target="_blank" rel="noopener">A370583</a>.</p></td></tr>
 <tr><th>Keyword</th><td><p class="mono">nonn</p></td></tr>
-<tr><th>Author</th><td><p>Yinon Werner, Dec 2026</p></td></tr>
+<tr><th>Author</th><td><p>Yinon Werner, Dec 15 2026</p></td></tr>
 </tbody></table>
 <div class="efoot"><a href="#top">↑ Back to the list</a><a href="/math">← Back to Math</a></div>
 </article>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>הסדרות שלי ב-OEIS</title>
-<meta name="claude:search" content="הסבר בעברית, מאפס וברמת תיכון, לשש סדרות מספרים: קבוצות בלי שלשה פיתגורית, קבוצות סגורות ל-OR, AND ו-XOR עם גרסת AND עם אפס (כולן אושרו ב-OEIS), וקבוצות בלי מכפלה ריבועית (הוגשה). כולל הוכחות צעד אחר צעד, תרגילים, מעבדות אינטראקטיביות ותרשימים.">
+<meta name="claude:search" content="הסבר בעברית, מאפס וברמת תיכון, לשש סדרות מספרים: קבוצות בלי שלשה פיתגורית, קבוצות סגורות ל-OR, AND ו-XOR עם גרסת AND עם אפס, וקבוצות בלי מכפלה ריבועית. כולן אושרו ב-OEIS. כולל הוכחות צעד אחר צעד, תרגילים, מעבדות אינטראקטיביות ותרשימים.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,13 +146,13 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 <style>.sitebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);font-size:15px;font-weight:600}.sitebar a{color:var(--accent);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 8px}.sitebar .sp{margin-inline-start:auto}</style><style>.sitebar .backbtn{background:var(--accent);color:#fff!important;border-radius:999px;padding:0 16px}.fab-back{position:fixed;bottom:max(16px,env(safe-area-inset-bottom,0px));inset-inline-start:16px;z-index:50;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}.fab-back.show{opacity:1;transform:none;pointer-events:auto}.fab-back:focus-visible{outline:3px solid currentColor;outline-offset:2px}@media print{.fab-back{display:none}}</style></head><body><div class="sitebar" dir="rtl"><a class="backbtn" href="/math">→ חזרה למתמטיקה</a><a href="/math/entries">רשומות פורמליות</a><a class="sp" href="/math/explain-en" lang="en">English</a></div><div class="wrap" dir="rtl" lang="he">
 <header class="top">
   <h1>הסדרות שלי ב-OEIS, מאפס</h1>
-  <p class="lede">הסבר מלא, ברמה של מתמטיקה תיכונית, לחמש הסדרות שלי שאושרו ב-OEIS: ארבע סדרות במשפחת הסגירות <span class="mw">(A402240, A402241, A402242, A403076)</span> והסדרה של השלשות הפיתגוריות (A401469). בלשונית השלישית יש סדרה שישית, קבוצות חסרות מכפלה ריבועית, שהוגשה ל-OEIS וממתינה לאישור. כל פרק נשען רק על הפרקים שלפניו.</p>
+  <p class="lede">הסבר מלא, ברמה של מתמטיקה תיכונית, לשש הסדרות שלי שאושרו ב-OEIS: הסדרה של השלשות הפיתגוריות (A401469), ארבע סדרות במשפחת הסגירות <span class="mw">(A402240, A402241, A402242, A403076)</span>, וקבוצות חסרות מכפלה ריבועית (A403715). כל פרק נשען רק על הפרקים שלפניו.</p>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="בחירת סדרה">
   <button role="tab" id="t-pythagorean" aria-controls="pythagorean" aria-selected="true">חסרות שלשות פיתגוריות · A401469</button>
   <button role="tab" id="t-xor" aria-controls="xor" aria-selected="false">משפחת הסגירות · 4 סדרות</button>
-  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">חסרות מכפלה ריבועית · הוגשה</button>
+  <button role="tab" id="t-squares" aria-controls="squares" aria-selected="false">חסרות מכפלה ריבועית · A403715</button>
 </nav>
 
 <!-- ===================== SEQUENCE 1 ===================== -->
@@ -1066,7 +1066,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 <!-- ===================== SEQUENCE 3: NO SQUARE PRODUCT ===================== -->
 <section class="tab" id="squares" role="tabpanel" aria-labelledby="t-squares" hidden>
-<p class="oeisref pending">הוגשה ל-OEIS בדצמבר 2026 · ממתינה לאישור</p>
+<p class="oeisref">ב-OEIS: <a href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715</a> · אושרה בדצמבר 2026</p>
 <p class="field"><b>קבוצות חסרות מכפלה ריבועית</b> · תחום: תורת המספרים (תורת מספרים קומבינטורית), יחד עם אלגברה לינארית מעל GF(2) ותורת המטרואידים, וקשר לתורת מספרים חישובית דרך פירוק לגורמים (פרק 10).</p>
 <div class="intro">
   <p><b>מה צריך לדעת קודם:</b> כפל, ומה זה מספר ראשוני. בפרק 4 יש קשר ל-XOR מהלשונית "משפחת הסגירות", אבל אפשר להבין הכול גם בלעדיו.</p>
@@ -1207,7 +1207,7 @@ svg text{font-family:var(--f-body);fill:var(--ink)}
 
 <h2 id="q8"><span class="ch">השורה התחתונה</span>מה חדש כאן</h2>
 <h3>מה היה ידוע</h3>
-<p>ב-OEIS יש סדרות קרובות: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> סופרת תת-קבוצות בלי ריבועים (החסם העליון שלנו), ו-<a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> ו-<a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> סופרות קבוצות "בלתי תלויות כפלית", שאלה דומה עם כללים אחרים (פרק 9). הספירה עצמה, כמה קבוצות בלי מכפלה ריבועית יש בלוח 1 עד n, לא נמצאה שם, גם לא בווריאציות.</p>
+<p>ב-OEIS יש סדרות קרובות: <a href="https://oeis.org/A089887" target="_blank" rel="noopener">A089887</a> סופרת תת-קבוצות בלי ריבועים (החסם העליון שלנו), ו-<a href="https://oeis.org/A307998" target="_blank" rel="noopener">A307998</a> ו-<a href="https://oeis.org/A307984" target="_blank" rel="noopener">A307984</a> סופרות קבוצות "בלתי תלויות כפלית", שאלה דומה עם כללים אחרים (פרק 9). הספירה עצמה, כמה קבוצות בלי מכפלה ריבועית יש בלוח 1 עד n, לא הייתה שם קודם, גם לא בווריאציות. עכשיו היא רשומה: <a href="https://oeis.org/A403715" target="_blank" rel="noopener">A403715</a>, אושרה בדצמבר 2026.</p>
 <h3>הפואנטה</h3>
 <ul>
   <li><b>הסדרה "מקשיבה" לראשוניים ולריבועים.</b> ראשוני מכפיל, ריבוע עוצר, וכל השאר באמצע. אפשר לקרוא את הראשוניים ואת הריבועים ישר מהגרף בפרק 6.</li>
