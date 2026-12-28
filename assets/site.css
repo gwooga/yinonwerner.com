@@ -17,17 +17,12 @@ pre,.scroll{overflow-x:auto}
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:58px}
 .brand{font:700 20px var(--f-display);color:var(--ink);text-decoration:none;margin-inline-end:auto;padding:8px 0}
-.top nav{display:flex;gap:4px;flex-wrap:wrap}
-.top nav a,.top nav .off{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
-.top nav a.on{background:var(--accent);color:#fff}
-.top nav .off{opacity:.6;cursor:default}
-@media(max-width:600px){.top .wrap{gap:0 6px}.brand{order:1}.lang{order:2}.top nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.top nav a,.top nav .off{flex:none;padding:0 10px}}
-.soon{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 6px;line-height:16px}
 .lang{min-height:44px;min-width:44px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;font:600 14px var(--f-body);padding:0 12px;cursor:pointer}
+.theme{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;cursor:pointer}.theme:focus-visible{outline:3px solid var(--bit);outline-offset:2px}
 .lang:focus-visible,.top a:focus-visible,.btn:focus-visible{outline:3px solid var(--bit);outline-offset:2px}
 /* bilingual: every text exists twice, the page shows one */
 html[data-lang=he] [lang=en]:not(html),html[data-lang=en] [lang=he]:not(html){display:none!important}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--paper);text-decoration:none;font-weight:700}
 .btn.ghost{background:var(--paper);color:var(--accent);border:1px solid var(--rule)}
 .card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:18px 20px}
 footer{border-top:1px solid var(--rule);margin-top:56px;padding:24px 0 40px;color:var(--muted);font-size:14px}
